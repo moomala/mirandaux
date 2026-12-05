@@ -15,6 +15,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
           # creates the project on the first run; on later runs it already exists and the error is ignored (a real failure still stops the deploy step)
           preCommands: npx wrangler pages project create mirandaux --production-branch main || true
           command: pages deploy site --project-name=mirandaux --branch=main
