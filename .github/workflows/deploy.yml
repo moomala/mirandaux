@@ -1,0 +1,20 @@
+# Publishes site/ to Cloudflare Pages (mirandaux.pages.dev) on every push to main.
+# Needs repo secrets CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit) and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy to Cloudflare Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # creates the project on the first run; on later runs it already exists and the error is ignored (a real failure still stops the deploy step)
+          preCommands: npx wrangler pages project create mirandaux --production-branch main || true
+          command: pages deploy site --project-name=mirandaux --branch=main
