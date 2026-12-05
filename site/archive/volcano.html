@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miranda Priatel — UX Designer</title>
+<meta name="description" content="Miranda Priatel: UX designer studying at Wilfrid Laurier University in Brantford, Ontario.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/logo.css"><link rel="stylesheet" href="../assets/mp.css">
+<style>
+/* CONCEPT: "Pressure builds where users get stuck." A volcano you control: the smoke leans toward your cursor,
+   press and hold to build pressure, let go to erupt. A full-pressure eruption throws lava into the shape of the logo.
+   Her story is the journey map, re-labelled as a seismograph. */
+.hero{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.hero.hold{cursor:grabbing}
+.gauge{justify-self:end;max-width:400px;width:100%;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:rgba(12,9,7,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.gauge .k{font:500 12px/1.4 var(--mono);color:var(--accent);letter-spacing:.08em}
+.gauge button{margin-top:12px;width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;font:500 13px/1 var(--mono);color:var(--ink);touch-action:none}
+.gauge button span{position:relative;white-space:pre}
+.gauge ul{list-style:none;display:grid;gap:10px;margin-top:14px;font-size:14px;line-height:1.45}
+.gauge li b{font:500 12px/1.5 var(--mono);color:var(--dim);display:block}
+.lava .door:hover{box-shadow:0 26px 50px -24px rgba(255,100,40,.55),0 0 0 1px rgba(255,143,90,.5)}
+.lava .door:hover .pl{filter:saturate(1.4) brightness(1.15)}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="Intro">
+    <canvas class="fx" aria-hidden="true"></canvas>
+    <div class="in">
+      <div class="rise">
+        <p class="eyebrow"><span class="mk"></span> active · brantford, on</p>
+        <h1 class="nm" aria-label="Miranda Priatel"><span>Miranda</span><span>Priatel</span></h1>
+        <p class="who">I'm a <b>UX designer</b>. Pressure builds where people get stuck. I like finding it before it erupts.</p>
+        <p class="hint"><span class="mk"></span> the smoke follows your cursor · press and hold anywhere, then let go</p>
+      </div>
+      <aside class="gauge tact rise d2" aria-label="Pressure gauge and field samples">
+        <p class="k">PRESSURE GAUGE</p>
+        <button type="button" aria-label="Hold to build pressure, release to erupt"><span>[··········] hold</span></button>
+        <ul>
+          <li><b>sample 01 · string-bearing</b>9 guitars. Favourite to play: my MBM-2H SUS Manson.</li>
+          <li><b>sample 02 · vinyl deposit</b>“I’ve seen this band live.” “I have this album on vinyl.”</li>
+          <li><b>sample 03 · high-heat</b>Hades 100%, Terraria 3,000 hours, Witcher 3 medallion worn daily.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec wrap story">
+    <div>
+      <p class="eyebrow"><span class="mk"></span> what's underneath</p>
+      <p class="big">Every eruption starts as <em>a small frustration</em></p>
+    </div>
+    <div class="lede">
+      <p>Growing up in Ottawa, I thought it was boring, so naturally I moved to tiny Brantford to study UX Design at Wilfrid Laurier University.</p>
+      <p>I love people and hearing their stories. The cracks they mention in passing, the workaround they’re a little embarrassed about: that’s where the good design problems live.</p>
+      <p class="ph-t">Placeholder — one more line about what you want to work on next.</p>
+    </div>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="jm-h">
+    <p class="eyebrow"><span class="mk"></span> seismograph · one subject</p>
+    <h2 class="h2" id="jm-h">How I got to UX</h2>
+    <div class="jm-x"><div id="jm"></div></div>
+    <p class="jm-hint">hover or tab through the layers · on a phone, swipe sideways →</p>
+  </section>
+
+  <section class="sec wrap lava" aria-labelledby="go-h">
+    <p class="eyebrow"><span class="mk"></span> three vents</p>
+    <h2 class="h2" id="go-h">Pick where to erupt</h2>
+    <div id="doors"></div>
+  </section>
+</main>
+<script src="../assets/star.js"></script><script src="../assets/mp.js"></script>
+<script>
+{
+const { H, vn, sm, ease, star, textMask, grid, $, $$, RM } = MP;
+MP.chrome();
+MP.doors($("#doors"), {
+  projects: "UX case studies and a card game. Where the pressure got relieved.",
+  art: "Visual arts, graphic design and photography. The molten early stuff.",
+  ai: "Campus Cup's AI log, every prompt in the record."
+});
+MP.journey($("#jm"), { stage: "Layer", doing: "Activity", thinking: "Rumbling", mood: "Seismograph", feeling: "Reading" });
+
+// cone in hero-height units; crater at (cx, top)
+const cone = (u, v, o, cx, top, slope) => v > top + Math.max(0, Math.abs((u - cx) * o.a) - .05) * slope;
+
+/* ---- intro: rumbling cone, glowing crater, eruption, the name pours down in lava ---- */
+const name = textMask(["MIRANDA", "PRIATEL"], [.16, .12, .68, .4]);
+MP.intro("volcano", (u, v, t, o) => {
+  const shake = sm(.5, 2, t) * (1 - sm(2.2, 2.6, t)), uu = u + Math.sin(t * 70 + v * 9) * .003 * shake;
+  const b = o.b[o.j * o.g.cols + o.i]; if (b) return b;
+  const m = name(u, v, o); if (m > .45 && v < .12 + ease((t - 2.4) / 1.4) * .42) { o.c = 0; return .75 + .25 * vn(u * 30, v * 30 - t * 3); }
+  if (cone(uu, v, o, .5, .62, 1.1)) { const glow = v < .66 && Math.abs(uu - .5) * o.a < .06 ? sm(.3, 2, t) : 0; return glow ? .5 + .4 * glow : .12 + .08 * vn(u * 40, v * 40); }
+  return 0;
+}, 5, { stamp(t, put, o) {
+  for (let k = 0; k < 240; k++) { const e = t - 2.1 - H(k + 2) * .9; if (e < 0) continue;
+    const x = .5 + (H(k) - .5) * .5 * e / o.a, y = .62 - (.7 + H(k + 1) * .6) * e + .9 * e * e; if (y < .63) put(x, y, Math.max(.3, 1 - e * .5)); }
+} });
+
+/* ---- hero: smoke leans to the cursor; hold to build pressure; release to erupt (full = the logo in the sky) ---- */
+const hero = $(".hero"), btn = $(".gauge button"), lab = $(".gauge button span");
+const VX = .5, TOP = .46;   // crater position in the hero
+let P = 0, holding = false, booms = [], cx = VX;
+const start = () => { holding = true; hero.classList.add("hold"); MP.kick(); };
+const end = () => { if (!holding) return; holding = false; hero.classList.remove("hold");
+  if (P > .05) booms.push({ t0: performance.now(), p: P, logo: P > .97 }); P = 0; lab.textContent = meter(0) + " hold"; };
+const meter = p => "[" + "#".repeat(Math.round(p * 10)) + "·".repeat(10 - Math.round(p * 10)) + "]";
+hero.addEventListener("pointerdown", e => { if (e.target.closest("a") || (e.target.closest("button") && e.target !== btn && !btn.contains(e.target))) return; start(); });
+addEventListener("pointerup", end); addEventListener("pointercancel", end);
+btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
+btn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") end(); });
+let LP = null;   // logo target points, sampled once
+const logoPts = () => { if (LP) return LP; LP = []; for (let q = 0; q < 30000 && LP.length < 420; q++) { const x = Math.random() * 2 - 1, y = Math.random() * 2 - 1; if (MP_STAR.sdfAt(x, y) < 0) LP.push([x, y]); } return LP; };
+const g = grid($(".fx", hero), (u, v, t, o, L) => {
+  const b = o.b[o.j * o.g.cols + o.i]; if (b) return b;
+  const vx = VX, top = TOP, rum = P * .004;
+  const uu = u + Math.sin(t * 80 + v * 13) * rum;
+  if (cone(uu, v, o, vx, top, 1.2)) { const crater = v < top + .035 && Math.abs(uu - vx) * o.a < .055; if (crater) { o.c = 0; return .45 + .5 * P + .1 * Math.sin(t * 3); }
+    const lava = Math.abs((uu - vx) * o.a + Math.sin(v * 30) * .01) < .006 * (1 + P * 3) && v < top + .2; return lava ? .7 : .1 + .08 * vn(u * 40, v * 40) + L * .2; }
+  if (v < top) { const f = (top - v) / top, sx = vx + (cx - vx) * f * f + Math.sin(v * 8 + t * .6) * .03 * f, w = .03 + f * .14, d = Math.abs(u - sx) * o.a;   // smoke plume bends to the cursor
+    if (d < w) { const n = vn(u * o.a * 9, v * 9 + t * .5); if (n > .4) { o.c = 1; return (n - .4) * .55 * (1 - d / w); } } }
+  return 0;
+}, { host: hero, lamp: 120, idle: 1, hot: 1, fps: 30,
+  pre(t, gg) {
+    const live = gg.lx > -1e3; cx += ((live ? gg.lx / gg.W : VX + .1 * Math.sin(t * .3)) - cx) * .03;
+    if (holding) { P = Math.min(1, P + (RM ? .05 : .012)); lab.textContent = meter(P) + (P > .97 ? " FULL. let go!" : " " + Math.round(P * 100) + "%"); }
+    const now = performance.now(); booms = booms.filter(b => now - b.t0 < 4000); gg.dirty = true;
+  },
+  stamp(t, put, o) {
+    const now = performance.now();
+    booms.forEach((b, bi) => { const e = (now - b.t0) / 1000, n = Math.round(40 + b.p * 260);
+      if (b.logo) { logoPts().forEach(([x, y], k) => { const f = ease(e / 1.2), fade = 1 - sm(2.4, 3.6, e);
+          const tx = VX + x * .16 / o.a, ty = .2 + y * .16, sx = VX, sy = TOP; put(sx + (tx - sx) * f + (H(k) - .5) * .02 * (1 - f), sy + (ty - sy) * f, .95 * fade); }); return; }
+      for (let k = 0; k < n; k++) { const ee = e - H(k + bi) * .3; if (ee < 0) continue;
+        const x = VX + (H(k * 3 + bi) - .5) * (.3 + b.p * .5) * ee / o.a, y = TOP - (.4 + b.p * .9) * (.5 + H(k + 7)) * ee + .9 * ee * ee; if (y < TOP + .01) put(x, y, Math.max(.25, 1 - ee * .5)); } });
+  } });
+MP.tact();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miranda Priatel — UX Designer</title>
+<meta name="description" content="Miranda Priatel: UX designer studying at Wilfrid Laurier University in Brantford, Ontario.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="assets/logo.css"><link rel="stylesheet" href="assets/mp.css"><link rel="stylesheet" href="assets/ocean.css">
+<style>
+/* CONCEPT: scrolling is a dive. The page starts in sunlit water and gets darker the further down you go, through the
+   real ocean zones (sunlight, twilight, midnight) to the seabed in the footer, where the star logo lives as a starfish.
+   The hero IS the tank: open water with fish that follow you, scatter when you tap, and come up when you feed them.
+   "How I dove into UX" is a dive log: mood plotted as depth. One typeface (Bricolage Grotesque); colours in OKLCH;
+   in the deep, depth comes from lighter translucent surfaces, not shadows. */
+:root{--gut:calc(var(--pad) + 24px)}   /* room for the depth gauge on the right */
+main,.foot{position:relative;z-index:1}
+canvas.sea{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.wrap{padding-right:var(--gut)}
+
+.sec{padding-top:clamp(48px,6vw,88px);padding-bottom:clamp(48px,6vw,88px)}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46ch);gap:12px 40px;align-items:start;margin-bottom:28px}   /* tops line up, so a long intro never rises above its title */
+
+.feed:active{transform:scale(.97)}
+.bub{position:relative;display:inline-block;width:0;height:1em;align-self:flex-start}
+.bub i{position:absolute;left:3px;top:0;font:500 11px/1 var(--mono);font-style:normal;opacity:0}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover .bub i,.door:hover .bub i{animation:bub 1.3s var(--out) infinite}
+  .bub i:nth-child(2){animation-delay:.35s!important;left:9px}.bub i:nth-child(3){animation-delay:.7s!important;left:1px}}
+@keyframes bub{0%{opacity:0;transform:translate(0,4px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translate(4px,-20px) scale(1.1)}}
+.btn,.feed,.pill{transition-property:background-color,color,border-color,transform,translate}
+.buddy{position:fixed;left:0;top:0;z-index:0;pointer-events:none;font:600 15px/1 var(--mono);color:var(--accent);white-space:pre;opacity:0;transition:opacity .4s;text-shadow:0 0 12px oklch(.86 .14 178 / .6)}
+
+/* ---------- hero: the open water is the tank ---------- */
+.hero2{position:relative;min-height:min(100dvh,980px);display:flex;overflow:hidden}
+.hero2>canvas.fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;touch-action:manipulation;
+  -webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/.2) 0,rgb(0 0 0/.32) 38%,#000 64%);mask-image:linear-gradient(90deg,rgb(0 0 0/.2) 0,rgb(0 0 0/.32) 38%,#000 64%)}
+.hin{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);grid-template-rows:1fr auto;padding-top:112px;padding-bottom:32px;pointer-events:none}
+.hin>*{pointer-events:auto}
+.hin>.rise{align-self:center}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.status i{width:8px;height:8px;border-radius:50%;background:oklch(.78 .17 150);box-shadow:0 0 0 4px oklch(.78 .17 150 / .18)}
+
+.hero2 h1{font-family:var(--disp);font-weight:750;text-transform:none;font-stretch:82%;letter-spacing:-.02em}
+.hero2 h1{font-size:clamp(44px,6vw,88px);line-height:.96;margin:22px 0 0;letter-spacing:-.03em}
+.wk .w{display:inline-block;white-space:nowrap}
+.wk .ch{display:inline-block}
+.sub{font-size:clamp(17px,1.4vw,20px);color:var(--dim);max-width:44ch;margin-top:20px;line-height:1.5}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.now{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:32px;border-top:1px solid var(--line);padding-top:16px}
+.now div{padding-right:22px;margin-right:22px;border-right:1px solid var(--line)}.now div:last-child{border:0;margin:0;padding:0}
+.now dt{font-size:13px;color:var(--dim)}.now dd{font-size:15px;font-weight:500}
+.tankbar{grid-column:2;grid-row:2;justify-self:end;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--dim)}
+.tankbar{flex-wrap:wrap;justify-content:flex-end}.tankbar .tip{white-space:nowrap}   /* the hint stays on one line; the button drops below it if there isn't room */
+.feed{position:relative;white-space:nowrap;flex:none;font:600 14px/1 var(--disp);min-height:40px;padding:0 16px;border-radius:999px;background:var(--tint);color:var(--accent);border:1px solid var(--edge);transition:background-color .2s,color .2s,transform .16s var(--out)}
+.feed:hover{background:var(--accent);color:var(--on-accent)}
+.feed::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--accent);opacity:0;pointer-events:none}
+.feed.ping::after{animation:ping .45s var(--out)}
+@keyframes ping{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.3)}}
+
+/* ---------- depth gauge: section nav + depth readout ---------- */
+.gauge{position:fixed;right:20px;top:50%;height:min(50vh,420px);width:14px;margin-top:calc(min(50vh,420px) / -2 - 40px);z-index:30;--f:0}
+.gauge .rail{position:absolute;right:6px;top:0;bottom:0;width:2px;border-radius:2px;background:var(--line);overflow:hidden}
+.gauge .rail i{position:absolute;inset:0;background:var(--accent);transform-origin:top;transform:scaleY(var(--f))}
+.gauge ol{list-style:none}
+.gauge li{position:absolute;right:0;top:calc(var(--y,0) * 100%);transform:translateY(-50%)}
+.gauge a{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}
+.gauge a::after{content:"";width:14px;height:2px;border-radius:2px;background:var(--line);transition:background-color .2s,width .2s var(--out)}
+.gauge a span{opacity:0;transform:translateX(6px);pointer-events:none;background:var(--glass);border:1px solid var(--line);padding:5px 9px;border-radius:8px;transition:opacity .18s,transform .22s var(--out)}
+.gauge:hover a span,.gauge a:focus-visible span{opacity:1;transform:none;pointer-events:auto}
+.gauge li.on a{color:var(--ink)}.gauge li.on a::after{background:var(--accent)}
+.gauge a:hover::after{width:20px;background:var(--accent)}
+.gauge .bob{position:absolute;right:-1px;top:calc(var(--f) * 100%);margin-top:-8px;font-size:16px;color:var(--accent);transform:rotate(calc(var(--f) * 540deg));pointer-events:none}
+.gauge .m{position:absolute;right:1px;top:calc(100% + 14px);writing-mode:vertical-rl;font:500 12px/1 var(--mono);color:var(--dim);white-space:nowrap}
+.gauge .m b{color:var(--accent);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* header wake sits under the name and nav */
+.top{isolation:isolate}.topfx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+/* ---------- process: a rail that fills as you scroll ---------- */
+.how{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.how-h{grid-column:1/-1}.how-h .lede{margin-top:16px;max-width:52ch}
+.how-l{position:relative;align-self:stretch}
+.scene{position:relative;will-change:transform;
+border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--plate)}
+.scene canvas{display:block;width:100%;height:clamp(200px,20vw,280px)}
+.sc-l{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;background:var(--glass);border:1px solid var(--line);padding:5px 12px 5px 6px;border-radius:999px}
+.sc-l b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--accent);color:var(--on-accent)}
+.dive{list-style:none;position:relative;display:grid;gap:8px;--p:0}
+.dive::before,.dive::after{content:"";position:absolute;left:21px;top:24px;bottom:24px;width:2px;border-radius:2px;background:var(--line)}
+.dive::after{background:var(--accent);transform-origin:top;transform:scaleY(var(--p))}
+.dive .diver{position:absolute;left:14px;top:max(40px,calc(24px + var(--p) * (100% - 48px)));margin-top:-8px;font-size:16px;color:var(--accent);z-index:0;transform:rotate(calc(var(--p) * 360deg));pointer-events:none}   /* behind the step circles: it waits under the first one and swims out as the line grows */
+.dv{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;padding:18px 20px 18px 0;border-radius:18px;transition:background-color .3s}
+.dv .dot{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--deep);border:2px solid var(--line);color:var(--dim);transition:background-color .3s,border-color .3s,color .3s,transform .4s var(--spring)}
+.dv.on .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+@media (hover:hover) and (pointer:fine){.dv:hover{background:var(--hover)}.dv:hover .dot{transform:scale(1.08)}}
+.dv .t{font-size:14px;font-weight:600;color:var(--accent)}
+.dv h3{font:750 clamp(26px,2.4vw,32px)/1.05 var(--disp);font-stretch:82%;letter-spacing:-.015em;margin:2px 0 6px}
+.dv p{color:var(--dim);max-width:52ch}
+.tools{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tools li{font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--dim);transition:border-color .2s,color .2s,transform .3s var(--spring)}
+.dv:hover .tools li{border-color:var(--edge);color:var(--ink)}
+.dv:hover .tools li:nth-child(2){transform:translateY(-2px)}.dv:hover .tools li:nth-child(odd){transform:translateY(-1px)}
+
+/* ---------- work: Projects leads, AI Usage is the small one ---------- */
+#doors.doors{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+#doors .door{background:var(--surface);border-radius:22px;min-height:0;transition:transform .35s var(--ease),background-color .3s,box-shadow .35s var(--ease)}
+#doors .door:hover{background:var(--surface-hi)}
+#doors .door:first-child{grid-row:span 2}
+#doors .door:first-child .pl{flex:1;height:auto;min-height:300px}
+#doors .door:first-child .b{flex:none}
+#doors .door .pl{height:200px}
+#doors .door.small{flex-direction:row}
+#doors .door.small .pl{width:42%;height:auto;min-height:170px;border-bottom:0;border-right:1px solid var(--line)}
+#doors .door .b{padding:20px 22px 22px;gap:8px}
+#doors .door h3{font-size:clamp(30px,3vw,42px);line-height:1}
+#doors .door .k{font:600 14px/1.3 var(--disp);color:var(--accent)}
+#doors .door p{font-size:16px;line-height:1.5;max-width:46ch}
+#doors .door .go{font-size:15px;color:var(--ink)}
+#doors .door:hover .go{color:var(--accent)}
+
+/* ---------- about ---------- */
+.about{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.ab-h{display:flex;align-items:center;gap:20px;margin-bottom:20px}
+.port{position:relative;flex:none;width:clamp(84px,9vw,116px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--plate);box-shadow:0 0 0 6px var(--surface-hi),0 0 0 7px var(--line)}
+.port span{position:absolute;inset:auto 0 18%;text-align:center;font-size:12px;font-weight:600;color:var(--dim)}
+.about .lede{color:var(--ink)}.about .lede p+p{margin-top:14px}
+.facts{list-style:none;border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:8px}
+.facts li{position:relative;padding:16px 136px 18px 16px;border-radius:14px;transition:background-color .2s}
+.facts .toy{position:absolute;right:12px;top:12px;width:112px;height:calc(100% - 24px)}
+@media (max-width:520px){.facts li{padding-right:16px}.facts .toy{display:none}}   /* too tight beside the text; and phones have no hover */
+.facts li+li{border-top:1px solid var(--line)}
+.facts li:hover{background:var(--hover)}
+.facts b{display:block;font:750 23px/1.1 var(--disp);font-stretch:85%;margin-bottom:4px}
+.facts p{color:var(--dim)}
+.ab-r h3{font-size:15px;font-weight:600;color:var(--dim);margin:6px 0 10px 4px}
+
+/* ---------- dive log: "How I dove into UX", mood plotted as depth ---------- */
+.log{border:1px solid var(--line);border-radius:26px;background:var(--surface);padding:8px}
+.chart{position:relative;border-radius:18px;background:var(--plate)}   /* 26 outer - 8 padding = 18 inner */
+.chart canvas{display:block;width:100%;height:clamp(260px,26vw,340px);border-radius:inherit;cursor:pointer}
+.ax{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--dim);pointer-events:none}
+/* the stops sit on the curve: a 44px target per point, label above peaks and below dips so it never sits on the line */
+.pts button{position:absolute;left:calc(var(--x) * 100%);top:calc(var(--y) * 100%);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center}
+.pts .pd{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:var(--deep);transition:transform .2s var(--out),opacity .15s}
+.pts .pl{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:600;color:var(--dim);padding:4px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--line);transition:color .2s,background-color .2s,border-color .2s}
+.pts .up .pl{bottom:calc(100% - 4px)}.pts .dn .pl{top:calc(100% - 4px)}
+@media (hover:hover) and (pointer:fine){.pts button:hover .pd{transform:scale(1.35)}.pts button:hover .pl{color:var(--ink);border-color:var(--edge)}}
+.pts [aria-selected="true"] .pd{background:var(--accent);transform:scale(1.3)}   /* the stop you are reading */
+.pts [aria-selected="true"] .pl{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.entry{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr);grid-template-areas:"a b" "n n";gap:18px 40px;padding:26px 22px 14px}
+.e-a{grid-area:a}.e-b{grid-area:b;max-width:64ch}
+.e-h{font:750 clamp(32px,3.2vw,46px)/1 var(--disp);font-stretch:82%;letter-spacing:-.02em}
+.e-fe{color:var(--dim);font-size:14px;margin-top:12px}.e-fe b{display:block;font:750 24px/1.1 var(--disp);color:var(--accent);font-stretch:85%}
+.e-story{font-size:clamp(17px,1.35vw,19px);line-height:1.55;color:var(--ink)}
+.e-th{font:600 clamp(19px,1.6vw,23px)/1.3 var(--disp);font-stretch:90%;color:var(--dim);margin-top:16px;padding-left:16px;border-left:2px solid var(--edge)}
+.e-nav{grid-area:n;display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.e-nav .pill:disabled{visibility:hidden}
+
+/* ---------- seabed footer ---------- */
+.foot{position:relative;padding-bottom:198px}   /* room for the seabed, which spans the full width under the content */
+.foot .bed{display:block;-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent);position:absolute;left:0;right:0;bottom:0;width:100%;height:190px}
+.up{margin-top:14px}
+
+@media (max-width:1000px){#doors.doors{grid-template-columns:1fr 1fr}#doors .door:first-child{grid-row:auto;grid-column:1/-1}#doors .door:first-child .pl{min-height:220px}#doors .door.small{grid-column:auto;flex-direction:column}#doors .door.small .pl{width:auto;border-right:0;border-bottom:1px solid var(--line);min-height:150px}
+  }
+@media (max-width:900px){.gauge{right:6px;pointer-events:none}.gauge a span{display:none}}
+@media (max-width:820px){.about,.how,.hd{grid-template-columns:1fr}.how-l{display:none}
+  .hin{grid-template-columns:1fr;padding-top:150px}.tankbar{grid-column:1;justify-self:stretch;justify-content:space-between;margin-top:min(78vw,340px)}.tankbar .tip{white-space:normal}
+  .hero2>canvas.fx{-webkit-mask-image:linear-gradient(180deg,rgb(0 0 0/.22) 0,rgb(0 0 0/.3) 45%,#000 68%);mask-image:linear-gradient(180deg,rgb(0 0 0/.22) 0,rgb(0 0 0/.3) 45%,#000 68%)}}
+@media (max-width:600px){.dv{padding-right:6px}#doors.doors{grid-template-columns:1fr}.now{grid-template-columns:1fr;gap:8px}.now div{border:0;margin:0;padding:0}
+  .pts .pl{display:none}.entry{grid-template-columns:1fr;grid-template-areas:"a" "b" "n";padding:20px 14px 10px}.e-nav .pill{flex:1;justify-content:center}}
+@media (max-width:520px){.hin{padding-top:140px}}
+@media (max-width:400px){.hin{padding-top:180px}}
+</style>
+</head>
+<body>
+<canvas class="sea" aria-hidden="true"></canvas>
+<nav class="gauge" aria-label="Sections">
+  <div class="rail"><i></i></div>
+  <ol>
+    <li><a href="#top"><span>Intro</span></a></li>
+    <li><a href="#work"><span>Work</span></a></li>
+    <li><a href="#how"><span>How I work</span></a></li>
+    <li><a href="#about"><span>About</span></a></li>
+    <li><a href="#path"><span>Path to UX</span></a></li>
+    <li><a href="#contact"><span>Contact</span></a></li>
+  </ol>
+  <span class="bob mk" aria-hidden="true"></span>
+  <span class="m" aria-hidden="true"><b>0 m</b> sunlight zone</span>
+</nav>
+<main>
+  <section class="hero2" id="top" aria-label="Intro">
+    <canvas class="fx" aria-hidden="true"></canvas>
+    <div class="hin wrap">
+      <div class="rise">
+        <p class="status"><i></i> Open to co-op and internships <span class="ph-t">dates tbd</span></p>
+        <h1>Hi, I'm Miranda. I design experiences people want to dive into.</h1>
+        <p class="sub">I'm a UX Design student in Brantford, Ontario. I love people and hearing their stories, and turning experiences into meaningful, human-centered designs that users will truly appreciate.</p>
+        <div class="cta"><a class="btn solid" href="projects.html">Dive into my projects<span class="bub" aria-hidden="true"><i>o</i><i>°</i><i>o</i></span></a><a class="btn" href="#about">About me</a></div>
+        <dl class="now">
+          <div><dt>Studying</dt><dd>UX Design, Laurier</dd></div>
+          <div><dt>Based in</dt><dd>Brantford, ON</dd></div>
+          <div><dt>Before that</dt><dd>4 years of visual arts</dd></div>
+        </dl>
+      </div>
+      <div class="tankbar rise d2"><span class="tip" aria-live="polite">The fish follow your cursor. Tap the water to scatter them.</span><button class="feed" type="button">Feed the fish</button></div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="work" aria-labelledby="go-h">
+    <div class="hd"><h2 class="h2" id="go-h">What’s in the water</h2>
+      <p class="lede">Projects are my UX works. Art is where my eye for detail comes from. AI Usage shows exactly how I utilize meaningful prompting to bring my ideas to life.</p></div>
+    <div id="doors"></div>
+  </section>
+
+  <section class="sec wrap how" id="how" aria-labelledby="how-h">
+    <div class="how-h">
+      <h2 class="h2" id="how-h">How I work</h2>
+      <p class="lede">Four steps on every project, each one a little deeper. Testing usually sends me back up to the surface for another round.</p>
+    </div>
+    <div class="how-l">
+      <div class="scene" aria-hidden="true"><canvas></canvas><p class="sc-l"><b>1</b><span>Research</span></p></div>
+    </div>
+    <ol class="dive">
+      <li class="dv"><span class="dot">1</span><div><p class="t">Research</p><h3>Dive in</h3><p>Interviews, observation and a lot of listening. I’m looking for the story behind the problem, not just the problem.</p><ul class="tools"><li>Interviews</li><li>Observation</li><li>Surveys</li></ul></div></li>
+      <li class="dv"><span class="dot">2</span><div><p class="t">Define</p><h3>Chart the currents</h3><p>Journey maps and service blueprints that show where people actually go, where they get stuck and why.</p><ul class="tools"><li>Journey maps</li><li>Service blueprints</li><li>Personas</li></ul></div></li>
+      <li class="dv"><span class="dot">3</span><div><p class="t">Prototype</p><h3>Make waves</h3><p>Sketches, then wireframes, then interactive prototypes. Rapid-firing rough ideas while they're still cheap to throw away.</p><ul class="tools"><li>Sketching</li><li>Wireframes</li><li>Figma</li></ul></div></li>
+      <li class="dv"><span class="dot">4</span><div><p class="t">Test</p><h3>Come up for air</h3><p>Put it in front of real people, watch where they struggle, and fix it. Then dive right back in.</p><ul class="tools"><li>Usability tests</li><li>Iteration</li><li>Reflection</li></ul></div></li>
+      <li class="diver mk" aria-hidden="true"></li>
+    </ol>
+  </section>
+
+  <section class="sec wrap about" id="about" aria-labelledby="ab-h">
+    <div>
+      <div class="ab-h"><div class="port"><canvas class="plate" data-shape="noise" aria-hidden="true"></canvas><span>photo</span></div>
+        <h2 class="h2" id="ab-h">From Ottawa, by way of a very long mural</h2></div>
+      <div class="lede">
+        <p>Growing up in Ottawa, I always thought it was boring, so naturally I moved to the tiny city of Brantford to study UX Design at Wilfrid Laurier University.</p>
+        <p>I spent four years in a visual arts program, then months painting a mural ten hours a day. That’s when I realised I wanted my work to go beyond just self-expression. Python in grade 11 nearly made me a computer scientist, until I failed math… twice. Ultimately, I’m glad it happened; it led me to UX.</p>
+        <p class="ph-t">Placeholder: what you're looking for next</p>
+      </div>
+    </div>
+    <div class="ab-r">
+      <h3>When I’m not designing</h3>
+      <ul class="facts">
+        <li><b>Playing guitar</b><p>I own nine guitars. The one I reach for most is my MBM-2H SUS Manson.</p></li>
+        <li><b>Going to concerts</b><p>Between being a photographer and a music-lover, I go to a lot of shows. I constantly have to hold back from saying, “I’ve seen this band live!” or “I have this album on vinyl!” anytime a song comes on.</p></li>
+        <li><b>Gaming</b><p>Hades at 100%, about 3,000 hours in Terraria, and The Witcher medallion which I wore daily for years.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="path" aria-labelledby="jm-h">
+    <div class="hd"><h2 class="h2" id="jm-h">How I dove into UX</h2><p class="lede">It wasn’t a straight or easy path. Here’s my mood on the way, charted like a dive: the higher the line, the happier I was. Pick a stop to read that part of the story.</p></div>
+    <div class="log">
+      <div class="chart"><canvas aria-hidden="true"></canvas>
+        <span class="ax" aria-hidden="true">Rock bottom</span>
+        <div class="pts" role="tablist" aria-label="Stops on my way to UX"></div></div>
+      <div class="entry" id="lg" role="tabpanel" tabindex="0">
+        <div class="e-a"><h3 class="e-h"></h3><p class="e-fe">Feeling <b></b></p></div>
+        <div class="e-b"><p class="e-story"></p><blockquote class="e-th"></blockquote></div>
+        <div class="e-nav"><button class="pill pv" type="button"></button><button class="pill nx" type="button"></button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/star.js"></script><script src="assets/mp.js"></script>
+<script>
+{
+const { H, vn, sm, ease, star, starLine, segD, textMask, grid, $, $$, esc, RM, countOf, STAGES, SH } = MP;
+const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
+/* ASCII palettes, faint → strong: [water, creatures]. Sunlit blue water; bioluminescent teal creatures */
+MP.palette(["#173f58", "#2b6789", "#5297bd", "#bfe2f4"], ["#0d3d38", "#17a391", "#56f3d8", "#e8fffb"]);
+MP.chrome();
+const say = $(".foot .say"), mail = $("a", say).href;
+say.innerHTML = `Come say hi. <a href="${mail}">Contact me</a>`;
+$(".foot>div:last-child").insertAdjacentHTML("beforeend", '<button class="pill up" type="button">Swim back up</button>');
+$(".foot").insertAdjacentHTML("beforeend", '<canvas class="bed" aria-hidden="true"></canvas>');
+$(".up").onclick = () => { scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); $(".brand").focus({ preventScroll: true }); };
+
+MP.doors($("#doors"), {
+  projects: "UX case studies: design thinking, a service blueprint, physical prototypes, information design, and even a card game.",
+  art: "Visual arts, graphic design and photography.",
+  ai: "A comprehensive timeline showing how I brought “Campus Cup” to life in a matter of hours and continued to incentivize users to return every day for real-time matchups."
+}, c => ({ projects: countOf(c) + " projects", art: countOf(c) + " pieces", ai: "1 project, fully logged" })[c]);
+$$("#doors .go").forEach((g, i) => g.innerHTML = ["See the projects", "See the art", "Read the log"][i] + '<span class="bub" aria-hidden="true"><i>o</i><i>°</i><i>o</i></span>');
+MP.plates($(".about"));
+
+/* ---- headings: letters bob in your wake, like dragging a finger through water ---- */
+const ACC = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+function wake(el, text = el.textContent) {
+  el.classList.add("wk");
+  el.innerHTML = `<span class="sr">${esc(el.textContent)}</span><span aria-hidden="true">${text.split(" ").map(w => `<span class="w">${[...w].map(c => `<span class="ch">${esc(c)}</span>`).join("")}</span>`).join(" ")}</span>`;
+  if (!FINE || RM) return;
+  const CH = $$(".ch", el);
+  el.addEventListener("pointermove", e => { CH.forEach(c => { if (c._a && c._a.playState === "running") return;
+    const r = c.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) > r.height * .7) return;
+    c._a = c.animate([{ transform: "none" }, { transform: `translateY(-.14em) rotate(${e.movementX > 0 ? 6 : -6}deg)`, color: ACC, offset: .25 }, { transform: "translateY(.05em)", offset: .6 }, { transform: "none" }],
+      { duration: 900, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
+}
+const h1 = $(".hero2 h1");
+wake(h1, h1.textContent.replace("I design", "I design").replace("dive into", "dive into"));   // no orphans
+$$(".h2, .foot .say").forEach(el => { if (!el.querySelector("a")) wake(el); });
+
+/* ---- buttons lean toward the cursor (a little magnetism makes them feel easy to hit) ---- */
+if (FINE && !RM) $$(".btn, .feed, .pill").forEach(b => {
+  b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect();
+    b.style.translate = `${((e.clientX - r.left) / r.width - .5) * 10}px ${((e.clientY - r.top) / r.height - .5) * 8}px`; });
+  b.addEventListener("pointerleave", () => { b.style.translate = ""; }); });
+
+/* ---- shapes ---- */
+/* fishAt: a streamlined fish rotated to its heading and bent by a swimming wave. Brightness doubles as anatomy:
+   lit back, darker belly, a gill line, an eye, translucent fins and a forked tail. Returns 0 outside it. */
+const fishAt = (u, v, o, fx, fy, hd, sz, ph = 0) => {
+  const L = .05 * sz, ax = u * o.a - fx, ay = v - fy; if (Math.abs(ax) > 1.7 * L || Math.abs(ay) > 1.7 * L) return 0;
+  const c = Math.cos(hd), s = Math.sin(hd), lx = ax * c + ay * s, bk = Math.max(0, (L - lx) / (2.4 * L));   // 0 at the nose, 1 at the tail tip
+  let ly = -ax * s + ay * c - .26 * L * bk * bk * Math.sin(ph - bk * 4.5);   // the wave travels nose to tail, strongest at the tail
+  if (c < 0) ly = -ly;   // keep the back up whichever way it faces
+  const x = (L - lx) / (2 * L);   // 0 at the nose, 1 at the base of the tail
+  if (x >= 0 && x <= 1) {
+    const th = L * (.8 * Math.sqrt(x) * (1 - x) + .05);   // fusiform: blunt head, deepest a third back, thin tail stalk
+    if (Math.abs(ly) < th) {
+      if (Math.hypot((x - .1) * 2, ly / L + .08) < .1) return .15;   // eye
+      if (Math.abs(x - .24 - .06 * (ly / th) ** 2) < .035) return .45;   // gill cover
+      if (x > .3 && x < .44 && ly > 0 && ly < th * (.55 + .15 * Math.sin(ph * .7)) && ly > (x - .3) * L * 1.2) return .5;   // pectoral fin
+      return .74 - .26 * ly / th + (x > .2 && x < .9 && Math.abs(ly) < o.cv * .5 ? -.14 : 0); }   // countershading, lateral line
+    const dh = x > .28 && x < .62 ? L * .32 * (1 - (x - .28) / .34) : 0;   // dorsal fin, swept back
+    if (ly < -th && ly > -th - dh) return .5;
+    if (x > .55 && x < .78 && ly > th && ly < th + L * .16 * (1 - (x - .55) / .23)) return .45;   // anal fin
+    return 0; }
+  const q = (L - lx) / (2 * L) - 1;   // past the tail stalk: the forked tail
+  if (q > 0 && q < .3) { const qq = q / .3, a = Math.abs(ly) / L; if (a < .1 + .55 * qq && a > .7 * (qq - .5)) return .62 - .15 * qq; }
+  return 0; };
+const bubbles = (u, v, t, o, n) => { for (let k = 0; k < n; k++) { const bx = .05 + H(k * 3.1) * .9, by = 1 - ((t * (.07 + .05 * H(k)) + H(k + 9)) % 1.1);
+  if (Math.hypot((u - bx - .01 * Math.sin(t * 2 + k)) * o.a, v - by) < .012) return .5; } return 0; };
+const kelp = (u, v, t, o, K) => { for (const [x, h] of K) { const cx = x + .015 * Math.sin(v * 7 + t * .9 + x * 9) * (1 - v);
+  if (v > 1 - h && Math.abs((u - cx) * o.a) < .011) return .55; } return 0; };
+const rays = (u, v, t) => { const k = (u * 1.3 + v * .5 - t * .02) * 3.4; return k - Math.floor(k) < .1 && v < .8 ? .2 * (1 - v / .8) : 0; };   // sunlight from the surface
+const JF = [[.78, .34, 0, 1], [.62, .62, 2.2, 1], [.08, .1, 1.1, .5], [.33, .07, 3.4, .42], [.5, .17, .7, .55], [.94, .11, 4.1, .6], [.69, .08, 5.3, .38]];   // jellyfish: home x (fraction of width), y, phase, size; the small ones drift near the top
+const jelly = (u, v, t, o) => { for (const [hx, hy, ph, s] of JF) {
+    const c = ((t + ph) / 2.8) % 1, sq = c < .25 ? Math.sin(c / .25 * Math.PI / 2) : Math.cos((c - .25) / .75 * Math.PI / 2) ** 2,   // squeeze fast, relax slowly
+      lift = c < .3 ? ease(c / .3) : 1 - (c - .3) / .7;   // each pulse jets it up a little, then it sinks back
+    const jx = (hx + .06 * Math.sin(t * .07 + ph) + .015 * Math.sin(t * .19 + ph * 2)) * o.a, jy = hy + .06 * Math.sin(t * .09 + ph) - .03 * lift,
+      r = .085 * s * (1 - .14 * sq), rh = r * .75 * (1 + .25 * sq), x = u * o.a - jx, y = v - jy, tl = .2 * s;
+    if (Math.abs(x) > .1 * s || y < -rh || y > tl) continue;
+    if (y < 0 && (x / r) ** 2 + (y / rh) ** 2 < 1) return ((x / r) ** 2 + (y / rh) ** 2 > .6 ? .85 : .45) * (.55 + .45 * s);   // small ones sit further back, dimmer
+    if (y >= 0) for (let q = -2; q <= 2; q++) if (Math.abs(x - q * r * .38 - .012 * s * Math.sin(y / s * 28 - t * 3 + q)) < .0045) return .6 * (1 - y / tl) * (.55 + .45 * s); }
+  return 0; };
+
+/* ---- intro: dusk above the sea with the name in the sky; a fish leaps, dives, and the camera follows it under.
+   It ends just below the surface, which is exactly where the page begins. ---- */
+const nameW = textMask(["MIRANDA PRIATEL"], [.06, .2, .88, .2]), nameN = textMask(["MIRANDA", "PRIATEL"], [.03, .1, .94, .42]);   // all caps: one line, or two on a narrow screen
+const SY0 = .64, SY1 = .035, LEAP = [.7, 1.9], DIVE = [1.4, 2.7];   // surface's screen height before and after the dive; when things happen (s)
+const seaY = t => SY0 + (SY1 - SY0) * Math.min(1, Math.max(0, (t - DIVE[0]) / (DIVE[1] - DIVE[0]))) ** 4;   // starts barely moving while the fish is still falling, speeds up into the dive, and hands that speed (~1.9 screens/s) to the scroll down to the page
+const leapAt = (t, a) => { const T = LEAP[1] - LEAP[0], p = (t - LEAP[0]) / T;   // a parabola out of the water and over
+  if (p <= 1) return [a * (.12 + .38 * p), SY0 + .05 - .56 * p * (1 - p), Math.atan2(-.56 * (1 - 2 * p), .38 * a)];
+  // then under: it keeps its entry speed and eases level, so the camera catches up with it
+  const R = DIVE[1] + 1 - LEAP[1], q = Math.min(1, (t - LEAP[1]) / R), vx = .38 * a / T, vy = .56 / T, K = vx * R / 2, D = vy * R / 3;
+  return [a * .5 + K * (1 - (1 - q) ** 2) + .3 * vx * Math.max(0, t - LEAP[1] - R), SY0 + .05 + D * (1 - (1 - q) ** 3), Math.atan2(3 * D * (1 - q) ** 2, 2 * K * (1 - q) + 1e-6)]; };
+const tailAt = t => 12 * Math.min(t, LEAP[0]) + 3 * Math.min(Math.max(0, t - LEAP[0]), LEAP[1] - LEAP[0]) + 12 * Math.max(0, t - LEAP[1]);   // tail beats hard underwater, barely in the air (gliding), never jumping between the two
+let skyBg = "";
+const QG = [, "'", "'", "\"", ".", "[", "/", "#", ".", "\\", "]", "#", "_", "#", "#", "#"];   // glyph for which quarters of a cell the letter covers (TL 1, TR 2, BL 4, BR 8), so edges stay sharp
+MP.intro("aquarium", (u, v, t, o) => {
+  const a = o.a, X = u * a, sy = seaY(t), lift = SY0 - sy, name = a < 1 ? nameN : nameW;   // lift: how far the world has risen past the camera
+  const surf = sy + .012 * Math.sin(X * 9 - t * 2) + .006 * Math.sin(X * 23 + t * 3.1);
+  if (t > LEAP[0] - .54) { const [fx, fy, hd] = leapAt(t, a), f = fishAt(u, v + lift, o, fx, fy, hd, 2.6 * Math.min(1, a), tailAt(t)); if (f) { o.c = 1; return f; } }   // it swims up from below and breaks the surface
+  for (const [te, k0] of [[LEAP[0], 0], [LEAP[1], 9]]) { const tau = t - te; if (tau < 0 || tau > .7) continue;   // a splash where it leaves and where it lands
+    const xe = leapAt(te, a)[0];
+    for (let k = k0; k < k0 + 9; k++) { const px = xe + (H(k * 1.7) - .5) * .5 * tau, py = SY0 - (.35 + .35 * H(k * 2.3)) * tau + 1.4 * tau * tau - lift;
+      if (py < surf && Math.abs(X - px) < o.cu * a * .6 && Math.abs(v - py) < o.cv * .6) { o.gl = tau < .25 ? "'" : "."; return .8; } } }
+  if (Math.abs(v - surf) < o.cv * .55) { o.gl = "~"; return .65; }   // the surface
+  if (v < surf) {   // above water
+    const du = o.cu / 4, dv = o.cv / 4, wv = v + lift, q = (x, y) => name(u + x, wv + y, o) > .5 ? 1 : 0;   // the name, read in four quarters per cell
+    const m = q(-du, -dv) | q(du, -dv) << 1 | q(-du, dv) << 2 | q(du, dv) << 3;
+    if (m) { const n = (m & 1) + (m >> 1 & 1) + (m >> 2 & 1) + (m >> 3);   // on a phone a stroke is about one cell wide, so edge glyphs turn to noise: fill half-covered cells instead
+      o.gl = a >= 1 ? QG[m] : n > 1 ? "#" : m < 4 ? "'" : "."; o.c = 1; return (m === 15 || a < 1 && n > 1 ? .9 : .75) * sm(0, .5, t); }
+    return H(o.i * 3.7 + o.j * 1.9) > .988 ? .12 + .1 * Math.sin(t * 3 + o.i) : 0; }   // first stars
+  const wv = v + lift, ref = name(u + .006 * Math.sin(wv * 70 + t * 5), 2 * SY0 - wv, o);   // the name, rippling in the water
+  if (ref > .45 && t < 2.6) return .24 * (1 - sm(1.8, 2.6, t));
+  return rays(u, v - surf, t) || sm(1.9, 2.6, t) * bubbles(u, v, t, o, 18) || (H(o.i * 7.3 + o.j * 3.1) > .985 ? .08 : 0);
+}, DIVE[1], { pre: (t, c) => { const p = (seaY(t) * 100).toFixed(1);   // sky above the waterline, sea below it; the last frame matches the page
+  const bg = `linear-gradient(oklch(.24 .05 255), oklch(.42 .07 228) ${p}%, var(--top) ${p}%, oklch(.3 .065 222))`;
+  if (bg !== skyBg) c.style.background = skyBg = bg; } });
+
+/* ---- the hero is the tank: follow, tap to scatter, feed them ---- */
+/* Fish steer like fish: they only swim forward, turn in arcs at a limited rate, cruise slowly, and dart only when startled.
+   Units: hero heights per second. Each fish keeps its own slowly drifting spot near the cursor, so the school mills around it. */
+const CALM = .45;   // overall travel speed; the tail beat is kept as is
+const school = (n, top, bottom) => {
+  const F = Array.from({ length: n }, (_, k) => ({ k, x: .3 + H(k) * 1.2, y: top + H(k + 5) * (bottom - top), h: (H(k + 3) - .5) * 1.5 + (k % 2) * Math.PI,
+    sp: .05, vx: 0, vy: 0, sz: .8 + H(k + 2) * .6, ph: k * 1.7, bu: 0, fx: 0, fy: 0, cv: ((k * 3) % n / (n - 1) - .5) * 1.4 }));   // cv: each fish bends its approach its own way
+  let lt = -1, sc = null;
+  const step = (t, g, tight) => {
+    if (RM) return;
+    const dt = lt < 0 ? 0 : Math.min(.05, t - lt); lt = t;
+    const a = g.W / g.H, live = g.lx > -1e3, cx = g.lx / g.H, cy = g.ly / g.H;
+    F.forEach(f => {
+      const ang = f.k * 2.4 + t * (.05 + .04 * H(f.k + 7)), r = (.07 + .1 * H(f.k + 1)) * (tight ? .2 : 1);
+      const tx = live ? cx + Math.cos(ang) * r * 1.6 : a * (.5 + .42 * Math.sin(t * .045 + f.k * 1.3)),
+        ty = live ? cy + Math.sin(ang) * r * .7 : (top + bottom) / 2 + (bottom - top) * .4 * Math.sin(t * .07 + f.k * 2.1);
+      let dx = tx - f.x, dy = (ty - f.y) * .85;   // fish prefer to swim level
+      const d = Math.hypot(dx, dy);
+      for (const e of F) { const ex = f.x - e.x, ey = f.y - e.y, ed = Math.hypot(ex, ey); if (e !== f && ed < .17 && ed > 0) { dx += ex / ed * .06 * (1 - ed / .17); dy += ey / ed * .06 * (1 - ed / .17); } }   // personal space
+      if (f.y < top + .05) dy += .1; if (f.y > bottom - .05) dy -= .1;   // stay in the water
+      let want = (d > .2 ? Math.min(.55, .2 + d * .5) : d > .05 ? .05 + d * .9 : .03) * CALM;   // hurry after the cursor, slow as they arrive, drift once there
+      if (sc) { const sx = f.x - sc.x, sy = f.y - sc.y, sd = Math.hypot(sx, sy); if (sd < .45) { f.bu = Math.max(f.bu, 1 - sd / .45); f.fx = sx; f.fy = sy; } }
+      if (f.bu > .05) { dx = f.fx; dy = f.fy; want += .45 * f.bu; f.bu *= Math.exp(-dt * 1.6); }   // startled: dart away, then glide
+      let dh = Math.atan2(dy, dx) - f.h + (d > .2 ? .1 : .3) * Math.sin(t * .7 + f.k * 3) + f.cv * Math.min(1, d / .4) * (1 - f.bu); dh = Math.atan2(Math.sin(dh), Math.cos(dh));   // plus a lazy weave, and each bends its approach its own way so they arrive from different sides
+      const turn = (1.8 + 5 * f.bu) * dt; f.h += Math.max(-turn, Math.min(turn, dh * 3.5 * dt));
+      f.sp += (want - f.sp) * (1 - Math.exp(-dt * (f.bu > .05 ? 8 : 2.5)));   // ease into speed changes
+      f.vx = Math.cos(f.h) * f.sp; f.vy = Math.sin(f.h) * f.sp;
+      f.x = Math.min(a + .1, Math.max(-.1, f.x + f.vx * dt)); f.y = Math.min(bottom, Math.max(top, f.y + f.vy * dt));
+      f.ph += dt * (5 + f.sp / CALM * 45);   // tail beats faster when swimming hard (same tempo as before the slowdown)
+    });
+    sc = null; g.dirty = true; };
+  return { F, step, scare(x, y) { sc = { x, y }; } }; };
+const hero = $(".hero2"), hc = $(".fx", hero), S = school(7, .2, .86), tip = $(".tip"), feed = $(".feed");
+const TIP = tip.textContent;
+let RP = [], food = [];
+hero.addEventListener("pointerdown", e => { if (e.target.closest("a,button")) return; const r = hc.getBoundingClientRect();
+  RP.push({ x: e.clientX - r.left, y: e.clientY - r.top, t0: performance.now() }); S.scare((e.clientX - r.left) / r.height, (e.clientY - r.top) / r.height); });
+feed.onclick = () => { const a = hc.clientWidth / hc.clientHeight, x0 = (.58 + Math.random() * .3) * a;
+  for (let k = 0; k < 6; k++) food.push({ x: x0 + (Math.random() - .5) * .2, y: .14 - Math.random() * .06, v: .0012 + Math.random() * .0012 });
+  feed.classList.remove("ping"); void feed.offsetWidth; feed.classList.add("ping");   // confirm: one ring pulse
+  tip.textContent = "Snack time. Watch them find it."; };
+grid(hc, (u, v, t, o, L) => {
+  const b = o.b[o.j * o.g.cols + o.i]; if (b > 1.5) { o.c = 1; return b - 2; }
+  const now = performance.now();
+  for (const p of RP) { const e = (now - p.t0) / 900; if (e < 1 && Math.abs(Math.hypot(u * o.W - p.x, v * o.H - p.y) - e * 130) < 6) { o.c = 1; return .6 * (1 - e); } }
+  for (const f of S.F) { const r = fishAt(u, v, o, f.x, f.y, f.h, f.sz * 1.5, f.ph); if (r) { o.c = 1; return r * (.78 + .22 * Math.sin(t * 3 + f.k)) + L * .3; } }
+  const j = jelly(u, v, t, o); if (j) return j;
+  return b || rays(u, v, t) || L * .32;   // the cursor is an anglerfish lure
+}, { host: hero, cw: 6, ch: 9, ramp: " ..,:-~=+*oO", lamp: 140, idle: 1, hot: 1, fps: 60, raw: false,
+  stamp(t, put, o) {
+    for (let k = 0; k < 26; k++) put(.04 + H(k * 3.1) * .92 + .006 * Math.sin(t * 2 + k), 1.05 - ((t * (.05 + .04 * H(k)) + H(k + 9)) % 1.1), .42);   // bubbles
+    for (let k = 0; k < 50; k++) put(H(k * 5.3) + .01 * Math.sin(t * .4 + k), (t * (.01 + .012 * H(k + 2)) + H(k + 7)) % 1, .18 + .12 * H(k + 1));   // drifting motes
+    food.forEach(p => put(p.x / o.a, p.y, 2.5)); },
+  pre(t, g) {
+    RP = RP.filter(p => performance.now() - p.t0 < 900);
+    const k = Math.min(3, Math.max(0, (t - (g.lt ?? t)) * 30)); g.lt = t;   // movement is tuned per 30fps frame
+    food.forEach(p => { p.y = Math.min(.9, p.y + p.v * k); p.x += .0006 * Math.sin(t * 2 + p.v * 4e3); });
+    if (food.length) { const lx = g.lx, ly = g.ly; g.lx = food[0].x * g.H; g.ly = food[0].y * g.H; S.step(t, g, true); g.lx = lx; g.ly = ly;   // food beats the cursor
+      food = food.filter(p => !S.F.some(f => Math.hypot(f.x - p.x, f.y - p.y) < .05));
+      if (!food.length) tip.textContent = "All gone. They’ll take seconds."; }
+    else S.step(t, g); } });
+hero.addEventListener("pointerleave", () => { if (!food.length) tip.textContent = TIP; });
+
+/* ---- the sea behind the page: bubbles rise near the surface, turn to marine snow, and the deep starts to glow ---- */
+const P = Array.from({ length: 80 }, (_, k) => ({ x: H(k * 3.7), y: H(k * 9.1), z: .35 + H(k * 1.3) * .65, s: H(k * 5.5) }));
+let SY = scrollY, DEP = 0, BU = [];
+grid($(".sea"), (u, v, t, o) => { const b = o.b[o.j * o.g.cols + o.i]; if (b > 1.5) { o.c = 1; return b - 2; } return b || 0; },
+  { raw: true, lamp: 0, idle: 1, hot: 1, fps: 30, cw: 10, ch: 15, vis: true, ramp: " .··°°°",
+  stamp(t, put, o) {
+    P.forEach(p => { const sn = p.s < DEP * 1.25 - .1;   // deeper = more of the bubbles have become snow
+      let y = p.y + (sn ? t * .012 : -t * .03) * p.z - SY / o.H * .3 * p.z;   // drift + scroll parallax (nearer = faster)
+      y = ((y % 1.1) + 1.1) % 1.1 - .05;
+      const x = p.x + .008 * Math.sin(t * .9 + p.y * 30), glow = p.s > .8 ? sm(.3, .75, DEP) : 0;   // bioluminescence below the twilight zone
+      put(x, y, glow ? 2 + glow * (.3 + .35 * (.5 + .5 * Math.sin(t * 1.6 + p.y * 40))) : sn ? .13 + .08 * p.z : .26 + .24 * p.z); });
+    const now = performance.now();
+    BU = BU.filter(b => now - b.t0 < 2400);
+    BU.forEach(b => { const a = (now - b.t0) / 1000; put(b.x / o.W + .006 * Math.sin(a * 6 + b.k), b.y / o.H - a * b.v - a * a * .03, .75 - a * .22); });
+  } });
+addEventListener("pointerdown", e => { if (RM || e.target.closest("a,button,.hero2,.log,input")) return;
+  for (let k = 0; k < 7; k++) BU.push({ x: e.clientX + (Math.random() - .5) * 30, y: e.clientY + Math.random() * 10, v: .06 + Math.random() * .1, k: k * 1.7, t0: performance.now() }); });
+
+/* ---- the three doors get their own little tanks, each one playing with your cursor ---- */
+const dirGl = (dx, dy) => "-\\|/"[Math.round((Math.atan2(dy, dx) % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4];   // line character for a direction (y down)
+const boxGl = (u, v, o, x, y, w, h) => { const ex = (Math.abs(u - x) < o.cu * .5 || Math.abs(u - x - w) < o.cu * .5) && v > y - o.cv * .5 && v < y + h + o.cv * .5,
+  ey = (Math.abs(v - y) < o.cv * .5 || Math.abs(v - y - h) < o.cv * .5) && u > x - o.cu * .5 && u < x + w + o.cu * .5;
+  return ex && ey ? "+" : ey ? "-" : ex ? "|" : ""; };
+const [dP, dA, dI] = $$("#doors canvas.plate").map(c => c._g);
+/* All three doors share one hover: your cursor drags a wake of dappled light through the water. Each recent cursor point is a
+   ripple that widens and fades, and the light is broken into caustics (the net of light on a pool floor), so it never reads as
+   a flat circle. Whatever the card shows brightens and wavers inside it. */
+const wakeCard = (g, content, bg = (u, v, t) => rays(u, v, t) * .8) => {
+  let WK = [];
+  Object.assign(g, { fps: 60, cw: 6, ch: 9, lamp: 0 }); g.size();   // same cell size as the hero tank; the wake replaces the round lamp
+  g.pre = (t, gg) => { WK = WK.filter(p => t - p.t < 1.4);
+    if (gg.lx > -1e3) { const l = WK[WK.length - 1]; if (!l || t - l.t > .045 || Math.hypot(gg.lx - l.x, gg.ly - l.y) > 14) WK.push({ x: gg.lx, y: gg.ly, t }); }
+    if (WK.length > 30) WK.shift(); gg.dirty = true; };
+  const wakeAt = (px, py, t) => { let w = 0;
+    for (const p of WK) { const a = t - p.t, r = 34 + a * 80, d2 = (px - p.x) ** 2 + (py - p.y) ** 2;   // ripples widen as they age
+      if (d2 < r * r * 4) w = Math.max(w, Math.exp(-d2 / (r * r)) * (1 - a / 1.4) ** 2); }
+    if (!w) return 0;
+    const k = 1 - Math.abs(Math.sin(px * .055 + 1.8 * Math.sin(py * .045 + t * 1.2) + t * .7) + Math.sin(py * .06 + 1.8 * Math.sin(px * .04 - t))) / 2;
+    return w * (.45 + .9 * k ** 2); };   // caustic network
+  g.fn = (u, v, t, o) => {
+    const L = wakeAt(u * o.W, v * o.H, t);
+    const val = content(u + L * .012 * Math.sin(v * 38 + t * 2.6), v + L * .012 * Math.cos(u * 30 + t * 2.2), t, o);   // water wobble inside the wake
+    if (val) { if (L > .25) o.c = 1; return val + L * .8; }
+    o.c = 0; o.gl = "";
+    if (L > .1) { o.c = L > .35 ? 1 : 0; return L * .85; }   // the shimmer itself
+    return bg(u, v, t); };   // sunlight, by default
+};
+
+// Projects: a sunken wireframe.
+const WB = [[.09, .2, .82, .1], [.09, .36, .48, .3], [.62, .36, .29, .13], [.62, .53, .29, .13], [.09, .72, .25, .17], [.375, .72, .25, .17], [.66, .72, .25, .17]];
+wakeCard(dP, (u, v, t, o) => {
+  let gl = boxGl(u, v, o, .04, .06, .92, .88); if (gl) { o.gl = gl; return .32; }   // the screen
+  if (Math.abs(v - .14) < o.cv * .5 && u > .04 && u < .96) { o.gl = "-"; return .22; }
+  if (Math.abs(v - .1) < o.cv * .5 && [.07, .095, .12].some(x => Math.abs(u - x) < o.cu * .6)) { o.gl = "o"; return .4; }
+  for (let k = 0; k < WB.length; k++) { const [x, y, w, h] = WB[k];
+    gl = boxGl(u, v, o, x, y, w, h); if (gl) { o.gl = gl; return .36; }
+    if (u > x && u < x + w && v > y && v < y + h) {
+      if (k === 1) { const X = u * o.a, x0 = x * o.a, x1 = (x + w) * o.a;   // image placeholder: the classic crossed box
+        if (segD(X, v, x0, y, x1, y + h) < o.cv * .5) { o.gl = dirGl(x1 - x0, h); return .28; }
+        if (segD(X, v, x0, y + h, x1, y) < o.cv * .5) { o.gl = dirGl(x1 - x0, -h); return .28; } }
+      if (k !== 1 && [.4, .65].some(r => Math.abs(v - y - h * r) < o.cv * .5) && u < x + w * (.55 + .3 * H(k))) { o.gl = "~"; return .3; } } }
+  return 0; });
+
+// Art: three slow brush strokes with bristle texture.
+wakeCard(dA, (u, v, t, o) => { const val = SH.brush(u, v, t, o); return val > .1 ? val * .6 : 0; });
+
+// AI Usage: a calm network of nodes.
+wakeCard(dI, SH.graph);
+
+/* ---- the seabed (footer): sand, kelp, and the star logo as a starfish you can play with.
+   Your light wakes the sand, the starfish turns a little to face you, and a tap spins it and sends a ring through the sand ---- */
+const bedC = $(".bed"), SF = { rot: 0, spin: -9, near: false }, RG = [], SFX = .5, SFY = .49, SFS = .42;
+const bedG = grid(bedC, () => 0, { idle: .8, ramp: " ..,:-~=+*oO" });
+wakeCard(bedG, (u, v, t, o) => {
+  const sp = t - SF.spin, rot = SF.rot + (sp < 1.6 ? ease(sp / 1.6) * Math.PI * 2 : 0),   // a full turn after a tap
+    sz = SFS * (1 + (sp < .5 ? .12 * Math.sin(sp / .5 * Math.PI) : .015 * Math.sin(t * 1.3)));   // a pop, then slow breathing
+  if (starLine(u, v, o, SFX, SFY, sz, rot)) { o.c = 1; return .75 + .25 * Math.sin(t * (SF.near ? 6 : 1.4) - u * 8); }   // the shimmer quickens when you're close
+  if (star(u, v, o, SFX, SFY, sz, rot) < .22) return 0;   // a clear halo so the strokes read against the sand
+  let rb = 0; const px = u * o.W, py = v * o.H;
+  for (const r of RG) { const e = (t - r.t) / 1.8, dd = Math.abs(Math.hypot(px - r.x, (py - r.y) * 2) - e * o.W * .45);   // squashed: it spreads flat along the sand
+    if (e < 1 && dd < 9) rb = Math.max(rb, .5 * (1 - e) * (1 - dd / 9)); }
+  const sand = .5 + .08 * Math.sin(u * o.a * 3) + .04 * Math.sin(u * o.a * 9 + 1);
+  if (v > sand) { if (rb > .1) o.c = 1; return .2 + .18 * vn(u * o.a * 30, v * 30) + .12 * (v - sand) + rb; }
+  return kelp(u, v, t, o, [[.08, .55], [.12, .4], [.86, .5], [.9, .62], [.94, .35]]) * .8 || bubbles(u, v, t, o, 6) * .7;
+}, () => 0);   // no sunlight this deep
+const bedPre = bedG.pre;
+bedG.pre = (t, g) => { bedPre(t, g);
+  const live = g.lx > -1e3, cx = SFX * g.W, cy = SFY * g.H;
+  SF.near = live && Math.hypot(g.lx - cx, g.ly - cy) < SFS * g.H; bedC.style.cursor = SF.near ? "pointer" : "";
+  SF.rot += ((live ? Math.max(-.35, Math.min(.35, (g.lx - cx) / g.W * .9)) : 0) - SF.rot) * .05;   // turns a little to face you
+  while (RG.length && t - RG[0].t > 1.8) RG.shift(); };
+bedC.addEventListener("pointerdown", e => { if (RM) return;
+  const r = bedC.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = (performance.now() - bedG.t0) / 1000;
+  RG.push({ x, y, t });
+  if (Math.hypot(x - SFX * r.width, y - SFY * r.height) < SFS * r.height && t - SF.spin > 1.2) { SF.spin = t;
+    for (let k = 0; k < 16; k++) BU.push({ x: r.left + SFX * r.width + (Math.random() - .5) * 120, y: r.top + SFY * r.height + (Math.random() - .5) * 50, v: .08 + Math.random() * .14, k: k * 1.3, t0: performance.now() }); } });
+
+/* the header gets the same wake, much fainter: a ripple of light behind the name and nav as you pass over them */
+$(".top").insertAdjacentHTML("afterbegin", '<canvas class="topfx" aria-hidden="true"></canvas>');
+const topG = grid($(".topfx"), () => 0, { host: $(".top"), idle: .5, ramp: " ..,:-~=+*oO" });
+wakeCard(topG, () => 0, () => 0); { const wf = topG.fn; topG.fn = (u, v, t, o) => wf(u, v, t, o) * .3; }
+
+/* ---- dive log: How I dove into UX. Mood drawn as depth; the stops sit on the curve, the entry below tells that part ---- */
+const STORY = [
+  "I grew up in Ottawa, convinced it was the most boring city in the world. I spent a lot of that time restless, looking for something that felt like mine.",
+  "I found it in Canterbury’s Visual Arts program. For four years art was everything, and I fully planned on becoming a fine artist.",
+  "Then I spent months painting a mural, ten hours a day. It was the biggest thing I’d made and it wore me out. It also showed me I wanted my work to do more than hang on a wall: I wanted it to reach people in more ways.",
+  "In grade 11 I picked up Python and loved it straight away. Breaking a problem down until it worked felt a lot like making art, so computer science started to look like the plan.",
+  "Computer science needs math, and I failed math. Twice. That closed a door I really wanted to walk through, and for a while I didn’t know what came next.",
+  "Then I found UX: people, their stories, and design that actually changes something for them. It brings the artist and the problem-solver together, so I moved to Brantford to study UX Design at Laurier."];
+const log = $(".log"), ptsEl = $(".pts", log), N = STAGES.length, X = i => (i + .5) / N;
+const depthAt = m => .14 + (1 - m) * .74;   // mood 1 = just under the surface, mood 0 = rock bottom
+ptsEl.innerHTML = STAGES.map((s, i) => { const y = depthAt(s[4]);
+  return `<button type="button" role="tab" id="st${i}" class="${y < .4 ? "up" : "dn"}" style="--x:${X(i)};--y:${y}" aria-label="${i + 1}. ${esc(s[0])}" aria-controls="lg" aria-selected="false" tabindex="-1"><span class="pd"></span><span class="pl">${esc(s[0])}</span></button>`; }).join("");
+const TABS = $$("[role=tab]", ptsEl), pv = $(".pv", log), nx = $(".nx", log), PARTS = [$(".e-a", log), $(".e-b", log)];
+const prof = u => { const p = [[0, .05], ...STAGES.map((s, i) => [X(i), depthAt(s[4])]), [1, .05]];   // starts at the surface, ends coming up for air
+  let k = 0; while (k < p.length - 2 && u > p[k + 1][0]) k++;
+  const [x0, y0] = p[k], [x1, y1] = p[k + 1], f = Math.max(0, Math.min(1, (u - x0) / (x1 - x0))); return y0 + (y1 - y0) * (1 - Math.cos(f * Math.PI)) / 2; };
+let act = -1, mk = 0, fd = 1;
+const lg = grid($("canvas", log), () => 0, { idle: 1, hot: 1, ramp: " ..,:-~=+*oO",
+  stamp(t, put) { const mu = X(mk), my = prof(mu); for (let k = 0; k < 4; k++) { const a = (t * .5 + k / 4) % 1; put(mu + .01 * Math.sin(t * 3 + k * 2), my - .05 - a * (my - .1), .5 * (1 - a)); } } });   // bubbles rise from the stop you are reading
+wakeCard(lg, (u, v, t, o) => {   // same caustic wake as the doors, sunlight fading with depth
+  const b = o.b[o.j * o.g.cols + o.i]; if (b) { o.c = 1; return b; }
+  const mu = X(mk), my = prof(mu);
+  if (T(o, mu / o.cu - 1.5, my / o.cv, fd > 0 ? "><>" : "<><")) { o.c = 1; return 1; }   // a fish swims the path to the stop you pick
+  if (v > 1 - o.cv && H(o.i * 5.3) > .4) { o.gl = H(o.i) > .5 ? "," : "."; return .25; }   // rock bottom: sand
+  for (const k of [.3, .47, .71, .9]) if (v > .76 + .08 * H(k * 9) && Math.abs(u - k - .04 * (1 - v) * Math.sin(t * .8 + v * 9 + k * 7)) < o.cu * .5) { o.gl = o.j & 1 ? "(" : ")"; return .3; }   // kelp sways
+  const vc = prof(u), sl = Math.abs(prof(u + o.cu / 2) - prof(u - o.cu / 2));   // widen on steep slopes so the line never breaks
+  if (Math.abs(v - vc) < o.cv * .75 + sl / 2) { if (u <= mu) { o.c = 1; return .85; } return .4; }   // the path so far glows; the rest waits
+  if (v < .03) return .3 + .1 * Math.sin(u * 80 + t * 2);   // surface
+  if ([.14 + .74 * .25, .14 + .74 * .5, .14 + .74 * .75].some(g => Math.abs(v - g) < o.cv * .5) && o.i % 3 === 0) return .1;   // recessive depth grid
+  return 0;
+}, (u, v, t) => rays(u, v, t) * .8 * Math.max(0, 1 - v * 1.6));
+const wkPre = lg.pre;
+lg.pre = (t, g) => { if (g.lx > -1e3) g.ly = prof(g.lx / g.W) * g.H;   // the wake rides the line under your cursor, not the cursor itself
+  wkPre(t, g); const d = act - mk; if (Math.abs(d) > .002) { fd = Math.sign(d); mk += d * (RM ? 1 : .09); lg.dirty = true; } };
+const pick = (i, how) => { i = Math.max(0, Math.min(N - 1, i)); if (i === act) return; act = i;
+  TABS.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; });
+  $("#lg").setAttribute("aria-labelledby", "st" + i);
+  const [st, , thinking, feeling] = STAGES[i];
+  $(".e-h", log).textContent = st; $(".e-fe b", log).textContent = feeling; $(".e-story", log).textContent = STORY[i]; $(".e-th", log).textContent = thinking;
+  pv.textContent = i ? "Back to " + STAGES[i - 1][0] : ""; pv.disabled = !i;
+  nx.textContent = i < N - 1 ? "Next: " + STAGES[i + 1][0] : ""; nx.disabled = i === N - 1;
+  if (how === "key" || RM) { mk = i; lg.dirty = true; MP.kick(); return; }   // keyboard: instant, no motion
+  PARTS.forEach((el, k) => { el.getAnimations().forEach(a => a.cancel());
+    el.animate([{ opacity: .3, filter: "blur(4px)", transform: "translateY(4px)" }, { opacity: 1, filter: "blur(0)", transform: "none" }], { duration: 200, delay: k * 40, easing: "cubic-bezier(.23,1,.32,1)", fill: "backwards" }); });
+  MP.kick(); };
+TABS.forEach((b, i) => b.onclick = () => pick(i));
+ptsEl.addEventListener("keydown", e => { const k = { ArrowRight: act + 1, ArrowLeft: act - 1, Home: 0, End: N - 1 }[e.key]; if (k === undefined) return;
+  e.preventDefault(); pick(k, "key"); TABS[act].focus(); });
+pv.onclick = () => pick(act - 1); nx.onclick = () => pick(act + 1);
+const cv = $("canvas", log), nearest = e => { const r = cv.getBoundingClientRect(); return Math.floor((e.clientX - r.left) / r.width * N); };
+cv.addEventListener("click", e => pick(nearest(e)));
+if (FINE) cv.addEventListener("pointermove", e => pick(nearest(e)));   // hover the chart to scrub through the stops
+pick(0, "key");
+
+/* ---- How I work: one simple ocean icon per step, swapped as you scroll (it dissolves cell by cell), and each one answers your cursor ---- */
+const dive = $(".dive"), DV = $$(".dv", dive), scene = $(".scene");
+const T = (o, c, r, s) => { const k = o.i - (c | 0); if (o.j !== (r | 0) || k < 0 || k >= s.length || s[k] === " ") return false; o.gl = s[k]; return true; };   // text at a cell
+const TB = (o, c, r, L) => L.some((s, n) => T(o, c, r + n, s));   // a block of text lines
+// scene coordinates are in canvas heights (x runs 0..o.a), so circles stay round
+const at = (o, X, Y, s) => T(o, X / o.a / o.cu - s.length / 2, Y / o.cv, s);   // short text centred on a point
+const half = (o, nx, ny) => (Math.abs(nx) * o.cu * o.a + Math.abs(ny) * o.cv) / Math.hypot(nx, ny) * .5;   // half a cell across the line, so it's one character thick at any angle
+const ring = (o, x, y, r) => { const d = Math.hypot(x, y); return Math.abs(d - r) < half(o, x, y) ? dirGl(-y, x) : ""; };   // circle outline, the glyph follows the curve
+const seg = (o, X, Y, ax, ay, bx, by) => segD(X, Y, ax, ay, bx, by) < half(o, by - ay, ax - bx) ? dirGl(bx - ax, by - ay) : "";
+const ptr = g => g.lx > -1e3 ? [g.lx / g.H, g.ly / g.H] : null;
+let lt = 0;
+/* The four scenes tell one story: look closely at real fish, draw up the plan, build the skeleton, then test the finished fish. */
+const PSZ = 6.5, PL = .05 * PSZ;
+// Research: the fish at home in the reef, and a camera viewfinder. Frame the fish and hold it there to note what it does.
+const VF = { x: .8, y: .5, fc: 0, n: 0, snap: -9 }, VW = .22, VH = .17, RK = [[.08, .5], [.2, .34], [.39, .58], [.62, .42], [.81, .6], [.94, .38]];
+// Prototype and Test: one big fish that swims after your cursor, or cruises on its own
+const swimmer = (k = 0) => ({ k, x: .8, y: .52, h: 0, sp: .1, ph: 0 });
+const SK = swimmer(), FS = swimmer(), RF = swimmer(2), BB = [], PO = [];
+const swim = (F, p, a, t, dt) => { const tx = p ? p[0] : a * (.5 + .3 * Math.sin(t * .23 + F.k)), ty = p ? p[1] : .52 + .12 * Math.sin(t * .31 + F.k);
+  const d = Math.hypot(tx - F.x, ty - F.y); let dh = Math.atan2((ty - F.y) * .7, tx - F.x) - F.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+  F.h += Math.max(-dt * 2, Math.min(dt * 2, dh * 2.5 * dt)); F.sp += ((d > .08 ? Math.min(.35, .08 + d * .5) : .02) - F.sp) * Math.min(1, dt * 2);
+  F.x = Math.max(PL, Math.min(a - PL, F.x + Math.cos(F.h) * F.sp * dt)); F.y = Math.max(.25, Math.min(.8, F.y + Math.sin(F.h) * F.sp * dt)); F.ph += dt * (4 + F.sp * 30); };
+const stepScenes = (t, g) => { const dt = Math.min(.05, Math.max(0, t - lt)), p = ptr(g), a = g.W / g.H; lt = t;
+  // Research: the fish goes about its day; the viewfinder follows your cursor, or tracks the fish lazily on its own
+  swim(RF, null, a, t, dt);
+  const vx = p ? p[0] : RF.x - .06 * Math.sin(t * .5), vy = p ? p[1] : RF.y + .04 * Math.sin(t * .7);
+  VF.x += (vx - VF.x) * Math.min(1, dt * (p ? 8 : 1.5)); VF.y += (vy - VF.y) * Math.min(1, dt * (p ? 8 : 1.5));
+  const framed = Math.abs(RF.x - VF.x) < VW * .8 && Math.abs(RF.y - VF.y) < VH * .8;
+  VF.fc = framed ? VF.fc + dt : 0; if (VF.fc > 1.2) { VF.fc = 0; VF.n++; VF.snap = t; }   // held in frame long enough: noted
+  swim(SK, p, a, t, dt); swim(FS, p, a, t, dt);
+  // Test: it breathes out bubbles that rise to the surface and pop
+  if (Math.random() < dt * 2.5) { const c = Math.cos(FS.h); BB.push({ x: FS.x + c * PL * .9, y: FS.y - PL * .1, r: .3 }); }
+  for (const b of BB) { b.y -= dt * (.12 + .1 * b.r); b.x += Math.sin(t * 3 + b.r * 20) * .02 * dt; b.r = Math.min(1, b.r + dt * .25); if (b.y < .13) { PO.push({ x: b.x, t }); b.y = -1; } }
+  for (let k = BB.length - 1; k >= 0; k--) if (BB[k].y < 0) BB.splice(k, 1); while (PO.length && t - PO[0].t > .45) PO.shift(); };
+const fishGl = (s, f) => f > 0 ? s : [...s].reverse().map(c => c === ">" ? "<" : c === "<" ? ">" : c).join("");
+// a fish's bones, in the same body coordinates as fishAt, so the skeleton and the finished fish are the same animal
+const boneAt = (u, v, o, fx, fy, hd, sz, ph) => {
+  const L = .05 * sz, ax = u * o.a - fx, ay = v - fy; if (Math.abs(ax) > 1.7 * L || Math.abs(ay) > 1.7 * L) return 0;
+  const c = Math.cos(hd), s = Math.sin(hd), lx = ax * c + ay * s, bk = Math.max(0, (L - lx) / (2.4 * L));
+  let ly = -ax * s + ay * c - .26 * L * bk * bk * Math.sin(ph - bk * 4.5); if (c < 0) ly = -ly;
+  const x = (L - lx) / (2 * L), cx = o.cu * o.a / (2 * L) * .55, cy = o.cv * .55;   // half a cell, in body units
+  if (x >= 0 && x <= 1) { const th = L * (.8 * Math.sqrt(x) * (1 - x) + .05);
+    if (x < .24) { if (Math.hypot((x - .1) * 2 * L, ly + .08 * L) < L * .05) { o.gl = "o"; return .9; }   // eye socket
+      if (Math.abs(Math.abs(ly) - th) < cy) { o.gl = (ly < 0) === (c > 0) ? "\\" : "/"; return .75; }   // skull
+      if (Math.abs(x - .23) < cx && Math.abs(ly) < th) { o.gl = "|"; return .6; } return 0; }
+    if (Math.abs(ly) < cy && x < .97) { o.gl = "-"; return .85; }   // spine
+    for (let r = .32; r < .85; r += .09) if (Math.abs(x - r) < cx && Math.abs(ly) < th * .9) { o.gl = "|"; return .6; }   // ribs
+    return 0; }
+  const q = x - 1; if (q > 0 && q < .2) { const qq = q / .2, w = (.06 + .4 * qq) * L; if (Math.abs(Math.abs(ly) - w) < cy * 1.2) { o.gl = (ly < 0) === (c > 0) ? "\\" : "/"; return .7; } }   // tail fork
+  return 0; };
+const SC = [
+  (u, v, t, o) => {   // Research, "dive in": watch the fish where it actually lives, and note what it does
+    const a = o.a, X = u * a, ci = VF.x / a / o.cu, cj = VF.y / o.cv, hw = VW / a / o.cu | 0, hh = VH / o.cv | 0, di = o.i - (ci | 0), dj = o.j - (cj | 0), fresh = t - VF.snap < .25;
+    if (at(o, a - .2, .08, "notes " + VF.n)) { if (fresh) o.c = 1; return .6; }
+    if (Math.abs(di) <= hw && Math.abs(dj) <= hh && (Math.abs(di) === hw || Math.abs(dj) === hh)) {   // the viewfinder's corners
+      const cx = Math.abs(di) === hw, cy = Math.abs(dj) === hh, ex = hw - Math.abs(di), ey = hh - Math.abs(dj);
+      if (cx && cy) { o.gl = "+"; o.c = 1; return .9; }
+      if (cy && ex < 3) { o.gl = "-"; o.c = 1; return .7; } if (cx && ey < 2) { o.gl = "|"; o.c = 1; return .7; } }
+    if (VF.fc > 0 && di === hw - 1 && dj === -hh + 1 && Math.sin(t * 10) > 0) { o.gl = "o"; o.c = 1; return .9; }   // recording
+    const r = fishAt(u, v, o, RF.x, RF.y, RF.h, 2.8, RF.ph); if (r) { const inF = Math.abs(di) < hw && Math.abs(dj) < hh; if (inF) o.c = 1; return inF ? r : r * .55; }
+    if (fresh && Math.abs(di) < hw && Math.abs(dj) < hh) return .15;   // the flash when a note is taken
+    for (const [kx, kh] of RK) { const x = kx * a + .02 * Math.sin(v * 8 + t * .9 + kx * 9) * (1 - v); if (v > 1 - kh && Math.abs(X - x) < o.cu * a * .5) { o.gl = o.j & 1 ? "(" : ")"; return .35; } }   // kelp
+    if (v > .9 && H(o.i * 3.7 + o.j * 1.9) > .45) { o.gl = H(o.i * 9.1) > .6 ? "^" : "."; return .25; }   // the reef
+    return 0; },
+  (u, v, t, o) => {   // Define, "chart the currents": the fish drawn up as a plan, measured, on graph paper
+    const a = o.a, X = u * a, fx = a * .5, fy = .46 + .012 * Math.sin(t * .9), p = ptr(o.g);   // the plan breathes a little: a slow bob and tail sway
+    const inside = (du, dv) => fishAt(u + du, v + dv, o, fx, fy, 0, PSZ, 4.5 + .7 * Math.sin(t * 1.1)) > 0;
+    if (inside(0, 0)) { const l = inside(-o.cu, 0), r = inside(o.cu, 0), up = inside(0, -o.cv), dn = inside(0, o.cv);
+      if (!(l && r && up && dn)) { o.gl = dirGl(-(+up - +dn), +l - +r);
+        const sw = ((Math.atan2(v - fy, X - fx) - t * 1.3) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);   // a pen keeps tracing round the outline
+        if (sw < .6) { o.c = 1; return .95; } return .55; }
+      return 0; }
+    const dyR = (fy + PL * .75) / o.cv | 0, x0 = (fx - PL * 1.6) / a / o.cu | 0, x1 = (fx + PL) / a / o.cu | 0;
+    if (o.j === dyR + 1 && o.i >= x0 && o.i <= x1) { o.gl = o.i === x0 || o.i === x1 ? "|" : o.i === x0 + 1 ? "<" : o.i === x1 - 1 ? ">" : "-"; return .45; }   // its length
+    if (o.j === dyR + 2 && at(o, (x0 + x1) / 2 * o.cu * a, (dyR + 2.5) * o.cv, "40 cm")) return .45;
+    for (let k = 0; k < 7; k++) { const row = 2 + (k * 5 + 3) % (o.g.rows - 3), col = ((k * 23 + t * (2 + H(k) * 2)) % (o.g.cols + 8)) - 4;   // currents drifting across the chart
+      if (o.j === row && T(o, col, row, "~~>")) return .22; }
+    if (p && (o.i === (p[0] / a / o.cu | 0) || o.j === (p[1] / o.cv | 0))) { o.gl = o.i === (p[0] / a / o.cu | 0) && o.j === (p[1] / o.cv | 0) ? "+" : "."; return .3; }   // your drafting crosshair
+    return o.i % 4 === 0 && o.j % 3 === 0 ? (o.gl = "+", .12) : 0; },   // graph paper
+  (u, v, t, o) => {   // Prototype, "make waves": the skeleton, already swimming. Rough, but it moves
+    const r = boneAt(u, v, o, SK.x, SK.y, SK.h, PSZ, SK.ph); if (r) { if (o.gl === "-" || o.gl === "o") o.c = 1; return r; }
+    return H(o.i * 7.3 + o.j * 3.1) > .985 ? .08 : 0; },
+  (u, v, t, o) => {   // Test, "come up for air": the finished fish, the same one, put in front of you
+    const r = fishAt(u, v, o, FS.x, FS.y, FS.h, PSZ, FS.ph); if (r) { o.c = 1; return r; }
+    const X = u * o.a, sr = (.13 / o.cv | 0) - 1;
+    for (const b of BB) if (at(o, b.x, b.y, b.r < .5 ? "." : b.r < .85 ? "o" : "O")) return .45 + .4 * b.r;   // its breath
+    for (const q of PO) if (o.j === sr && Math.abs(X - q.x) < o.cu * o.a * .6) { o.gl = t - q.t < .2 ? "*" : "'"; o.c = 1; return .9; }
+    if (o.j === sr + 1 && Math.sin(X * 14 - t * 1.4) > -.6) { o.gl = "~"; return .5; }   // the surface
+    return 0; }];
+let scA = 0, scP = 0, scT = -1e4;
+grid($("canvas", scene), (u, v, t, o) => { const e = (performance.now() - scT) / 450;
+  return (e < 1 && H(o.i * 7.13 + o.j * 3.7) > e ? SC[scP] : SC[scA])(u, v, t, o); },
+  { host: scene, cw: 7, ch: 11, idle: 1, hot: 1, lamp: 0, fps: 30, ramp: " ..,:-~=+*oO", pre: stepScenes });
+/* the scene sits beside the step it shows, drifting a little with the scroll, and eases between steps so it glides rather than jumps */
+const howL = $(".how-l"); let scY = 0, scGo = 0, scRaf = 0;
+const glide = () => { scY += (scGo - scY) * (RM ? 1 : .14); scene.style.transform = `translateY(${scY.toFixed(1)}px)`;
+  scRaf = Math.abs(scGo - scY) > .3 ? requestAnimationFrame(glide) : 0; };
+const placeScene = line => { const d = DV[scA], c = d.offsetTop + d.offsetHeight / 2, h = scene.offsetHeight;
+  const mid = c + Math.max(-d.offsetHeight / 2, Math.min(d.offsetHeight / 2, line - howL.getBoundingClientRect().top - c)) * .3;   // held by its step
+  scGo = Math.max(0, Math.min(howL.clientHeight - h, mid - h / 2)); if (!scRaf) scRaf = requestAnimationFrame(glide); };
+/* the step being read: the one nearest the reading line, and only handed over once another is clearly nearer, so it can't flicker */
+const readStep = line => { const dist = DV.map(el => { const r = el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - line); });
+  const k = dist.indexOf(Math.min(...dist)); return k !== scA && dist[k] + 24 < dist[scA] ? k : scA; };
+const setScene = i => { if (i === scA) return; scP = scA; scA = i; scT = performance.now();
+  $(".sc-l b", scene).textContent = i + 1; $(".sc-l span", scene).textContent = $(".t", DV[i]).textContent; };
+
+/* ---- hobby toys: each fact gets a small ASCII toy that wakes up when you hover its row ---- */
+const TOY = $$(".facts li").map(li => { li.insertAdjacentHTML("beforeend", '<canvas class="toy" aria-hidden="true"></canvas>');
+  return grid($(".toy", li), () => 0, { host: li, cw: 6, ch: 9, lamp: 0, idle: .55, fps: 60, ramp: " ..,:-~=+*oO" }); });
+// Guitar: six strings. Move across them to strum; each one rings, then settles.
+const STR = Array(6).fill(0); let strT = 0, lastY = null;
+TOY[0].pre = (t, g) => { const dt = Math.min(.05, t - strT); strT = t; const R = g.rows, y = g.ly / g.ch;
+  if (g.lx > -1e3 && lastY !== null) for (let s = 0; s < 6; s++) { const sy = R * (.2 + .12 * s); if ((lastY - sy) * (y - sy) < 0) STR[s] = 1; }   // crossed a string: pluck it
+  lastY = g.lx > -1e3 ? y : null; for (let s = 0; s < 6; s++) STR[s] *= Math.exp(-dt * 1.2); };
+TOY[0].fn = (u, v, t, o) => { const R = o.g.rows;
+  for (let s = 0; s < 6; s++) { const y = Math.round(R * (.2 + .12 * s)) + STR[s] * .7 * Math.sin(u * Math.PI) * Math.sin(u * 9 - t * (7 + s)), d = y - o.j;   // a wave that travels along the string, pinned at both ends
+    if (Math.abs(d) < .5) { o.gl = d < -.2 ? "'" : d > .2 ? "_" : "-"; if (STR[s] > .15) o.c = 1; return .45 + .5 * STR[s]; } }   // high, middle or low in its cell, so it moves smoothly instead of jumping rows
+  if (Math.abs(u - .22) < o.cu * .6 && v > .12 && v < .88) { o.gl = "|"; return .3; }   // a fret
+  return 0; };
+// Concerts: a crowd that throws its hands up when you hover, under sweeping stage lights.
+TOY[1].fn = (u, v, t, o) => { const C = o.g.cols, R = o.g.rows, p = o.g.hot;
+  for (let k = 0; k < 5; k++) { const c = 1 + k * C / 5, up = p > .3 && Math.sin(t * 2.2 - k * .9) > -.2;   // a wave runs through the crowd
+    if (T(o, c, R - 3, up ? "\\o/" : " o ")) { if (up) o.c = 1; return .8; } if (T(o, c, R - 2, up ? " | " : "/|\\")) return .55; }
+  for (const [x0, ph] of [[.1, 0], [.9, 2]]) { const a = Math.PI / 2 + .55 * Math.sin(t * (.55 + p * .65) + ph), dx = (u - x0) * o.a, dy = v - .02;   // stage lights
+    if (dy > 0 && v < .72 && Math.abs(Math.atan2(dy, dx) - a) < .09) { o.c = p > .3 ? 1 : 0; return .18 + .3 * p; } }
+  return 0; };
+// Gaming: 100% completion. Hover fills the bar and runs the hours up to 3,000; it drains when you leave.
+let gpv = 0, gT = 0;
+TOY[2].pre = (t, g) => { const dt = Math.min(.05, t - gT); gT = t; gpv += ((g.lx > -1e3 ? 1 : 0) - gpv) * (1 - Math.exp(-dt * 2.4)); };
+TOY[2].fn = (u, v, t, o) => { const gp = gpv > .99 ? 1 : gpv, C = o.g.cols, R = o.g.rows, n = C - 4, f = Math.round(gp * n), pc = Math.round(gp * 100) + "%", hrs = Math.round(gp * 3000).toLocaleString() + " h";
+  if (T(o, (C - pc.length) / 2, R * .22, pc)) { if (gp > .98) o.c = 1; return .9; }
+  if (T(o, 1, R * .45, "[" + "#".repeat(f) + ".".repeat(n - f) + "]")) { if (o.gl === "#") o.c = 1; return o.gl === "." ? .3 : .8; }
+  if (T(o, (C - hrs.length) / 2, R * .68, hrs)) return .55;
+  if (gp > .98 && H(o.i * 3.1 + o.j * 7.7 + Math.floor(t * 4)) > .97) { o.c = 1; o.gl = "*"; return .9; }   // achievement sparkle
+  return 0; };
+
+/* ---- a little fish keeps you company in the projects section, and never swims out of it ---- */
+if (FINE && !RM) {
+  const bud = document.createElement("span"); bud.className = "buddy"; bud.setAttribute("aria-hidden", "true"); $(".sea").after(bud);
+  const FR = { 1: ["><(((º>", "}<(((º>"], "-1": ["<º)))><", "<º)))>{"] }, home = $("#work"), cards = $("#doors");
+  const cl = (n, a, b) => Math.max(a, Math.min(b, n));
+  let mx = -200, my = -200, bx = innerWidth / 2, by = innerHeight / 2, vx = 0, vy = 0, face = 1, seen = false, lastB = 0, lt = 0;
+  addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; seen = true; }, { passive: true });
+  document.addEventListener("pointerleave", () => { seen = false; });
+  const swim = now => {
+    const k = Math.min(3, (now - (lt || now)) / 16.7 || 1); lt = now;   // per 60fps frame
+    const r = home.getBoundingClientRect(), cr = cards.getBoundingClientRect(), x0 = cr.left + 40, x1 = cr.right - 40, y0 = r.top + 20, y1 = r.bottom - 20;   // the section's content column, inset by half a fish
+    const inside = seen && mx > r.left && mx < r.right && my > r.top && my < r.bottom;
+    const tx = cl(mx - face * 46, x0, x1), ty = cl(my + 22, y0, y1);   // trail just behind the cursor, never under it
+    if (inside && bud.style.opacity === "0") { bx = tx; by = ty; vx = vy = 0; }   // appear by the cursor, not from wherever it was last
+    vx += (tx - bx) * .005 * k; vy += (ty - by) * .005 * k; const d = .87 ** k; vx *= d; vy *= d; bx += vx * k; by += vy * k;
+    if (bx < x0 || bx > x1) { bx = cl(bx, x0, x1); vx *= -.3; } if (by < y0 || by > y1) { by = cl(by, y0, y1); vy *= -.3; }   // the walls of its tank
+    if (Math.abs(vx) > .8) face = vx > 0 ? 1 : -1;
+    const sp = Math.hypot(vx, vy), show = inside;
+    bud.style.opacity = show ? .9 : 0;
+    bud.textContent = FR[face][Math.floor(now / (sp > 2 ? 90 : 260)) % 2];   // tail flicks faster when it hurries
+    bud.style.transform = `translate(${bx}px,${by}px) translate(-50%,-50%) rotate(${Math.max(-25, Math.min(25, vy * 2.2 * face))}deg)`;
+    if (show && sp > 2.5 && now - lastB > 180) { lastB = now; BU.push({ x: bx + face * 30, y: by - 4, v: .04 + Math.random() * .05, k: now, t0: now }); }   // bubbles when it swims fast
+    requestAnimationFrame(swim); };
+  requestAnimationFrame(swim);
+}
+
+/* ---- scroll: the descent. Depth gauge, process rail ---- */
+const gauge = $(".gauge"), LI = $$("li", gauge), SEC = ["top", "how", "work", "about", "path", "contact"].map(id => document.getElementById(id));
+const meter = $(".m", gauge);
+const zone = d => d < 200 ? "sunlight zone" : d < 1000 ? "twilight zone" : d < 3990 ? "midnight zone" : "the seabed";
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight), y = scrollY, f = Math.min(1, y / max), vh = innerHeight;
+  const dy = y - SY; SY = y; DEP = f;
+  gauge.style.setProperty("--f", f.toFixed(4));
+  const d = Math.round(4000 * f ** 2.2); meter.innerHTML = `<b>${d.toLocaleString()} m</b> ${zone(d)}`;
+  let on = 0; SEC.forEach((s, i) => { const top = s.getBoundingClientRect().top + y;
+    LI[i].style.setProperty("--y", Math.min(1, Math.max(0, (top - 60) / max)).toFixed(4)); if (top - vh * .45 <= y) on = i; });
+  if (y >= max - 2) on = SEC.length - 1;
+  LI.forEach((l, i) => l.classList.toggle("on", i === on));
+  const r = dive.getBoundingClientRect(), line = vh * .55;
+  dive.style.setProperty("--p", Math.min(1, Math.max(0, (line - r.top - 24) / (r.height - 48))).toFixed(4));
+  DV.forEach(el => el.classList.toggle("on", el.getBoundingClientRect().top + 30 < line));
+  setScene(readStep(line)); if (scene.offsetParent) placeScene(line);
+  MP.kick();
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener("resize", onScroll);
+onScroll();
+MP.tact();
+}
+</script>
+</body>
+</html>

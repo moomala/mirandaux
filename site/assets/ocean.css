@@ -1,0 +1,57 @@
+/* OCEAN THEME: the whole site is a dive. Loaded after mp.css on every page.
+   Sunlit water at the top of each page, darker the further down you scroll. One typeface (Bricolage Grotesque);
+   colours in OKLCH; in the deep, depth comes from lighter translucent surfaces, not shadows. */
+:root{
+  --top:oklch(.37 .075 212);--mid:oklch(.21 .055 232);--deep:oklch(.12 .032 248);--abyss:oklch(.075 .016 262);
+  --ink:oklch(.97 .015 210);--dim:oklch(.83 .035 215);--accent:oklch(.86 .14 178);--glow:oklch(.78 .13 292);
+  --surface:oklch(1 0 0 / .05);--surface-hi:oklch(1 0 0 / .085);--line:oklch(1 0 0 / .12);
+  /* the shared stylesheet's names, pointed at the above */
+  --bg:var(--top);--bg2:var(--surface);--plate:oklch(0 0 0 / .22);--hover:oklch(1 0 0 / .06);--tint:oklch(.86 .14 178 / .1);
+  --edge:oklch(.86 .14 178 / .42);--shade:transparent;--glass:oklch(.15 .03 245 / .92);--on-accent:oklch(.16 .04 240);
+  --disp:"Bricolage Grotesque",system-ui,sans-serif;--out:cubic-bezier(.23,1,.32,1)}
+html{background:var(--abyss);scroll-behavior:smooth;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body,.btn,.top nav a,.door .go,.card .go,.chip,.tl h4{font-family:var(--disp)}
+.brand{font:700 17px/1 var(--disp);letter-spacing:-.01em}
+/* the descent: one gradient over the whole document, sunlight from the surface at the very top */
+body{font-size:17px;background:
+  radial-gradient(90% 46rem at 72% -8rem in oklch,oklch(.62 .09 200 / .5),transparent 70%) no-repeat,
+  linear-gradient(180deg in oklch,var(--top) 0,var(--mid) 26%,var(--deep) 60%,var(--abyss) 100%)}
+
+/* headings: sentence case, heavy and slightly condensed, never the old all-caps poster style */
+.h2,.door h3,.foot .say,.cat-h,.card h3,.part h2,.next .nt,.story .big,.jm .stg b,.nm{
+  font-family:var(--disp);font-weight:750;text-transform:none;font-stretch:82%;letter-spacing:-.02em}
+.h2{font-size:clamp(34px,4.4vw,58px);line-height:1;margin:0}
+.cat-h{font-size:clamp(52px,8vw,112px);line-height:.95;color:var(--ink)}
+.card h3{font-size:27px;line-height:1.05}
+.part h2{font-size:clamp(34px,4.2vw,54px)}
+.next .nt{font-size:clamp(28px,3.6vw,44px)}
+.lede{color:var(--dim);font-size:clamp(17px,1.4vw,19px);line-height:1.5}
+/* small labels: quiet and in sentence case, not tracked-out capitals */
+.eyebrow,.grp-h,.jm .rh{text-transform:none;letter-spacing:0}
+.grp-h{font:650 15px/1 var(--disp);color:var(--ink)}
+
+/* buttons and chips */
+.btn{font-size:15px;min-height:48px;padding:0 22px;transition:background-color .2s,color .2s,border-color .2s,transform .16s var(--out)}
+.btn:active,.pill:active,.chip:active{transform:scale(.97)}
+.btn.solid{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.solid:hover{background:var(--ink);border-color:var(--ink);color:var(--on-accent)}
+.pill{font:600 14px/1 var(--disp);min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:background-color .2s,border-color .2s,transform .16s var(--out)}
+.pill:hover{background:var(--surface-hi);border-color:var(--edge)}
+.pill:disabled{opacity:.35;pointer-events:none}
+.chip[aria-selected="true"],.chip[aria-current]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* surfaces that used the old warm near-black */
+.cat-hero{border-bottom:0}
+.cat-hero::after{display:none}   /* no tinted slab: the backdrop fades into the water instead, so there's no seam */
+.cat-hero>canvas{-webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/.15) 20%,#000 75%),linear-gradient(#000 55%,transparent);mask-image:linear-gradient(90deg,rgb(0 0 0/.15) 20%,#000 75%),linear-gradient(#000 55%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.card,.door,.next{border-radius:20px;background:var(--surface)}
+.card:hover,.next:hover{background:var(--surface-hi)}
+.ph-badge,.ph span{background:var(--glass);border:1px solid var(--line)}
+.ph{border-color:oklch(1 0 0 / .2);background:var(--plate);border-radius:18px}
+.doc i{background:oklch(1 0 0 / .08)}
+.log .note{border-color:var(--edge)}
+
+/* footer: heading, then links, lined up with the page */
+.foot{border-top:0}
+.foot .eyebrow{display:none}

@@ -1,0 +1,529 @@
+/* Shared site script: content map, nav/footer, tactile hover, ASCII engine, intro runner, page renderers.
+   Every page loads star.js then this file, then calls the MP.* it needs. */
+(() => {
+"use strict";
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
+const H = n => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), w = v * v * (3 - 2 * v);
+  const a = H(i + j * 57), b = H(i + 1 + j * 57), c = H(i + (j + 1) * 57), d = H(i + 1 + (j + 1) * 57);
+  return a + (b - a) * s + (c - a) * w + (a - b - c + d) * s * w; };
+const sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+/* ================= CONTENT MAP (placeholders; titles are Miranda's) ================= */
+// part kinds: study (UX case-study scaffold), gallery, doc, slides, skills, log (prompt history), timeline
+const CATS = {
+  projects: { href: "projects.html", title: "Projects", short: "Projects", shape: "wire",
+    lede: "How I think: research, flows, prototypes, and the reasons behind every decision.",
+    tabs: [
+      { name: "UX", groups: [{ name: "Case studies", items: [
+        { id: "design-thinking", t: "Design Thinking", parts: [["Design Thinking 1", "study"], ["Design Thinking 2", "study"], ["Design Thinking 3", "study"]] },
+        { id: "service-blueprint", t: "Service Blueprint", kind: "study" },
+        { id: "butterco", t: "ButterCo", kind: "study" },
+        { id: "makerlab", t: "MakerLab", parts: [["MakerLab 1", "study"], ["MakerLab 2", "study"], ["Write-up", "doc"], ["Reflections", "doc"]] },
+        { id: "info-design", t: "Info Design", parts: [["Info Design 1", "study"], ["Info Design 2", "study"], ["Info Design 3", "study"]] }] }] },
+      { name: "Other", groups: [{ name: "Game", items: [
+        { id: "game", t: "Card Game", parts: [["Digital card files", "gallery"], ["Rulebook", "doc"], ["Final photos", "gallery"]] }] }] }] },
+  art: { href: "art.html", title: "Art", short: "Art", shape: "brush",
+    lede: "Where I started: visual arts, graphic design and photography.",
+    tabs: [
+      { name: "Visual Arts", groups: [
+        { name: "Visual arts", items: [
+          { id: "slideshow", t: "Slideshow", parts: [["Slideshow", "slides"], ["Skills", "skills"]] },
+          { id: "arlo", t: "Arlo", sub: "Character concept commissions", kind: "gallery" },
+          { id: "art-reflections", t: "Critical Art Reflections", kind: "doc" },
+          { id: "critique-skills", t: "Critique Skills", kind: "doc" }] },
+        { name: "Graphic design · posters", items: [
+          { id: "mental-health", t: "Mental Health Posters", parts: [["Poster 1", "gallery"], ["Poster 2", "gallery"], ["Poster 3", "gallery"], ["+1", "gallery"]] },
+          { id: "collably", t: "Collably", sub: "Poster", kind: "gallery" }] },
+        { name: "Graphic design · print & merch", items: [
+          { id: "fanzine", t: "Fanzine", kind: "slides" },
+          { id: "merch", t: "Merch Concepts", parts: [["Concept 1", "gallery"], ["Concept 2", "gallery"], ["Concept 3", "gallery"]] }] },
+        { name: "Graphic design · logos", items: [
+          { id: "logo-fallunder", t: "Fallunder Gnome", sub: "Logo", kind: "gallery" },
+          { id: "logo-mine", t: "My Own Logo", sub: "Logo", kind: "gallery" },
+          { id: "logo-butterco", t: "ButterCo", sub: "Logo", kind: "gallery" }] }] },
+      { name: "Photography", groups: [
+        { name: "Concert", items: [{ id: "whiterooms", t: "Whiterooms", kind: "gallery" }] },
+        { name: "Brand", items: [{ id: "kimonoir", t: "Kimonoir", kind: "gallery" }] },
+        { name: "Misc", items: [{ id: "travel", t: "Travel", kind: "gallery" }] }] }] },
+  ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
+    lede: "How I work with AI, shown openly: every prompt, every change, and what I decided myself.",
+    tabs: [{ name: "AI Usage", groups: [{ name: "Campus Cup", items: [
+      { id: "campus-cup", t: "Campus Cup", parts: [["Comprehensive prompt history", "log"], ["Timeline of changes", "timeline"]] }] }] }] }
+};
+const ORDER = ["projects", "art", "ai"];
+const ITEMS = [];   // flat list: {cat, tab, group, ...item}
+ORDER.forEach(c => CATS[c].tabs.forEach(tb => tb.groups.forEach(g => g.items.forEach(it => ITEMS.push({ ...it, cat: c, tab: tb.name, group: g.name })))));
+const countOf = c => ITEMS.filter(i => i.cat === c).length;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const seedOf = s => [...s].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, 7);
+
+/* ================= ASCII ENGINE ================= */
+const RAMP = " .'`:-~=+*xo%#@";
+const LV = 10;
+const lerp = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const grad = stops => Array.from({ length: LV }, (_, l) => { const x = l / (LV - 1) * (stops.length - 1), i = Math.min(stops.length - 2, x | 0);
+  return "rgb(" + lerp(stops[i], stops[i + 1], x - i).join(",") + ")"; });
+const PAL = [grad([[23, 63, 88], [43, 103, 137], [82, 151, 189], [191, 226, 244]]),   // 0 sunlit water
+             grad([[13, 61, 56], [23, 163, 145], [86, 243, 216], [232, 255, 251]])]; // 1 sea glow (creatures)
+const MONO = "ui-monospace,Menlo,Consolas,monospace";
+// palette(a, b): swap the main (a) and secondary (b) ramps for a themed concept; each is 4 stops, dark to bright, as "#rrggbb"
+function palette(a, b) { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); PAL[0] = grad(a.map(h)); if (b) PAL[1] = grad(b.map(h)); }
+const ASC = [];
+let raf = 0;
+/* Scrolling moves content under a still cursor without firing pointer events, so remember where the pointer is
+   and, on scroll, re-work out which grids it is over and where. */
+const PT = { x: 0, y: 0, on: false };
+addEventListener("pointermove", e => { PT.x = e.clientX; PT.y = e.clientY; PT.on = true; }, { passive: true, capture: true });
+document.documentElement.addEventListener("pointerleave", () => { PT.on = false; });
+addEventListener("scroll", () => { if (!PT.on) return;
+  for (const g of ASC) { if (!g.host) continue;   // not g.vis: it updates after this scroll event
+    const h = g.host.getBoundingClientRect(), inside = PT.x >= h.left && PT.x <= h.right && PT.y >= h.top && PT.y <= h.bottom;
+    if (inside) { const r = g.c.getBoundingClientRect(); g.lx = PT.x - r.left; g.ly = PT.y - r.top; g.hotT = 1; g.in = true; g.dirty = true; }
+    else if (g.in) { g.hotT = g.hot0; g.lx = g.ly = -1e4; g.in = false; g.dirty = true; } }
+  kick(); }, { passive: true });
+const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+
+/* grid(canvas, fn, opts): fn(u, v, t, o, L) -> brightness 0..1 for the cell at (u,v) in [0,1]; L = cursor lamp 0..1.
+   Set o.c = 1 inside fn to draw that cell in cream instead of ember. */
+function grid(c, fn, o = {}) {
+  const g = { c, ctx: c.getContext("2d"), fn, cw: o.cw || 8, ch: o.ch || 12, lamp: o.lamp ?? 110, lx: -1e4, ly: -1e4,
+    hot: o.hot ?? 0, hotT: o.hot ?? 0, idle: o.idle ?? .55, raw: !!o.raw, fps: o.fps || 30, pre: o.pre, stamp: o.stamp, last: 0, dirty: true,
+    t0: performance.now(), st: o.st || {}, seed: o.seed || 0, vis: !!o.vis, ramp: o.ramp || RAMP };
+  g.size = () => { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    g.W = r.width || 1; g.H = r.height || 1; g.d = d; c.width = Math.max(1, g.W * d | 0); c.height = Math.max(1, g.H * d | 0);
+    g.cols = Math.ceil(g.W / g.cw); g.rows = Math.ceil(g.H / g.ch); g.dirty = true; kick(); };
+  new ResizeObserver(g.size).observe(c); g.size();
+  if (!o.vis) new IntersectionObserver(e => { g.vis = e[e.length - 1].isIntersecting; kick(); }).observe(c);
+  const host = o.host || c; g.host = host; g.hot0 = o.hot ?? 0;
+  host.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); g.lx = e.clientX - r.left; g.ly = e.clientY - r.top; g.in = true; g.dirty = true; }, { passive: true });
+  host.addEventListener("pointerenter", () => { g.hotT = 1; g.in = true; });
+  host.addEventListener("pointerleave", () => { g.hotT = g.hot0; g.lx = g.ly = -1e4; g.in = false; g.dirty = true; });
+  ASC.push(g); kick();
+  return g;
+}
+function draw(g, t) {
+  const { ctx, cw, ch, cols, rows, W, H: Hh, d } = g;
+  ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, Hh);
+  ctx.font = `500 ${Math.round(ch * .9)}px ${MONO}`; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+  const B = Array.from({ length: LV * 2 }, () => []);
+  const o = { a: W / Hh, cu: cw / W, cv: ch / Hh, s: g.seed, st: g.st, W, H: Hh, c: 0, g };
+  if (g.stamp) {   // particle scenes: g.stamp(t, put, o) marks cells; fn reads o.b[o.j * cols + o.i]
+    const n = cols * rows; if (!g.buf || g.buf.length !== n) g.buf = new Float32Array(n); else g.buf.fill(0);
+    g.stamp(t, (u, v, val) => { const i = u * W / cw | 0, j = v * Hh / ch | 0;
+      if (i >= 0 && j >= 0 && i < cols && j < rows && val > g.buf[j * cols + i]) g.buf[j * cols + i] = val; }, o);
+    o.b = g.buf;
+  }
+  const R = g.lamp, R2 = R * R, lit = g.idle + (1 - g.idle) * g.hot, n = g.ramp.length;
+  for (let j = 0; j < rows; j++) { const y = (j + .5) * ch, v = y / Hh;
+    for (let i = 0; i < cols; i++) { const x = (i + .5) * cw, u = x / W, dx = x - g.lx, dy = y - g.ly, dd = dx * dx + dy * dy;
+      const L = dd < R2 ? (1 - Math.sqrt(dd) / R) ** 2 : 0;
+      o.c = 0; o.gl = ""; o.i = i; o.j = j;
+      let val = g.fn(u, v, t, o, L);
+      if (!g.raw) val = val * lit + L * (.16 + .5 * val);
+      if (val < .07) continue; if (val > 1) val = 1;
+      B[o.c * LV + Math.min(LV - 1, val * LV | 0)].push(x, y, o.gl || g.ramp[Math.min(n - 1, Math.max(1, val * n | 0))]);   // o.gl: a shape may pick its own character
+    } }
+  for (let l = 0; l < LV * 2; l++) { const a = B[l]; if (!a.length) continue; ctx.fillStyle = PAL[l / LV | 0][l % LV];
+    for (let q = 0; q < a.length; q += 3) ctx.fillText(a[q + 2], a[q], a[q + 1]); }
+}
+function loop(now) {
+  raf = 0; let any = false;
+  for (const g of ASC) {
+    if (!g.vis || !g.c.isConnected) continue; any = true;
+    g.hot += (g.hotT - g.hot) * .12; if (Math.abs(g.hotT - g.hot) > .005) g.dirty = true;
+    if (now - g.last < 1000 / g.fps - 2) continue;
+    if (RM && !g.dirty) continue;
+    g.last = now; g.dirty = false;
+    const t = RM ? 3 : (now - g.t0) / 1000;
+    if (g.pre) g.pre(t, g);
+    draw(g, t);
+  }
+  if (any) raf = requestAnimationFrame(loop);
+}
+
+/* ---- shape library (u,v in [0,1]; o.a = aspect) ---- */
+const starSdf = (x, y, rot) => { if (!rot) return MP_STAR.sdfAt(x, y); const c = Math.cos(rot), s = Math.sin(rot); return MP_STAR.sdfAt(x * c + y * s, -x * s + y * c); };
+function star(u, v, o, cx, cy, size, rot = 0) {   // < 0 inside Miranda's logo centred at (cx,cy), size = half-height in v units, turned by rot
+  if (!window.MP_STAR) return 1;
+  return starSdf((u - cx) * o.a / size, (v - cy) / size, rot);
+}
+/* starLine: the logo as ASCII line art. Sets o.gl to the stroke's direction (- \ | /), or * where strokes cross; returns false outside it. */
+function starLine(u, v, o, cx, cy, size, rot = 0) {
+  if (!window.MP_STAR) return false;
+  const d = (x, y) => starSdf((x - cx) * o.a / size, (y - cy) / size, rot) * size;   // distance in v units
+  if (d(u, v) > o.cv * .45) return false;
+  const r = o.cv * .9, s = [[1, 0], [1, 1], [0, 1], [1, -1]].map(([x, y]) => { const n = Math.hypot(x, y), du = x / n * r / o.a, dv = y / n * r;
+    return d(u + du, v + dv) + d(u - du, v - dv); });   // the stroke runs along the direction that stays inside it both ways
+  const ord = [0, 1, 2, 3].sort((a, b) => s[a] - s[b]);
+  o.gl = s[ord[1]] - s[ord[0]] < r * .25 && s[ord[1]] < 0 ? "*" : "-\\|/"[ord[0]];
+  return true;
+}
+const segD = (px, py, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, l = Math.max(1e-6, vx * vx + vy * vy),
+  h = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / l)); return Math.hypot(px - ax - vx * h, py - ay - vy * h); };
+const SH = {
+  noise: (u, v, t, o) => .1 + .22 * vn(u * o.a * 7 + o.s, v * 7 + t * .25),
+  wire(u, v, t, o) {   // UX: a wireframe with a cursor travelling between blocks
+    const R = [[.07, .12, .86, .16], [.07, .36, .4, .52], [.53, .36, .4, .22], [.53, .66, .4, .22]];
+    let val = .05 + .06 * vn(u * 20, v * 20 + t * .3);
+    for (const [x, y, w, h] of R) { const e = Math.min(Math.abs(u - x), Math.abs(u - x - w)) < o.cu * .7 && v > y && v < y + h
+        || Math.min(Math.abs(v - y), Math.abs(v - y - h)) < o.cv * .7 && u > x && u < x + w;
+      if (e) val = .62; else if (u > x && u < x + w && v > y && v < y + h) val = Math.max(val, .14 + .08 * Math.sin(u * 40 + o.s)); }
+    const ph = (t * .35 + o.s * .1) % 1, k = ph * 4 | 0, f = ease((ph * 4) % 1), a = R[k], b = R[(k + 1) % 4];
+    const cx = a[0] + a[2] / 2 + (b[0] + b[2] / 2 - a[0] - a[2] / 2) * f, cy = a[1] + a[3] / 2 + (b[1] + b[3] / 2 - a[1] - a[3] / 2) * f;
+    const d = Math.hypot((u - cx) * o.a, v - cy); if (d < .06) { o.c = 1; val = Math.max(val, 1 - d / .06); }
+    return val;
+  },
+  brush(u, v, t, o) {   // Art: three flowing strokes with bristle texture
+    let val = .05;
+    for (let k = 0; k < 3; k++) { const y = .25 + .25 * k + .1 * Math.sin(u * 5 + k * 2 + t * .5 + o.s), w = .07 + .03 * Math.sin(u * 7 + k);
+      const d = Math.abs(v - y); if (d < w) { const b = .45 + .5 * vn(u * 4 + k * 9, v * 60); val = Math.max(val, b * (1 - d / w * .6)); if (k === 1) o.c = 1; } }
+    return val;
+  },
+  aperture(u, v, t, o) {   // Photo: lens blades opening and closing
+    const x = (u - .5) * o.a, y = v - .5, r = Math.hypot(x, y), an = Math.atan2(y, x), open = .14 + .07 * Math.sin(t * .8 + o.s);
+    if (r > .44) return .04 + .05 * vn(u * 30, v * 30);
+    if (r > .4) return .7;
+    if (r < open) return .03;
+    const f = ((an + t * .3) / (Math.PI * 2) * 7 + r * 3 + 70) % 1;
+    return f < .08 ? .75 : .2 + .1 * vn(an * 5, r * 20);
+  },
+  graph(u, v, t, o) {   // AI: a constellation of nodes drifting across the whole plate, linking up when they come close. Your cursor nudges them and links in
+    const g = o.g;
+    if (g._gt !== t) {   // once per frame: move the nodes, then find the links
+      const a = g.W / g.H, on = g.lx > -1e3, cx = g.lx / g.H, cy = g.ly / g.H; g._gt = t;
+      g._P = Array.from({ length: 14 }, (_, k) => { const w = .05 + .05 * H(k * 3.3);   // each roams the whole space on its own slow loop
+        let x = a * (.5 + .46 * Math.sin(t * w + 6.3 * H(k + .5) + o.s)), y = .5 + .42 * Math.sin(t * w * 1.37 + 6.3 * H(k * 7.1));
+        if (on) { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); if (d < .25) { const p = (1 - d / .25) ** 2 * .08 / (d + .01); x += dx * p; y += dy * p; } }   // nudged aside
+        return [x, y, H(k * 9.7) > .45]; });   // big [o] or small o
+      g._L = []; const P = g._P;
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const d = Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); if (d < .48) g._L.push([P[i], P[j], 1 - d / .48, i * 16 + j]); }
+      if (on) for (const p of P) { const d = Math.hypot(p[0] - cx, p[1] - cy); if (d < .3) g._L.push([p, [cx, cy], 1 - d / .3, -1]); }   // your cursor joins the network
+      g._C = on ? [cx, cy] : null; }
+    const X = u * o.a, ci = c => [c[0] / o.a / o.cu | 0, c[1] / o.cv | 0];
+    if (g._C) { const [i, j] = ci(g._C); if (o.i === i && o.j === j) { o.gl = "+"; o.c = 1; return .9; } }
+    for (const p of g._P) { const [ni, nj] = ci(p), d = o.i - ni;
+      if (o.j === nj && (d === 0 || p[2] && Math.abs(d) === 1)) { if (d) { o.gl = d < 0 ? "[" : "]"; return .45; } o.gl = "o"; o.c = 1; return .9; } }
+    for (const [A, B, s, key] of g._L) { if (key < 0) continue; const f = (t * .15 * (1 + 2 * g.hot) + key * .618) % 1; if (f > .25) continue;   // now and then a pulse runs a link
+      const q = f / .25; if (Math.hypot(X - A[0] - (B[0] - A[0]) * q, v - A[1] - (B[1] - A[1]) * q) < o.cv * .6) { o.gl = "*"; o.c = 1; return .5 + .45 * s; } }
+    let best = 0;
+    for (const [A, B, s, key] of g._L) if (s > best && segD(X, v, A[0], A[1], B[0], B[1]) < o.cv * .45) { best = s;   // the links, fainter as they stretch
+      const an = Math.atan2(B[1] - A[1], B[0] - A[0]); o.gl = "-\\|/"[Math.round((an % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4]; o.c = key < 0 ? 1 : 0; }
+    return best ? .14 + .38 * best : 0;
+  },
+  /* door(inner): an arched doorway in a stone wall; the plank door swings open on hover (o.g.hot) to show inner */
+  door: inner => (u, v, t, o) => {
+    const w = .3, ay = .42, x = (u - .5) * o.a, p = ease(o.g.hot), ins = v < ay ? Math.hypot(x, v - ay) < w : Math.abs(x) < w && v < .97;
+    if (!ins) { const row = Math.floor(v * 11), m = (v * 11) % 1 < .14 || ((u * o.a * 5 + (row & 1) * .5) % 1) < .07; return m ? .05 : .12 + .05 * vn(u * 40, v * 40); }
+    const edge = v < ay ? w - Math.hypot(x, v - ay) : Math.min(w - Math.abs(x), .97 - v); if (edge < o.cu * 1.2 * o.a) return .6;
+    const lw = 2 * w * Math.cos(p * 1.45), rx = x + w;   // leaf hinged on the left, foreshortened as it opens
+    if (rx < lw) { if (star(u, v, o, .5 - (w - lw / 2) / o.a, .62, .07 * lw / (2 * w) + .001) < 0) { o.c = 1; return .75; }
+      return (rx / lw * 7) % 1 < .12 ? .32 : .16 + .06 * vn(u * 9, v * 60); }
+    return .08 + inner(u, v, t, o) * (.3 + .7 * p);
+  },
+  /* sleeve(inner): an LP sleeve with inner as its cover art; the record slides out and spins on hover */
+  sleeve: inner => (u, v, t, o) => {
+    const p = ease(o.g.hot), x = u * o.a, sx0 = .04, sx1 = .62, sy0 = .16, sy1 = .84;
+    if (x > sx0 && x < sx1 && v > sy0 && v < sy1) { if (x - sx0 < o.cu * o.a || sx1 - x < o.cu * o.a || v - sy0 < o.cv || sy1 - v < o.cv) { o.c = 1; return .5; } return .06 + inner(u, v, t, o) * .9; }
+    return record(u, v, o, (.5 + .26 * p) / o.a, .5, .33, t * (.5 + 3 * p));
+  },
+  logo(u, v, t, o) { const s = star(u, v, o, .5, .5, .4); return s < 0 ? .85 : .05 + Math.max(0, .3 - s * 2) * (.6 + .4 * Math.sin(t * 2)); }
+};
+
+/* record(u,v,o,cx,cy,R,rot): a vinyl LP: grooves, a fixed sheen, a dust streak that shows the spin, the logo on the label */
+function record(u, v, o, cx, cy, R, rot) {
+  const x = (u - cx) * o.a, y = v - cy, r = Math.hypot(x, y); if (r > R) return 0;
+  if (r < R * .035) return .02;
+  if (r < R * .34) { const c = Math.cos(-rot), s = Math.sin(-rot), lx = x * c - y * s, ly = x * s + y * c;
+    if (window.MP_STAR && MP_STAR.sdfAt(lx / (R * .24), ly / (R * .24)) < 0) { o.c = 0; return .95; } o.c = 1; return .5; }
+  const a = Math.atan2(y, x), sheen = Math.max(0, Math.cos(2 * (a - .8))) ** 6, da = Math.atan2(Math.sin(a - rot), Math.cos(a - rot));
+  if (Math.abs(da) < .04 && r > R * .5) return .55;
+  return .22 + .12 * (Math.sin(r * 420) > .6) + .35 * sheen;
+}
+
+/* text mask: returns m(u, v, o) -> 0..1 coverage of `lines` fitted into box [x, y, w, h] (u,v units), in Anton */
+function textMask(lines, box) {
+  let dat, w, h, key;
+  return (u, v, o) => {
+    const k = o.W + "x" + o.H + (document.fonts && document.fonts.check("40px Anton") ? 1 : 0);
+    if (k !== key) { key = k; w = Math.ceil(o.W); h = Math.ceil(o.H);   // full resolution, so a cell can be read in quarters
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const x = cv.getContext("2d");
+      const bw = box[2] * w, bh = box[3] * h, lh = 1.2; let fs = bh / lines.length / lh;
+      x.font = `${fs}px Anton,Impact,sans-serif`; x.letterSpacing = fs * .06 + "px";   // a little air between letters so they stay apart once they are ASCII
+      const mw = Math.max(...lines.map(l => x.measureText(l).width)); if (mw > bw) fs *= bw / mw;
+      x.font = `${fs}px Anton,Impact,sans-serif`; x.letterSpacing = fs * .06 + "px"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff";
+      const top = box[1] * h + (bh - fs * lh * lines.length) / 2;
+      lines.forEach((l, i) => x.fillText(l, (box[0] + box[2] / 2) * w, top + fs * lh * (i + .5)));
+      dat = x.getImageData(0, 0, w, h).data; }
+    const X = Math.min(w - 1, Math.max(0, u * w | 0)), Y = Math.min(h - 1, Math.max(0, v * h | 0));
+    return dat[(Y * w + X) * 4 + 3] / 255;
+  };
+}
+
+/* ================= INTRO RUNNER =================
+   intro(key, fn, dur): full-screen ASCII scene for `dur` s, then the view scrolls on down from it to the page.
+   Plays once per session per concept; any click/key skips; reduced motion skips it. */
+function intro(key, fn, dur, opts = {}) {
+  const root = document.documentElement, K = "mp-intro-" + key;
+  let seen = false; try { seen = sessionStorage.getItem(K) === "1"; } catch (e) {}
+  if (RM || seen || /nointro/.test(location.hash)) { root.classList.add("ready"); return; }
+  root.classList.add("intro-on");
+  const c = document.createElement("canvas"); c.className = "intro-cv"; c.setAttribute("aria-hidden", "true");
+  const sk = document.createElement("button"); sk.className = "intro-skip"; sk.textContent = "skip intro →";
+  document.body.append(c, sk);
+  const { pre: userPre, ...rest } = opts, SLIDE = 1050;
+  let ended = false, g;
+  const end = () => { if (ended) return; ended = true; root.classList.remove("intro-on", "intro-slide"); root.classList.add("ready");
+    try { sessionStorage.setItem(K, "1"); } catch (e) {}
+    c.remove(); ASC.splice(ASC.indexOf(g), 1); };
+  const skip = () => { const t = (performance.now() - g.t0) / 1000; if (t < dur) g.t0 = performance.now() - dur * 1000; };
+  const go = () => { userPre && userPre(0, c);   // its first frame's backdrop right away, before the first draw
+    g = grid(c, fn, { ...rest, lamp: 0, hot: 1, fps: 60, raw: true, vis: true,
+      pre: t => { userPre && userPre(t, c);
+        // the scene keeps going while the view scrolls on down: the overlay leaves the top as the page comes up beneath it, never on top of it
+        if (t >= dur && !g.out) { g.out = 1; sk.remove(); removeEventListener("keydown", skip);
+          root.classList.add("ready", "intro-slide");   // the page is already in place, so it scrolls in rather than floating up
+          root.classList.remove("intro-on");   // the scrollbar comes back now, while the page is still below the screen, so its width change never shows
+          const o = { duration: SLIDE, easing: "cubic-bezier(.5,1,.89,1)" }, vh = innerHeight;   // ease-out that starts at the speed the scene's dive ends with (~1.9 screens/s), then settles
+          c.animate([{ transform: "none" }, { transform: `translateY(${-vh}px)` }], { ...o, fill: "forwards" });
+          for (const e of document.body.children) if (e !== c) e.animate([{ transform: `translateY(${vh}px)` }, { transform: "none" }], o);
+          setTimeout(end, SLIDE); } } });
+  };
+  sk.onclick = skip; c.addEventListener("pointerdown", skip); addEventListener("keydown", skip);
+  go();   // straight away: the name re-renders by itself once its font arrives, so there is no reason to wait
+}
+
+/* ================= TACTILE ================= */
+function tact(root = document) {
+  $$(".tact", root).forEach(el => {
+    if (el._t) return; el._t = 1;
+    el.addEventListener("pointermove", e => { if (e.pointerType === "touch") return;
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--mx", x * 100 + "%"); el.style.setProperty("--my", y * 100 + "%");
+      if (!RM) { el.style.setProperty("--ry", ((x - .5) * 6).toFixed(2) + "deg"); el.style.setProperty("--rx", ((.5 - y) * 6).toFixed(2) + "deg"); } });
+    el.addEventListener("pointerleave", () => { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); el.classList.remove("down"); });
+    el.addEventListener("pointerdown", () => el.classList.add("down"));
+    addEventListener("pointerup", () => el.classList.remove("down"));
+  });
+}
+
+/* ================= CHROME: nav and footer ================= */
+const home = () => "index.html";
+function chrome(cur) {
+  const top = document.createElement("header"); top.className = "top";
+  top.innerHTML = `<a class="brand" href="${home()}" aria-label="Miranda Priatel, home"><span class="mk"></span><span>miranda priatel</span></a>
+    <nav aria-label="Main">${ORDER.map(c => `<a href="${CATS[c].href}"${c === cur ? ' aria-current="page"' : ""}>${CATS[c].title}</a>`).join("")}<a href="#contact">Contact</a></nav>`;
+  document.body.prepend(top);
+  const f = document.createElement("footer"); f.className = "foot"; f.id = "contact";
+  f.innerHTML = `<div><p class="eyebrow"><span class="mk"></span> contact</p>
+      <p class="say">Say hi. <a href="mailto:miranda.priatel@gmail.com">Contact me</a></p></div>
+    <div><ul><li><a class="chip" href="mailto:pria9291@mylaurier.ca">pria9291@mylaurier.ca</a></li><li><a class="chip" href="mailto:miranda.priatel@gmail.com">miranda.priatel@gmail.com</a></li>
+      <li><a class="chip" href="https://www.linkedin.com/in/miranda-priatel-3864193a5/" target="_blank" rel="noopener">LinkedIn</a></li><li><a class="chip" href="#" aria-disabled="true">Résumé (placeholder)</a></li></ul>
+      <p class="end" style="margin-top:14px"><span class="mk"></span> crafted with purpose in Brantford, ON · © ${new Date().getFullYear()}</p></div>`;
+  document.body.append(f);
+}
+
+/* doors: the four category cards used by every homepage. blurbs = {ux: "...", ...} lets a concept re-voice them */
+function doors(el, blurbs = {}, kicker = c => `${String(ORDER.indexOf(c) + 1).padStart(2, "0")} · ${countOf(c)} project${countOf(c) === 1 ? "" : "s"}`, wrap = "") {
+  el.classList.add("doors");
+  el.innerHTML = ORDER.map(c => `<a class="door tact${c === "ai" ? " small" : ""}" href="${CATS[c].href}"><div class="pl"><canvas class="plate" data-shape="${wrap ? wrap + ":" : ""}${CATS[c].shape}" aria-hidden="true"></canvas></div>
+    <div class="b"><span class="k">${kicker(c)}</span><h3>${CATS[c].title}</h3><p>${esc(blurbs[c] || CATS[c].lede)}</p><span class="go">Go look <i>→</i></span></div></a>`).join("");
+  plates(el); tact(el);
+}
+function plates(root = document) {
+  $$("canvas.plate", root).forEach(c => { if (c._g) return;
+    const host = c.closest(".tact") || c;
+    const [a, b] = (c.dataset.shape || "noise").split(":");   // "door:wire" wraps a shape in a door
+    c._g = grid(c, b ? SH[a](SH[b] || SH.noise) : SH[a] || SH.noise, { host, seed: +c.dataset.seed || seedOf(c.dataset.shape || "x"), idle: .5, lamp: 90 }); });
+}
+
+/* ================= CATEGORY PAGE ================= */
+function category(cat) {
+  const C = CATS[cat]; chrome(cat);
+  const main = $("main");
+  const tabs = C.tabs.length > 1;
+  main.innerHTML = `
+  <section class="cat-hero"><canvas class="plate" data-shape="${C.shape}" aria-hidden="true"></canvas>
+    <div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ${esc(C.short.toLowerCase())}</p>
+      <h1 class="cat-h">${esc(C.title)}</h1><p class="lede">${esc(C.lede)}</p>
+      <p class="ph-t" style="margin-top:10px">Placeholder — a short paragraph introducing this category in Miranda's voice.</p></div></section>
+  <div class="wrap">
+    ${tabs ? `<div class="tabs" role="tablist" aria-label="${esc(C.title)} sections">${C.tabs.map((tb, i) =>
+      `<button class="chip" role="tab" id="t-${slug(tb.name)}" aria-controls="p-${slug(tb.name)}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(tb.name)}</button>`).join("")}</div>` : ""}
+    ${C.tabs.map((tb, i) => `<div class="tabp" role="${tabs ? "tabpanel" : "region"}" id="p-${slug(tb.name)}" aria-labelledby="t-${slug(tb.name)}" ${i ? "hidden" : ""}>
+      ${tb.groups.map(g => `<section class="grp"><h2 class="grp-h"><span class="mk"></span>${esc(g.name)}</h2><div class="cards">
+        ${g.items.map(it => card(it, C)).join("")}</div></section>`).join("")}</div>`).join("")}
+  </div>`;
+  if (tabs) {
+    const bt = $$("[role=tab]", main), show = i => { bt.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1;
+      $("#" + b.getAttribute("aria-controls")).hidden = k !== i; }); history.replaceState(null, "", "#" + slug(C.tabs[i].name)); };
+    bt.forEach((b, i) => { b.onclick = () => show(i);
+      b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + bt.length) % bt.length; show(n); bt[n].focus(); } }; });
+    const h = C.tabs.findIndex(tb => "#" + slug(tb.name) === location.hash); if (h > 0) show(h);
+  }
+  plates(); tact();
+}
+function card(it, C) {
+  const n = it.parts ? it.parts.length : 0;
+  return `<a class="card tact" href="project.html?p=${it.id}"><div class="pl"><canvas class="plate" data-shape="${C.shape}" data-seed="${seedOf(it.id)}" aria-hidden="true"></canvas>
+    <span class="ph-badge">image placeholder</span></div>
+    <div class="b"><span class="k">${esc(it.sub || it.group)}${n ? ` · ${n} parts` : ""}</span><h3>${esc(it.t)}</h3>
+    <p class="ph-t">One-line summary</p><span class="go">Open <i>→</i></span></div></a>`;
+}
+
+
+/* ================= SWARM: creatures that follow (or flee) the cursor and scatter on click =================
+   Positions are in hero-height units: x in [0, aspect], y in [0, 1]. Call s.step(t, g) from a grid's pre(). */
+function swarm(n, { mode = "follow", speed = 1, top = .12, bottom = .86, spread = 1 } = {}) {
+  const F = Array.from({ length: n }, (_, k) => ({ k, x: .2 + H(k) * 1.4, y: top + H(k + 5) * (bottom - top), vx: 0, vy: 0, h: 0, sz: .8 + H(k + 2) * .6 }));
+  let sc = 0, sx = 0, sy = 0, lt = -1;
+  return { F,
+    scare(x, y) { sc = 1; sx = x; sy = y; },
+    step(t, g) {
+      if (RM) return;
+      const k = lt < 0 ? 1 : Math.min(3, Math.max(0, (t - lt) * 30)); lt = t;   // frame-rate independent: tuned per 30fps frame
+      const a = g.W / g.H, live = g.lx > -1e3, cx = g.lx / g.H, cy = g.ly / g.H;
+      F.forEach(f => {
+        let tx = a * (.5 + .4 * Math.sin(t * .11 * speed + f.k * 1.3)), ty = (top + bottom) / 2 + (bottom - top) * .4 * Math.sin(t * .17 * speed + f.k * 2.1);
+        if (live && mode === "follow") { tx = cx + Math.cos(f.k * 2.1 + t * .6) * .09 * spread; ty = cy + Math.sin(f.k * 1.7 + t * .5) * .06 * spread; }
+        f.vx += (tx - f.x) * .0016 * speed * k; f.vy += (ty - f.y) * .0016 * speed * k;
+        if (live && mode === "flee") { const dx = f.x - cx, dy = f.y - cy, d = Math.hypot(dx, dy) + .01; if (d < .28) { f.vx += dx / d * .005 * (1 - d / .28) * k; f.vy += dy / d * .005 * (1 - d / .28) * k; } }
+        if (sc > .02) { const dx = f.x - sx, dy = f.y - sy, d = Math.hypot(dx, dy) + .02; f.vx += dx / d * .006 * sc * k; f.vy += dy / d * .006 * sc * k; }
+        const dmp = .95 ** k; f.vx *= dmp; f.vy *= dmp; f.x = Math.min(a + .1, Math.max(-.1, f.x + f.vx * k)); f.y = Math.min(bottom, Math.max(top, f.y + f.vy * k));
+        if (Math.hypot(f.vx, f.vy) > .0004) { let dh = Math.atan2(f.vy, f.vx) - f.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); f.h += dh * (1 - .88 ** k); }
+      });
+      sc *= .9 ** k; g.dirty = true;
+    } };
+}
+
+/* ================= JOURNEY MAP: Miranda's path to UX with a mood curve (shared by every concept) =================
+   journey(el, labels): labels can re-voice the row names to suit a theme, e.g. { mood: "Blood pressure" } */
+const STAGES = [   // [stage, doing, thinking, feeling, mood 0-1]
+  ["Ottawa", "Growing up in Ottawa.", "“This city is boring.”", "restless", .35],
+  ["Canterbury", "Four years in the Visual Arts program.", "“I’m going to be a fine artist.”", "inspired", .8],
+  ["The mural", "Months painting a mural, ten hours a day.", "“I want my art to reach people in more ways.”", "burnt out", .45],
+  ["Python", "Fell in love with Python in grade 11.", "“Maybe computer science?”", "hooked", .85],
+  ["Math", "Failed math. Twice.", "“…okay, maybe not.”", "crushed", .1],
+  ["Laurier UX", "Moved to Brantford to study UX Design.", "“People, stories, outcomes. This is it.”", "home", .95]];
+function journey(jm, labels = {}) {
+  const Lb = { stage: "Stage", doing: "Doing", thinking: "Thinking", mood: "Mood", feeling: "Feeling", ...labels };
+  jm.classList.add("jm");
+  const ST = STAGES;
+  jm.innerHTML = `<div class="rh">${Lb.stage}</div>${ST.map((s, i) => `<button class="stg" type="button" data-c="${i}"><span class="k">${String(i + 1).padStart(2, "0")}</span><b>${s[0]}</b></button>`).join("")}
+    <div class="rh">${Lb.doing}</div>${ST.map((s, i) => `<div class="dt" data-c="${i}">${s[1]}</div>`).join("")}
+    <div class="rh">${Lb.thinking}</div>${ST.map((s, i) => `<div class="th" data-c="${i}">${s[2]}</div>`).join("")}
+    <div class="rh">${Lb.mood}</div><div class="mood"><canvas class="plate" aria-hidden="true"></canvas></div>
+    <div class="rh">${Lb.feeling}</div>${ST.map((s, i) => `<div class="fe" data-c="${i}">${s[3]}</div>`).join("")}`;
+  let act = 5, mk = 5;
+  const setAct = i => { act = i; $$("[data-c]", jm).forEach(el => el.classList.toggle("on", +el.dataset.c === i)); mg.dirty = true; MP.kick(); };
+  $$("[data-c]", jm).forEach(el => { el.addEventListener("pointerenter", () => setAct(+el.dataset.c)); if (el.tagName === "BUTTON") { el.onfocus = () => setAct(+el.dataset.c); el.onclick = () => setAct(+el.dataset.c); } });
+  const curve = u => { const x = u * 6 - .5, i = Math.max(0, Math.min(4, Math.floor(x))), f = Math.max(0, Math.min(1, x - i)), s = (1 - Math.cos(f * Math.PI)) / 2;
+    return .88 - (ST[i][4] + (ST[i + 1][4] - ST[i][4]) * s) * .74; };
+  const mg = grid($(".mood canvas", jm), (u, v, t, o, L) => {
+    const vc = curve(u), mu = (mk + .5) / 6;
+    if (star(u, v, o, mu, curve(mu), .13) < 0) { o.c = 0; return 1; }
+    const d = Math.abs(v - vc);
+    let val = d < o.cv * .8 ? .75 : v > vc ? .07 + .05 * Math.sin(u * 200) : 0;
+    if (Math.floor(u * 6) === act) val += .08;
+    return val;
+  }, { idle: 1, hot: 1, lamp: 70, raw: false, fps: 30, pre() { const d = act - mk; if (Math.abs(d) > .005) { mk += d * (RM ? 1 : .12); mg.dirty = true; } } });
+  setAct(5);
+}
+
+/* ================= PROJECT PAGE (project.html?p=id) ================= */
+const STUDY = [["Overview", "Role · timeline · tools · team"], ["Problem", "What was broken, and for whom?"], ["Research", "Methods, who I talked to, what surprised me"],
+  ["Ideation", "Sketches, flows, options I threw away and why"], ["Prototype", "Wireframes to hi-fi"], ["Testing", "What users did vs. what I expected"],
+  ["Outcome", "What changed, with evidence"], ["Reflection", "What I'd do differently"]];
+function ph(label, ratio = "16/10") { return `<div class="ph" style="aspect-ratio:${ratio}"><canvas class="plate" data-shape="noise" aria-hidden="true"></canvas><span>${esc(label)}</span></div>`; }
+/* slideable timeline: data from assets/<project>.js (window.MP_TIMELINES[id]) */
+function tlHTML(T) {
+  const n = T.steps.length, pad = i => String(i + 1).padStart(2, "0");
+  return `<div class="tls" aria-roledescription="carousel" aria-label="Timeline of prompts and iterations">
+    <div class="tls-top"><p class="tls-count"><b>01</b> / ${pad(n - 1)}</p><p class="tls-ph k"></p>
+      <div class="tls-nav"><button class="chip" data-d="-1" aria-label="Previous step">←</button><button class="chip" data-d="1" aria-label="Next step">→</button></div></div>
+    <div class="tls-rail" role="tablist" aria-label="Steps">${T.steps.map((s, i) => `${i && s.p !== T.steps[i - 1].p ? '<i aria-hidden="true">·</i>' : ""}<button role="tab" data-i="${i}" aria-label="Step ${i + 1}: ${esc(s.t)}" title="${esc(s.when)} · ${esc(s.t)}">|</button>`).join("")}</div>
+    <ol class="tls-track" tabindex="0">${T.steps.map((s, i) => `<li class="tls-s" aria-label="Step ${i + 1} of ${n}">
+      <div class="tls-h"><span class="k">${pad(i)} · ${esc(s.when)}</span><h3>${esc(s.t)}</h3></div>
+      <a class="tls-fig" href="assets/campus-cup/${s.img}.webp" target="_blank" rel="noopener"><img src="assets/campus-cup/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"></a>
+      <div class="tls-cols"><section class="tls-pr"><p class="k">&gt; prompt</p><p>${esc(s.prompt)}</p></section>
+        <section class="tls-why"><p class="k">rationale</p>${s.why ? `<p>${esc(s.why)}</p>` : ""}${s.ask ? `<p class="tls-ask"><span class="k">needs my answer</span>${esc(s.ask)}</p>` : ""}</section></div></li>`).join("")}</ol></div>`;
+}
+function initTL(root, T) {
+  const tr = $(".tls-track", root), ticks = $$(".tls-rail button", root), cnt = $(".tls-count b", root), ph = $(".tls-ph", root), n = T.steps.length;
+  let cur = -1;
+  const go = i => { i = Math.max(0, Math.min(n - 1, i)); tr.scrollTo({ left: i * tr.clientWidth, behavior: RM ? "auto" : "smooth" }); };
+  const sync = () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i === cur) return; cur = i;
+    cnt.textContent = String(i + 1).padStart(2, "0"); const [name, dates] = T.phases[T.steps[i].p]; ph.textContent = `${name} · ${dates}`;
+    ticks.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.classList.toggle("past", k < i); });
+    $$(".tls-s", root).forEach((s, k) => s.toggleAttribute("inert", k !== i));
+    $$(".tls-nav button", root).forEach(b => b.disabled = b.dataset.d < 0 ? i === 0 : i === n - 1); };
+  tr.addEventListener("scroll", sync, { passive: true });
+  addEventListener("resize", () => { if (cur >= 0) tr.scrollLeft = cur * tr.clientWidth; });
+  ticks.forEach(t => t.onclick = () => go(+t.dataset.i));
+  $$(".tls-nav button", root).forEach(b => b.onclick = () => go(cur + +b.dataset.d));
+  root.addEventListener("keydown", e => { if (e.target.closest("input,select,textarea")) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(cur + (e.key === "ArrowRight" ? 1 : -1)); } });
+  // mouse drag to slide (touch and trackpads already scroll natively)
+  let drag = null;
+  tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; drag = { x: e.clientX, l: tr.scrollLeft, moved: false }; });
+  addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4 && !drag.moved) { drag.moved = true; tr.classList.add("drag"); }
+    if (drag.moved) tr.scrollLeft = drag.l - dx; });
+  addEventListener("pointerup", e => { if (!drag) return; const d = drag; drag = null; if (!d.moved) return; setTimeout(() => tr.classList.remove("drag"));
+    const dx = e.clientX - d.x, w = tr.clientWidth; go(Math.round(d.l / w) + (Math.abs(dx) > w * .12 ? (dx < 0 ? 1 : -1) : 0)); });
+  // native image/link drag would steal the pointer; a drag shouldn't also open the image
+  tr.addEventListener("dragstart", e => e.preventDefault());
+  tr.addEventListener("click", e => { if (tr.classList.contains("drag")) e.preventDefault(); }, true);
+  sync();
+}
+function partHTML(name, kind, id) {
+  const P = s => `<p class="ph-t">${esc(s)}</p>`;
+  const TL = (window.MP_TIMELINES || {})[id];
+  if (kind === "timeline" && TL) return tlHTML(TL);
+  switch (kind) {
+    case "study": return `<div class="meta">${["Role", "Timeline", "Tools", "Team"].map(k => `<div><span class="k">${k}</span><span class="ph-t">tbd</span></div>`).join("")}</div>
+      ${STUDY.slice(1).map(([h, q]) => `<div class="step"><h4><span class="mk"></span>${h}</h4>${P(q)}${h === "Prototype" || h === "Research" ? ph(h + " image placeholder") : ""}</div>`).join("")}`;
+    case "doc": return `${P("Placeholder — summary of the " + name.toLowerCase())}<div class="doc">${Array.from({ length: 7 }, (_, i) => `<i style="width:${60 + H(i + name.length) * 38}%"></i>`).join("")}</div>
+      <a class="chip" href="#" aria-disabled="true">Open PDF (placeholder)</a>`;
+    case "slides": return `<div class="slides" data-n="5"><div class="sl-v">${ph("Slide 1 of 5 — placeholder", "16/9")}</div>
+      <div class="sl-c"><button class="chip" data-d="-1" aria-label="Previous slide">←</button><span class="k">1 / 5</span><button class="chip" data-d="1" aria-label="Next slide">→</button></div></div>`;
+    case "skills": return `${P("Skills list — placeholder")}<ul class="skills">${["Skill", "Skill", "Skill", "Skill", "Skill", "Skill"].map((s, i) => `<li class="chip">${s} ${i + 1}</li>`).join("")}</ul>`;
+    case "log": return `${P("Every prompt I sent while building Campus Cup, with what I kept, changed or rejected.")}
+      <ol class="log">${[["me", "Prompt #1 — placeholder"], ["ai", "Response summary — placeholder"], ["note", "My decision: kept / changed / rejected — and why"],
+        ["me", "Prompt #2 — placeholder"], ["ai", "Response summary — placeholder"], ["note", "My decision — placeholder"]].map(([w, s], i) =>
+        `<li class="${w}"><span class="k">${w === "me" ? "miranda" : w === "ai" ? "ai" : "decision"} · 00:0${i}</span><p class="ph-t">${s}</p></li>`).join("")}</ol>`;
+    case "timeline": return `<ol class="tl">${["v0.1", "v0.2", "v0.3", "v1.0"].map(v => `<li><span class="k">${v} · date</span><h4>Change — placeholder</h4>${P("What changed, why, and whether AI was involved")}</li>`).join("")}</ol>`;
+    default: return `${P("Placeholder — a sentence or two of context")}<div class="gal">${[1, 2, 3].map(i => ph("Image " + i + " — placeholder", i === 1 ? "4/5" : "1/1")).join("")}</div>`;
+  }
+}
+function project() {
+  const id = new URLSearchParams(location.search).get("p"), it = ITEMS.find(i => i.id === id) || ITEMS[0], C = CATS[it.cat];
+  chrome(it.cat); document.title = it.t + " — Miranda Priatel";
+  const parts = it.parts || [[it.t, it.kind || "gallery"]];
+  const same = ITEMS.filter(i => i.cat === it.cat), nx = same[(same.indexOf(it) + 1) % same.length];
+  $("main").innerHTML = `
+  <section class="p-hero wrap"><p class="eyebrow"><a href="${home()}">home</a> / <a href="${C.href}${C.tabs.length > 1 ? "#" + slug(it.tab) : ""}">${esc(C.short.toLowerCase())}</a> / ${esc(it.id)}</p>
+    <h1 class="cat-h">${esc(it.t)}</h1>${it.sub ? `<p class="lede">${esc(it.sub)}</p>` : ""}
+    <p class="ph-t">Placeholder — one-sentence hook: what this is and why it matters.</p>
+    ${ph("Cover image — placeholder", "21/9")}</section>
+  <div class="wrap p-body">
+    <aside class="toc" aria-label="On this page"><p class="k">on this page</p><ol>${parts.map(([n]) => `<li><a href="#${slug(n)}">${esc(n)}</a></li>`).join("")}</ol><div class="bar"><i></i></div></aside>
+    <div>${parts.map(([n, k], i) => `<section class="part" id="${slug(n)}"><p class="k">${String(i + 1).padStart(2, "0")}</p><h2>${esc(n)}</h2>${partHTML(n, k, it.id)}</section>`).join("")}
+      <p class="endmark"><span class="mk"></span></p>
+      <a class="next tact" href="project.html?p=${nx.id}"><span class="k">next in ${esc(C.title)}</span><span class="nt">${esc(nx.t)} <i>→</i></span></a></div>
+  </div>`;
+  plates(); tact();
+  $$(".tls").forEach(r => initTL(r, window.MP_TIMELINES[it.id]));
+  $$(".slides").forEach(s => { let i = 0; const n = +s.dataset.n, lab = $(".sl-c .k", s), sp = $(".ph span", s);
+    $$("button", s).forEach(b => b.onclick = () => { i = (i + +b.dataset.d + n) % n; lab.textContent = `${i + 1} / ${n}`; sp.textContent = `Slide ${i + 1} of ${n} — placeholder`; }); });
+  const links = $$(".toc a"), bar = $(".toc .bar i");
+  const spy = () => { const y = innerHeight * .35; let cur = 0; $$(".part").forEach((p, k) => { if (p.getBoundingClientRect().top < y) cur = k; });
+    links.forEach((a, k) => a.toggleAttribute("aria-current", k === cur));
+    const b = $(".p-body").getBoundingClientRect(); bar.style.transform = `scaleY(${Math.max(0, Math.min(1, (y - b.top) / b.height))})`; };
+  addEventListener("scroll", spy, { passive: true }); spy();
+}
+
+window.MP = { journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
+})();

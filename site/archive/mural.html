@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miranda Priatel — UX Designer</title>
+<meta name="description" content="Miranda Priatel: UX designer studying at Wilfrid Laurier University in Brantford, Ontario.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/logo.css"><link rel="stylesheet" href="../assets/mp.css">
+<style>
+/* CONCEPT: the mural that started it all. Brush strokes paint the name in; the hero is a wall your cursor paints on.
+   Her story is told the UX way: a journey map (doing / thinking / mood curve / feeling).
+   Logo: signed in the corner of the wall, like an artist's signature, and it marks your place on the mood curve. */
+.hero{cursor:cell}
+.chips3{display:grid;gap:10px;justify-self:end;max-width:400px;width:100%}
+.sw{display:grid;grid-template-columns:54px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(12,9,7,.82);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sw i{color:var(--c);font:700 13px/1 var(--mono);font-style:normal;overflow:hidden;word-break:break-all;padding:6px 0 0 8px;opacity:.85;transition:opacity .3s,letter-spacing .4s var(--spring)}
+.sw:hover i{opacity:1;letter-spacing:1px}
+.sw div{padding:12px 14px}
+.sw b{display:block;font:500 12px/1.4 var(--mono);color:var(--dim)}
+.sw span{font-size:14px;line-height:1.45}
+/* journey map */
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="Intro">
+    <canvas class="fx" aria-hidden="true"></canvas>
+    <div class="in">
+      <div class="rise">
+        <p class="eyebrow"><span class="mk"></span> wall no. 1 · brantford, on</p>
+        <h1 class="nm" aria-label="Miranda Priatel"><span>Miranda</span><span>Priatel</span></h1>
+        <p class="who">I used to paint murals. Now I'm a <b>UX designer</b>, and I design the wall around the people who walk past it.</p>
+        <p class="hint"><span class="mk"></span> go on, paint the wall. it dries in a few seconds.</p>
+      </div>
+      <div class="chips3 rise d2" aria-label="Fun facts, as paint swatches">
+        <div class="sw tact" style="--c:#ff8f5a"><i aria-hidden="true">@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@</i><div><b>MANSON EMBER</b><span>I own 9 guitars. My favourite to play is my MBM-2H SUS Manson.</span></div></div>
+        <div class="sw tact" style="--c:#f3ead8"><i aria-hidden="true">@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@</i><div><b>FRONT-ROW CREAM</b><span>I’ve seen this band live. I have this album on vinyl. I hold back from saying so.</span></div></div>
+        <div class="sw tact" style="--c:#6b3a24"><i aria-hidden="true">@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@@%#*%@#*%@</i><div><b>TERRARIA MIDNIGHT</b><span>3,000 hours of Terraria, Hades at 100%, and a Witcher 3 medallion worn daily.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="jm-h">
+    <p class="eyebrow"><span class="mk"></span> journey map · participants: 1</p>
+    <h2 class="h2" id="jm-h">How I got to UX</h2>
+    <div class="jm-x"><div class="jm" id="jm"></div></div>
+    <p class="jm-hint">hover or tab through the stages · on a phone, swipe sideways →</p>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="go-h">
+    <p class="eyebrow"><span class="mk"></span> next stage</p>
+    <h2 class="h2" id="go-h">Choose your path</h2>
+    <div id="doors"></div>
+  </section>
+</main>
+<script src="../assets/star.js"></script><script src="../assets/mp.js"></script>
+<script>
+{
+const { H, vn, sm, ease, star, textMask, grid, $, $$, RM } = MP;
+MP.chrome();
+MP.doors($("#doors"), {
+  projects: "UX case studies (and one card game), each one mapped the way this page is.",
+  art: "The paint, the posters, the photos: visual arts, graphic design, photography.",
+  ai: "Campus Cup's AI process, prompt by prompt."
+});
+
+const bristle = (u, v, k) => .42 + .45 * vn(u * 3 + k * 5, v * 70);
+
+/* ---- intro: three strokes, alternating direction; the name is left unpainted; a few drips ---- */
+const name = textMask(["MIRANDA", "PRIATEL"], [.16, .29, .68, .42]);
+MP.intro("mural", (u, v, t, o) => {
+  const m = name(u, v, o) > .45;
+  for (let k = 0; k < 3; k++) {
+    const c = .36 + k * .14, w = .075, p = ease((t - .2 - k * .75) / 1.15), x = k & 1 ? 1 - u : u;
+    const d = Math.abs(v - c - .012 * Math.sin(u * 9 + k * 2)), edge = w * (.86 + .14 * vn(u * 25, k * 7));
+    if (d < edge && x < p * 1.02) { if (m) return 0; if (k === 1) o.c = 1; return bristle(u, v, k) + (p - x < .03 && p < 1 ? .3 : 0); }
+    const dr = H(o.i * 1.31 + k * 9.7);   // drips under each finished stroke
+    if (dr > .93 && v > c && v < c + edge + .09 * H(o.i + k) * sm(0, 1.2, t - 1.4 - k * .75) && x < p) { if (k === 1) o.c = 1; return .55; }
+  }
+  return .05 * vn(u * 40, v * 40);
+}, 4.8);
+
+/* ---- hero: a wall you paint with the cursor (stamps into a per-cell buffer that dries) + the logo as a signature ---- */
+const hero = $(".hero");
+let buf = null, bc = 0, br = 0, last = null;
+const g = grid($(".fx", hero), (u, v, t, o, L) => {
+  if (!buf || bc !== o.g.cols || br !== o.g.rows) { bc = o.g.cols; br = o.g.rows; buf = new Float32Array(bc * br); }
+  const p = buf[o.j * bc + o.i];
+  if (star(u, v, o, .93, .9, .04) < 0) return .5;
+  if (p > .02) { if ((o.i * 7 + o.j * 3) % 5 === 0) o.c = 1; return .2 + p * bristle(u, v, 0) * 1.3; }
+  return .05 + .06 * vn(u * o.a * 30, v * 30) + L * .1;
+}, { host: hero, lamp: 60, idle: 1, hot: 1, raw: true, fps: 30,
+  pre() { if (buf) for (let i = 0; i < buf.length; i++) buf[i] *= .985; g.dirty = true; } });
+hero.addEventListener("pointermove", e => {
+  if (!buf) return;
+  const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / g.cw, y = (e.clientY - r.top) / g.ch;
+  const a = last || { x, y }, n = Math.max(1, Math.ceil(Math.hypot(x - a.x, y - a.y)));
+  for (let s = 0; s <= n; s++) { const cx = a.x + (x - a.x) * s / n, cy = a.y + (y - a.y) * s / n;
+    for (let j = -2; j <= 2; j++) for (let i = -4; i <= 4; i++) { const X = cx + i | 0, Y = cy + j | 0, d = (i / 4.5) ** 2 + (j / 2.4) ** 2;
+      if (d < 1 && X >= 0 && Y >= 0 && X < bc && Y < br) buf[Y * bc + X] = Math.max(buf[Y * bc + X], 1 - d * .5); } }
+  last = { x, y };
+});
+hero.addEventListener("pointerleave", () => { last = null; });
+
+/* ---- journey map ---- */
+MP.journey($("#jm"));
+MP.tact();
+}
+</script>
+</body>
+</html>

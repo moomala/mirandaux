@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miranda Priatel — UX Designer</title>
+<meta name="description" content="Miranda Priatel: UX designer studying at Wilfrid Laurier University in Brantford, Ontario.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/logo.css"><link rel="stylesheet" href="../assets/mp.css">
+<style>
+/* CONCEPT: "Insert coin." An arcade cabinet on a green phosphor screen. Slimes hop after your cursor; click one to catch
+   it (+100), click anywhere else and they scatter. Fun facts are achievements you unlock, and the categories are worlds.
+   UX tie: games are the original onboarding, feedback and reward loop. Logo: the coin you insert. */
+:root{--bg:#050a07;--bg2:#0b140e;--accent:#39ff88;--ink:#e3ffee;--dim:#8fb39d;--line:rgba(227,255,238,.12)}
+.hero{cursor:crosshair;user-select:none;-webkit-user-select:none}
+.score{font:500 14px/1.3 var(--mono);color:var(--accent);letter-spacing:.1em;margin-bottom:14px}
+.score small{display:block;color:var(--dim);font-size:11px;letter-spacing:.06em}
+.pop{position:absolute;z-index:4;font:700 14px/1 var(--mono);color:var(--accent);pointer-events:none;transition:transform .8s var(--ease),opacity .8s}
+.ach{justify-self:end;max-width:420px;width:100%;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:rgba(5,10,7,.84);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ach .k{font:500 12px/1.4 var(--mono);color:var(--accent);letter-spacing:.08em;display:flex;justify-content:space-between}
+.ach ul{list-style:none;display:grid;gap:6px;margin-top:10px}
+.ach button{display:grid;grid-template-columns:32px 1fr;gap:10px;width:100%;text-align:left;padding:8px;border-radius:10px;transition:background .25s}
+.ach button:hover,.ach button:focus-visible{background:rgba(57,255,136,.07)}
+.ach .ic{font:700 13px/32px var(--mono);text-align:center;border:1px solid var(--line);border-radius:8px;color:var(--dim)}
+.ach [aria-pressed="true"] .ic{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.ach b{font:600 14px/1.3 Inter,sans-serif;display:block}
+.ach span.d{font-size:13px;line-height:1.4;color:var(--dim);font-family:var(--mono)}
+.arc .door .k{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="Intro">
+    <canvas class="fx" aria-hidden="true"></canvas>
+    <div class="in">
+      <div class="rise">
+        <p class="score" aria-live="polite">SCORE <span id="sc">000000</span><small>slimes caught: <span id="ct">0</span></small></p>
+        <p class="eyebrow"><span class="mk"></span> player 1 · brantford, on</p>
+        <h1 class="nm" aria-label="Miranda Priatel"><span>Miranda</span><span>Priatel</span></h1>
+        <p class="who">Class: <b>UX designer</b>. Special move: listening. I design the onboarding, the feedback and the little reward at the end.</p>
+        <p class="hint"><span class="mk"></span> slimes follow your cursor · click one to catch it · click anywhere else to scatter them</p>
+      </div>
+      <aside class="ach tact rise d2" aria-label="Achievements">
+        <p class="k"><span>ACHIEVEMENTS</span><span id="got">0 / 5</span></p>
+        <ul>
+          <li><button type="button" aria-pressed="false" data-d="Hades, 100% completed."><span class="ic">?</span><span><b>Completionist</b><span class="d">locked · hover to unlock</span></span></button></li>
+          <li><button type="button" aria-pressed="false" data-d="3,000 hours in Terraria."><span class="ic">?</span><span><b>Time Well Spent</b><span class="d">locked · hover to unlock</span></span></button></li>
+          <li><button type="button" aria-pressed="false" data-d="Owns 9 guitars. Favourite: MBM-2H SUS Manson."><span class="ic">?</span><span><b>Collector</b><span class="d">locked · hover to unlock</span></span></button></li>
+          <li><button type="button" aria-pressed="false" data-d="“I’ve seen this band live.” Has it on vinyl too."><span class="ic">?</span><span><b>Front Row</b><span class="d">locked · hover to unlock</span></span></button></li>
+          <li><button type="button" aria-pressed="false" data-d="Wears the Witcher 3 medallion every day."><span class="ic">?</span><span><b>Monster Hunter</b><span class="d">locked · hover to unlock</span></span></button></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec wrap story">
+    <div>
+      <p class="eyebrow"><span class="mk"></span> origin story</p>
+      <p class="big">Games taught me <em>good UX</em> before I knew the word</p>
+    </div>
+    <div class="lede">
+      <p>A great game never hands you a manual. It teaches you as you play, tells you instantly when you did something right, and makes you want one more run. That’s the bar I hold my design work to.</p>
+      <p>I grew up in Ottawa, spent four years in visual arts, picked up Python, and now study UX Design at Wilfrid Laurier University in Brantford.</p>
+      <p class="ph-t">Placeholder — one more line about what you want to work on next.</p>
+    </div>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="jm-h">
+    <p class="eyebrow"><span class="mk"></span> any% speedrun</p>
+    <h2 class="h2" id="jm-h">How I got to UX</h2>
+    <div class="jm-x"><div id="jm"></div></div>
+    <p class="jm-hint">hover or tab through the levels · on a phone, swipe sideways →</p>
+  </section>
+
+  <section class="sec wrap arc" aria-labelledby="go-h">
+    <p class="eyebrow"><span class="mk"></span> world map</p>
+    <h2 class="h2" id="go-h">Select a world</h2>
+    <div id="doors"></div>
+  </section>
+</main>
+<script src="../assets/star.js"></script><script src="../assets/mp.js"></script>
+<script>
+{
+const { H, vn, sm, ease, star, textMask, grid, swarm, $, $$, RM } = MP;
+MP.palette(["#06210f", "#0f5a2a", "#39ff88", "#d2ffe4"], ["#2a0a24", "#7a1f6a", "#ff4fd8", "#ffd6f5"]);
+MP.chrome();
+MP.doors($("#doors"), {
+  projects: "The main quest: UX case studies, plus a side quest (a card game).",
+  art: "The art dungeon: visual arts, graphic design, photography.",
+  ai: "Campus Cup's AI log, replayed frame by frame."
+}, c => ({ projects: "WORLD 1", art: "WORLD 2", ai: "BONUS STAGE" })[c] + " · " + MP.countOf(c) + " level" + (MP.countOf(c) === 1 ? "" : "s"));
+MP.journey($("#jm"), { stage: "Level", doing: "Quest", thinking: "Dialogue", mood: "HP", feeling: "Status" });
+
+/* achievements: hover, focus or tap to unlock; the counter is the feedback loop */
+const got = $("#got");
+$$(".ach button").forEach(b => { const unlock = () => { if (b.getAttribute("aria-pressed") === "true") return;
+    b.setAttribute("aria-pressed", "true"); $(".ic", b).textContent = "★"; $(".d", b).textContent = b.dataset.d;
+    got.textContent = $$('.ach [aria-pressed="true"]').length + " / 5"; };
+  b.onmouseenter = b.onfocus = b.onclick = unlock; });
+
+const scan = o => (o.j & 1 ? .72 : 1);   // every other row dimmer, like a CRT
+/* ---- intro: CRT powers on, INSERT COIN blinks, the logo coin drops in, PLAYER 1 appears ---- */
+const ins = textMask(["INSERT COIN"], [.25, .44, .5, .1]), name = textMask(["MIRANDA", "PRIATEL"], [.16, .3, .68, .4]);
+MP.intro("arcade", (u, v, t, o) => {
+  const open = ease(t / .5);
+  if (Math.abs(v - .5) > .5 * open + .002) return 0;
+  if (t < .5) return Math.abs(v - .5) < .01 ? 1 : .15;
+  const cy = -.1 + ease((t - 1.5) / .6) * .62;   // the coin, stamped with the logo
+  if (t > 1.5 && t < 2.15 && star(u, v, o, .5, cy, .06) < 0) { o.c = 1; return 1; }
+  if (t < 2.2) { const blink = Math.floor(t * 3) % 2; return ins(u, v, o) > .4 ? (blink ? .95 : .3) * scan(o) : .04 * scan(o); }
+  const flash = 1 - sm(2.2, 2.5, t), pu = Math.floor(u * o.a * 60) / (o.a * 60), pv = Math.floor(v * 36) / 36;   // chunky pixels
+  if (name(pu, pv, o) > .4) return (.9 + flash * .1) * scan(o);
+  return (.04 + flash * .3) * scan(o);
+}, 4.4);
+
+/* ---- hero: slimes hop after the cursor; click one to catch it ---- */
+const hero = $(".hero"), S = swarm(10, { mode: "follow", speed: .7, top: .2, bottom: .9 });
+let score = 0, caught = 0;
+hero.addEventListener("pointerdown", e => {
+  if (e.target.closest("a,button")) return;
+  const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.height, y = (e.clientY - r.top) / r.height;
+  const hit = S.F.find(f => Math.hypot(f.x - x, f.y - y) < .045);
+  if (!hit) { S.scare(x, y); return; }
+  score += 100; caught++; $("#sc").textContent = String(score).padStart(6, "0"); $("#ct").textContent = caught;
+  hit.x = -.08; hit.y = .3 + Math.random() * .5; hit.vx = hit.vy = 0;   // respawn off the left edge
+  const p = document.createElement("span"); p.className = "pop"; p.textContent = "+100"; p.style.left = e.clientX - r.left + "px"; p.style.top = e.clientY - r.top + "px";
+  hero.append(p); requestAnimationFrame(() => { p.style.transform = "translateY(-40px)"; p.style.opacity = 0; }); setTimeout(() => p.remove(), 850);
+});
+grid($(".fx", hero), (u, v, t, o, L) => {
+  const b = o.b[o.j * o.g.cols + o.i]; if (b) { o.c = 1; return b; }
+  let val = 0;
+  if (v > .93) val = .16 + .1 * ((o.i + (o.j & 1)) % 2);   // floor tiles
+  else if (H(o.i * 7.7 + o.j * 3.1) > .992) val = .25 + .2 * Math.sin(t * 2 + o.i);   // stars
+  if (star(u, v, o, .93, .2, .045) < 0) val = .35;   // a coin sitting on the screen
+  return (val + L * .14) * scan(o);
+}, { host: hero, lamp: 130, idle: 1, hot: 1, fps: 30,
+  pre(t, g) { S.step(t, g); },
+  stamp(t, put, o) { S.F.forEach(f => { const hop = Math.abs(Math.sin(t * 4 + f.k)) * .035, u = f.x / o.a, v = f.y - hop, sq = hop < .006;
+    put(u, v, .9); put(u - o.cu, v, .9); put(u + o.cu, v, .9);   // body
+    put(u - o.cu * (sq ? 2 : 1), v + o.cv, .75); put(u, v + o.cv, .75); put(u + o.cu * (sq ? 2 : 1), v + o.cv, .75);   // squashes on landing
+    put(u, v - o.cv, .6); }); } });
+MP.tact();
+}
+</script>
+</body>
+</html>

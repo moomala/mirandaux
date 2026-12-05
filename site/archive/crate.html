@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miranda Priatel — UX Designer</title>
+<meta name="description" content="Miranda Priatel: UX designer studying at Wilfrid Laurier University in Brantford, Ontario.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/logo.css"><link rel="stylesheet" href="../assets/mp.css">
+<style>
+/* CONCEPT: "Crate digging is just user research with better music." A record slides out of its sleeve and drops on the
+   platter. Grab it to scratch; music notes drift after your cursor and scatter on a click. The categories are LPs in a
+   crate that slide out of their sleeves. Logo: the record label, spinning. */
+:root{--bg:#100d09;--bg2:#1a150e;--accent:#e8b13a;--ink:#f1e6cf;--dim:#a5987f;--line:rgba(241,230,207,.13)}
+.hero{user-select:none;-webkit-user-select:none}
+.sleeve-card{justify-self:end;max-width:400px;width:100%;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:rgba(12,9,7,.82);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sleeve-card .k{font:500 12px/1.4 var(--mono);color:var(--accent);letter-spacing:.08em}
+.sleeve-card ol{list-style:none;display:grid;gap:8px;margin-top:10px;font-size:14px;line-height:1.4}
+.sleeve-card li{display:grid;grid-template-columns:34px 1fr auto;gap:8px}
+.sleeve-card li i,.sleeve-card li em{font:500 12px/1.6 var(--mono);font-style:normal;color:var(--dim)}
+.sleeve-card .side{margin-top:14px}
+/* the crate */
+.crate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.72fr);gap:clamp(16px,3vw,40px);align-items:end;padding-top:24px}
+.slv{position:relative;display:block}
+.slv .art{position:relative;z-index:1;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#110c09;box-shadow:0 18px 30px -18px #000}
+.slv .t{position:relative;z-index:1;background:var(--bg2);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;padding:12px 14px 18px}
+.slv .k{font:500 12px/1.4 var(--mono);color:var(--dim)}
+.slv h3{font:400 clamp(24px,2.6vw,34px)/1 var(--disp);text-transform:uppercase;margin:4px 0}
+.slv p{font-size:14px;color:var(--dim);line-height:1.45}
+.slv:hover{--ty:-14px}
+@media (max-width:760px){.crate{grid-template-columns:1fr 1fr}.slv:last-child{grid-column:1/-1;max-width:60%;justify-self:center}}
+@media (max-width:480px){.crate{grid-template-columns:1fr}.slv:last-child{max-width:none}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="Intro">
+    <canvas class="fx" aria-hidden="true"></canvas>
+    <div class="in">
+      <div class="rise">
+        <p class="eyebrow"><span class="mk"></span> now playing · brantford, on</p>
+        <h1 class="nm" aria-label="Miranda Priatel"><span>Miranda</span><span>Priatel</span></h1>
+        <p class="who">I'm a <b>UX designer</b>. Crate digging is just user research with better music.</p>
+        <p class="hint"><span class="mk"></span> grab the record to scratch it · the notes follow you, click to scatter them</p>
+      </div>
+      <aside class="sleeve-card tact rise d2" aria-label="Tracklist">
+        <p class="k">TRACKLIST · SIDE A</p>
+        <ol>
+          <li><i>A1</i><span>Nine Guitars (feat. MBM-2H SUS Manson)</span><em>9:00</em></li>
+          <li><i>A2</i><span>I’ve Seen This Band Live</span><em>live</em></li>
+          <li><i>A3</i><span>I Have This Album on Vinyl</span><em>33⅓</em></li>
+        </ol>
+        <p class="k side">SIDE B</p>
+        <ol>
+          <li><i>B1</i><span>Hades (100% Completed)</span><em>∞</em></li>
+          <li><i>B2</i><span>3,000 Hours in Terraria</span><em>3k h</em></li>
+          <li><i>B3</i><span>The Medallion (Witcher 3)</span><em>daily</em></li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec wrap story">
+    <div>
+      <p class="eyebrow"><span class="mk"></span> liner notes</p>
+      <p class="big">I love people, their stories, and <em>what's on their shelf</em></p>
+    </div>
+    <div class="lede">
+      <p>Ottawa-raised (I called it boring), Brantford-based, studying UX Design at Wilfrid Laurier University.</p>
+      <p>I came up through four years of visual arts and a mural painted ten hours a day, took a detour through Python and two failed math classes, and landed on the record I keep replaying: designing for people.</p>
+      <p class="ph-t">Placeholder — one more line about what you want to work on next.</p>
+    </div>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="jm-h">
+    <p class="eyebrow"><span class="mk"></span> the full album</p>
+    <h2 class="h2" id="jm-h">How I got to UX</h2>
+    <div class="jm-x"><div id="jm"></div></div>
+    <p class="jm-hint">hover or tab through the tracks · on a phone, swipe sideways →</p>
+  </section>
+
+  <section class="sec wrap" aria-labelledby="go-h">
+    <p class="eyebrow"><span class="mk"></span> my crate</p>
+    <h2 class="h2" id="go-h">Dig through it</h2>
+    <div class="crate"></div>
+  </section>
+</main>
+<script src="../assets/star.js"></script><script src="../assets/mp.js"></script>
+<script>
+{
+const { H, vn, sm, ease, star, textMask, grid, swarm, $, $$, CATS, ORDER, countOf, RM } = MP;
+MP.palette(["#2c230f", "#7a5a1c", "#e8b13a", "#ffe3a3"], ["#0f2421", "#2f6b62", "#6fc2b2", "#d7f5ee"]);
+MP.chrome();
+const NOTE = { projects: "UX case studies and a card game. The album I'm proudest of.", art: "Visual arts, graphic design, photography. The early records.", ai: "Campus Cup's AI log. A short EP." };
+$(".crate").innerHTML = ORDER.map((c, i) => `<a class="slv tact" href="${CATS[c].href}">
+  <div class="art"><canvas class="plate" data-shape="sleeve:${CATS[c].shape}" aria-hidden="true"></canvas></div>
+  <div class="t"><span class="k">${c === "ai" ? "EP" : "LP"} 0${i + 1} · ${countOf(c)} track${countOf(c) === 1 ? "" : "s"}</span><h3>${CATS[c].title}</h3><p>${NOTE[c]}</p></div></a>`).join("");
+MP.plates();
+MP.journey($("#jm"), { stage: "Track", doing: "Verse", thinking: "Chorus", mood: "Waveform", feeling: "Vibe" });
+
+const rec = MP.record;
+const arm = (u, v, o, px, py, nx, ny) => MP.segD(u * o.a, v, px * o.a, py, nx * o.a, ny) < .006;
+
+/* ---- intro: sleeve, the record slides out, drops, spins up, needle down, the name fades in on the groove ---- */
+const name = textMask(["MIRANDA", "PRIATEL"], [.16, .32, .68, .38]);
+MP.intro("crate", (u, v, t, o) => {
+  const R = .34, slide = ease((t - .7) / 1) * .22 - ease((t - 1.9) / .7) * .22, sl = .5 / 1 - ease((t - 1.6) / .7) * 1.2;
+  const rot = t < 2 ? 0 : (t - 2) ** 1.6 * 2.2, cx = .5 + slide / o.a * 1.6;
+  const m = name(u, v, o);
+  if (t > 3 && m > .45 && u < .1 + ease((t - 3) / .8)) { o.c = 1; return .95; }
+  if (Math.abs((u - (sl * 1)) * o.a) < .36 && Math.abs(v - .5) < .36 && sl > -.4) { return .22 + .06 * ((o.i + o.j) % 4 === 0) + (star(u, v, o, sl, .5, .12) < 0 ? .5 : 0); }
+  const nd = ease((t - 2.4) / .5); if (arm(u, v, o, .5 + .42 / o.a, .1, .5 + (.42 - .14 * nd) / o.a, .3 + .14 * nd)) { o.c = 1; return .6; }
+  return rec(u, v, o, cx, .5, R, rot);
+}, 4.8);
+
+/* ---- hero: the turntable (drag to scratch), notes that follow the cursor and scatter on click ---- */
+const hero = $(".hero"), S = swarm(12, { mode: "follow", top: .06, bottom: .9 });
+const TT = { cx: .5, cy: .3, R: .23 };
+let rot = 0, vel = 3.5, drag = null;
+const at = e => { const r = hero.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.height, y: (e.clientY - r.top) / r.height, a: r.width / r.height }; };
+hero.addEventListener("pointerdown", e => {
+  if (e.target.closest("a,button")) return;
+  const p = at(e), dx = p.x - TT.cx * p.a, dy = p.y - TT.cy;
+  if (Math.hypot(dx, dy) < TT.R) { drag = { a: Math.atan2(dy, dx), t: performance.now() }; hero.setPointerCapture(e.pointerId); hero.style.cursor = "grabbing"; vel = 0; }
+  else S.scare(p.x, p.y);
+});
+hero.addEventListener("pointermove", e => { if (!drag) return; const p = at(e), a = Math.atan2(p.y - TT.cy, p.x - TT.cx * p.a), now = performance.now();
+  let da = a - drag.a; da = Math.atan2(Math.sin(da), Math.cos(da)); rot += da; vel = da / Math.max(.008, (now - drag.t) / 1000); drag = { a, t: now }; });
+addEventListener("pointerup", () => { if (drag) { drag = null; hero.style.cursor = ""; } });
+grid($(".fx", hero), (u, v, t, o, L) => {
+  const b = o.b[o.j * o.g.cols + o.i]; if (b) { o.c = 1; return b; }
+  const px = TT.cx + (TT.R + .08) / o.a, py = TT.cy - TT.R;
+  if (arm(u, v, o, px, py, px - .08 / o.a, TT.cy - .02)) { o.c = 1; return .55; }
+  const d = Math.hypot((u - TT.cx) * o.a, v - TT.cy);
+  if (d > TT.R && d < TT.R + .035) return .07;   // platter edge
+  return rec(u, v, o, TT.cx, TT.cy, TT.R, rot) + L * .1;
+}, { host: hero, lamp: 120, idle: 1, hot: 1, fps: 30,
+  pre(t, g) { S.step(t, g); if (!drag && !RM) { vel += (3.5 - vel) * .04; rot += vel / 30; } g.dirty = true; },
+  stamp(t, put, o) { S.F.forEach(f => { const u = f.x / o.a, v = f.y + Math.sin(t * 3 + f.k) * .01;   // a little note: head + stem + flag
+    put(u, v, .8); put(u + o.cu, v - o.cv, .6); put(u + o.cu, v - 2 * o.cv, .6); put(u + 2 * o.cu, v - 2 * o.cv, .45); }); } });
+MP.tact();
+}
+</script>
+</body>
+</html>
