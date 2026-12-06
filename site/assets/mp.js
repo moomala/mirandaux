@@ -50,7 +50,7 @@ const CATS = {
         { name: "Brand", items: [{ id: "kimonoir", t: "Kimonoir", kind: "gallery" }] },
         { name: "Misc", items: [{ id: "travel", t: "Travel", kind: "gallery" }] }] }] },
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
-    lede: "How I work with AI, shown openly: every prompt, every change, and what I decided myself.",
+    lede: "",
     tabs: [{ name: "AI Usage", groups: [{ name: "Campus Cup", items: [
       { id: "campus-cup", t: "Campus Cup", parts: [["Comprehensive prompt history", "log"], ["Timeline of changes", "timeline"]] }] }] }] }
 };
@@ -343,6 +343,7 @@ function plates(root = document) {
 /* ================= CATEGORY PAGE ================= */
 function category(cat) {
   const C = CATS[cat]; chrome(cat);
+  if (cat === "ai") return aiInline();
   const main = $("main");
   const tabs = C.tabs.length > 1;
   main.innerHTML = `
@@ -438,48 +439,70 @@ const STUDY = [["Overview", "Role · timeline · tools · team"], ["Problem", "W
   ["Ideation", "Sketches, flows, options I threw away and why"], ["Prototype", "Wireframes to hi-fi"], ["Testing", "What users did vs. what I expected"],
   ["Outcome", "What changed, with evidence"], ["Reflection", "What I'd do differently"]];
 function ph(label, ratio = "16/10") { return `<div class="ph" style="aspect-ratio:${ratio}"><canvas class="plate" data-shape="noise" aria-hidden="true"></canvas><span>${esc(label)}</span></div>`; }
-/* slideable timeline: data from assets/<project>.js (window.MP_TIMELINES[id]) */
+/* timeline: a case-study slider. Phase chips jump between phases, Back/Next and the arrow keys move one step,
+   the bar shows progress, "Show all" turns it into a plain list, and a screenshot opens full size in a dialog.
+   Data comes from assets/campus-cup.js (window.MP_TIMELINES[id]). */
 function tlHTML(T) {
   const n = T.steps.length, pad = i => String(i + 1).padStart(2, "0");
-  return `<div class="tls" aria-roledescription="carousel" aria-label="Timeline of prompts and iterations">
-    <div class="tls-top"><p class="tls-count"><b>01</b> / ${pad(n - 1)}</p><p class="tls-ph k"></p>
-      <div class="tls-nav"><button class="chip" data-d="-1" aria-label="Previous step">←</button><button class="chip" data-d="1" aria-label="Next step">→</button></div></div>
+  const starts = T.phases.map((_, p) => T.steps.findIndex(s => s.p === p));
+  return `<div class="tls">
+    <div class="tls-top">
+      <p class="tls-count"><b>01</b> / ${pad(n - 1)}</p>
+      <p class="tls-ph">${esc(T.phases[0][0])} · ${esc(T.phases[0][1])}</p>
+      <div class="tls-nav"><button class="pill" type="button" data-d="-1">Back</button><button class="pill" type="button" data-d="1">Next</button><button class="pill tls-view" type="button" aria-pressed="false">Show all</button></div>
+    </div>
     <div class="tls-bar" aria-hidden="true"><i></i></div>
-    <div class="tls-rail" role="tablist" aria-label="Steps">${T.steps.map((s, i) => `${i && s.p !== T.steps[i - 1].p ? '<i aria-hidden="true">·</i>' : ""}<button role="tab" data-i="${i}" aria-label="Step ${i + 1}: ${esc(s.t)}" title="${esc(s.when)} · ${esc(s.t)}">|</button>`).join("")}</div>
-    <ol class="tls-track" tabindex="0">${T.steps.map((s, i) => `<li class="tls-s" aria-label="Step ${i + 1} of ${n}">
+    <nav class="tls-phases" aria-label="Jump to a phase">${T.phases.map(([name, dates], p) => `<button type="button" data-p="${p}" data-i="${starts[p]}"><span>${esc(name)}</span><small>${esc(dates)}</small></button>`).join("")}</nav>
+    <ol class="tls-track" tabindex="0" aria-label="Timeline steps. Use the left and right arrow keys to move between them.">${T.steps.map((s, i) => `<li class="tls-s" data-p="${s.p}" aria-label="Step ${i + 1} of ${n}">
       <div class="tls-h"><span class="k">${pad(i)} · ${esc(s.when)}</span><h3>${esc(s.t)}</h3></div>
-      <a class="tls-fig" href="assets/campus-cup/${s.img}.webp" target="_blank" rel="noopener"><img src="assets/campus-cup/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"></a>
-      <div class="tls-cols"><section class="tls-pr"><div class="tls-hd"><p class="k">&gt; prompt</p><button class="tls-copy" type="button">Copy</button></div><p>${esc(s.prompt)}</p></section>
-        <section class="tls-why"><p class="k">rationale</p>${s.why ? `<p>${esc(s.why)}</p>` : ""}${s.ask ? `<p class="tls-ask"><span class="k">needs my answer</span>${esc(s.ask)}</p>` : ""}</section></div></li>`).join("")}</ol></div>`;
+      <button class="tls-fig" type="button" data-src="assets/campus-cup/${s.img}.webp" data-alt="${esc(s.alt)}" aria-label="Open this screenshot full size"><img src="assets/campus-cup/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"></button>
+      <div class="tls-cols">
+        <section class="tls-pr"><div class="tls-hd"><p class="k">prompt</p><button class="tls-copy" type="button">Copy</button></div><p>${esc(s.prompt)}</p></section>
+        <section class="tls-why"><p class="k">rationale</p><p>${esc(s.why || "")}</p></section>
+      </div></li>`).join("")}</ol>
+    <dialog class="tls-dlg" aria-label="Screenshot"><button class="pill tls-x" type="button">Close</button><img alt=""></dialog>
+  </div>`;
 }
 function initTL(root, T) {
-  const tr = $(".tls-track", root), ticks = $$(".tls-rail button", root), cnt = $(".tls-count b", root), ph = $(".tls-ph", root), bar = $(".tls-bar i", root), n = T.steps.length;
-  let cur = -1;
-  const go = i => { i = Math.max(0, Math.min(n - 1, i)); tr.scrollTo({ left: i * tr.clientWidth, behavior: RM ? "auto" : "smooth" }); };
-  const sync = () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i === cur) return; cur = i;
-    cnt.textContent = String(i + 1).padStart(2, "0"); bar.style.width = (i + 1) / n * 100 + "%"; const [name, dates] = T.phases[T.steps[i].p]; ph.textContent = `${name} · ${dates}`;
-    ticks.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.classList.toggle("past", k < i); });
-    $$(".tls-s", root).forEach((s, k) => s.toggleAttribute("inert", k !== i));
-    $$(".tls-nav button", root).forEach(b => b.disabled = b.dataset.d < 0 ? i === 0 : i === n - 1); };
-  tr.addEventListener("scroll", sync, { passive: true });
-  addEventListener("resize", () => { if (cur >= 0) tr.scrollLeft = cur * tr.clientWidth; });
-  ticks.forEach(t => t.onclick = () => go(+t.dataset.i));
-  $$(".tls-nav button", root).forEach(b => b.onclick = () => go(cur + +b.dataset.d));
-  root.addEventListener("keydown", e => { if (e.target.closest("input,select,textarea")) return;
+  const tr = $(".tls-track", root), slides = $$(".tls-s", root), n = slides.length, cnt = $(".tls-count b", root), ph = $(".tls-ph", root),
+    bar = $(".tls-bar i", root), nav = $(".tls-phases", root), chips = $$(".tls-phases button", root), btns = $$(".tls-nav [data-d]", root),
+    view = $(".tls-view", root), dlg = $(".tls-dlg", root), img = $("img", dlg);
+  const pad = i => String(i + 1).padStart(2, "0"), L = () => root.classList.contains("list");
+  let cur = 0, lock = 0, justDragged = false;
+  const render = () => { const p = +slides[cur].dataset.p, [name, dates] = T.phases[p];
+    cnt.textContent = pad(cur); ph.textContent = `${name} · ${dates}`; bar.style.width = (cur + 1) / n * 100 + "%";
+    slides.forEach((s, k) => { const off = !L() && k !== cur; s.toggleAttribute("inert", off); s.setAttribute("aria-hidden", off); });
+    chips.forEach(c => { const on = +c.dataset.p === p; c.toggleAttribute("aria-current", on);
+      if (on) nav.scrollTo({ left: c.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2, behavior: RM ? "auto" : "smooth" }); });
+    btns.forEach(b => b.disabled = +b.dataset.d < 0 ? cur === 0 : cur === n - 1); };
+  const go = i => { i = Math.max(0, Math.min(n - 1, i)); cur = i; render(); lock = Date.now() + 800;
+    const behavior = RM ? "auto" : "smooth";
+    if (L()) slides[i].scrollIntoView({ behavior, block: "start" }); else tr.scrollTo({ left: i * tr.clientWidth, behavior }); };
+  tr.addEventListener("scroll", () => { if (L() || Date.now() < lock) return;
+    const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== cur && i >= 0 && i < n) { cur = i; render(); } }, { passive: true });
+  addEventListener("resize", () => { if (!L()) tr.scrollLeft = cur * tr.clientWidth; });
+  btns.forEach(b => b.onclick = () => go(cur + +b.dataset.d));
+  chips.forEach(c => c.onclick = () => go(+c.dataset.i));
+  root.addEventListener("keydown", e => { if (e.target.closest("dialog")) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(cur + (e.key === "ArrowRight" ? 1 : -1)); } });
+  view.onclick = () => { const on = !L(); root.classList.toggle("list", on); view.setAttribute("aria-pressed", on); view.textContent = on ? "Step by step" : "Show all";
+    render(); if (on) slides[cur].scrollIntoView({ block: "start" }); else go(cur); };
   // mouse drag to slide (touch and trackpads already scroll natively)
   let drag = null;
-  tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; drag = { x: e.clientX, l: tr.scrollLeft, moved: false }; });
-  addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4 && !drag.moved) { drag.moved = true; tr.classList.add("drag"); }
-    if (drag.moved) tr.scrollLeft = drag.l - dx; });
-  addEventListener("pointerup", e => { if (!drag) return; const d = drag; drag = null; if (!d.moved) return; setTimeout(() => tr.classList.remove("drag"));
+  tr.addEventListener("pointerdown", e => { if (L() || e.pointerType !== "mouse" || e.button) return; drag = { x: e.clientX, l: tr.scrollLeft, moved: false }; });
+  addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 4) { drag.moved = true; tr.classList.add("drag"); } if (drag.moved) tr.scrollLeft = drag.l - dx; });
+  addEventListener("pointerup", e => { if (!drag) return; const d = drag; drag = null; if (!d.moved) return;
+    justDragged = true; setTimeout(() => { justDragged = false; tr.classList.remove("drag"); }, 60);
     const dx = e.clientX - d.x, w = tr.clientWidth; go(Math.round(d.l / w) + (Math.abs(dx) > w * .12 ? (dx < 0 ? 1 : -1) : 0)); });
-  // native image/link drag would steal the pointer; a drag shouldn't also open the image
   tr.addEventListener("dragstart", e => e.preventDefault());
-  tr.addEventListener("click", e => { if (tr.classList.contains("drag")) e.preventDefault(); }, true);
+  // a screenshot opens full size, except at the end of a drag
+  $$(".tls-fig", root).forEach(f => f.onclick = () => { if (justDragged) return; img.src = f.dataset.src; img.alt = f.dataset.alt; dlg.showModal(); });
+  $(".tls-x", dlg).onclick = () => dlg.close();
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   $$(".tls-copy", root).forEach(b => b.onclick = () => { const txt = b.closest(".tls-pr").querySelector("p:not(.k)").textContent;
     navigator.clipboard?.writeText(txt).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); }).catch(() => {}); });
-  sync();
+  render();
 }
 function partHTML(name, kind, id) {
   const P = s => `<p class="ph-t">${esc(s)}</p>`;
@@ -501,25 +524,27 @@ function partHTML(name, kind, id) {
     default: return `${P("Placeholder — a sentence or two of context")}<div class="gal">${[1, 2, 3].map(i => ph("Image " + i + " — placeholder", i === 1 ? "4/5" : "1/1")).join("")}</div>`;
   }
 }
-function project() {
-  const id = new URLSearchParams(location.search).get("p"), it = ITEMS.find(i => i.id === id) || ITEMS[0], C = CATS[it.cat];
-  chrome(it.cat); document.title = it.t + " — Miranda Priatel";
-  const parts = it.parts || [[it.t, it.kind || "gallery"]];
+/* the intro of an item: its hook and cover. Real text wins over the placeholder. */
+function heroBits(HERO) {
+  const hook = HERO.hook ? `<p class="lede">${esc(HERO.hook)}</p>` : `<p class="ph-t">Placeholder — one-sentence hook: what this is and why it matters.</p>`;
+  const cover = !HERO.cover ? ph("Cover image — placeholder", "21/9")
+    : HERO.live ? `<a class="cover tact" href="${esc(HERO.live)}" target="_blank" rel="noopener"><img src="assets/campus-cup/${HERO.cover}.webp" alt="${esc(HERO.coverAlt)}"><span class="pill">Open the live site</span></a>`
+    : `<figure class="cover"><img src="assets/campus-cup/${HERO.cover}.webp" alt="${esc(HERO.coverAlt)}"></figure>`;
+  return hook + cover;
+}
+/* the body of an item (contents, parts, timeline) under a given header; used by project pages and the AI page */
+function mountItem(it, head) {
+  const C = CATS[it.cat], parts = it.parts || [[it.t, it.kind || "gallery"]];
   const same = ITEMS.filter(i => i.cat === it.cat), nx = same[(same.indexOf(it) + 1) % same.length];
-  const HERO = (window.MP_TIMELINES || {})[it.id] || {};
-  $("main").innerHTML = `
-  <section class="p-hero wrap"><p class="eyebrow"><a href="${home()}">home</a> / <a href="${C.href}${C.tabs.length > 1 ? "#" + slug(it.tab) : ""}">${esc(C.short.toLowerCase())}</a> / ${esc(it.id)}</p>
-    <h1 class="cat-h">${esc(it.t)}</h1>${it.sub ? `<p class="lede">${esc(it.sub)}</p>` : ""}
-    ${HERO.hook ? `<p class="lede">${esc(HERO.hook)}</p>` : `<p class="ph-t">Placeholder — one-sentence hook: what this is and why it matters.</p>`}
-    ${HERO.cover ? `<figure class="cover"><img src="assets/campus-cup/${HERO.cover}.webp" alt="${esc(HERO.coverAlt)}"></figure>` : ph("Cover image — placeholder", "21/9")}</section>
+  $("main").innerHTML = `${head}
   <div class="wrap p-body">
     <aside class="toc" aria-label="On this page"><p class="k">on this page</p><ol>${parts.map(([n]) => `<li><a href="#${slug(n)}">${esc(n)}</a></li>`).join("")}</ol><div class="bar"><i></i></div></aside>
     <div>${parts.map(([n, k], i) => `<section class="part" id="${slug(n)}"><p class="k">${String(i + 1).padStart(2, "0")}</p><h2>${esc(n)}</h2>${partHTML(n, k, it.id)}</section>`).join("")}
       <p class="endmark"><span class="mk"></span></p>
-      <a class="next tact" href="project.html?p=${nx.id}"><span class="k">next in ${esc(C.title)}</span><span class="nt">${esc(nx.t)} <i>→</i></span></a></div>
+      ${nx !== it ? `<a class="next tact" href="project.html?p=${nx.id}"><span class="k">next in ${esc(C.title)}</span><span class="nt">${esc(nx.t)} <i>→</i></span></a>` : ""}</div>
   </div>`;
   plates(); tact();
-  $$(".tls").forEach(r => initTL(r, window.MP_TIMELINES[it.id]));
+  $$(".tls").forEach(r => initTL(r, (window.MP_TIMELINES || {})[it.id]));
   $$(".slides").forEach(s => { let i = 0; const n = +s.dataset.n, lab = $(".sl-c .k", s), sp = $(".ph span", s);
     $$("button", s).forEach(b => b.onclick = () => { i = (i + +b.dataset.d + n) % n; lab.textContent = `${i + 1} / ${n}`; sp.textContent = `Slide ${i + 1} of ${n} — placeholder`; }); });
   const links = $$(".toc a"), bar = $(".toc .bar i");
@@ -527,6 +552,22 @@ function project() {
     links.forEach((a, k) => a.toggleAttribute("aria-current", k === cur));
     const b = $(".p-body").getBoundingClientRect(); bar.style.transform = `scaleY(${Math.max(0, Math.min(1, (y - b.top) / b.height))})`; };
   addEventListener("scroll", spy, { passive: true }); spy();
+}
+function project() {
+  const id = new URLSearchParams(location.search).get("p"), it = ITEMS.find(i => i.id === id) || ITEMS[0], C = CATS[it.cat];
+  chrome(it.cat); document.title = it.t + " — Miranda Priatel";
+  mountItem(it, `<section class="p-hero wrap"><p class="eyebrow"><a href="${home()}">home</a> / <a href="${C.href}${C.tabs.length > 1 ? "#" + slug(it.tab) : ""}">${esc(C.short.toLowerCase())}</a> / ${esc(it.id)}</p>
+    <h1 class="cat-h">${esc(it.t)}</h1>${it.sub ? `<p class="lede">${esc(it.sub)}</p>` : ""}
+    ${heroBits((window.MP_TIMELINES || {})[it.id] || {})}</section>`);
+}
+/* the AI page: no cards, the Campus Cup work sits right on the page. Called from category() after chrome(). */
+function aiInline() {
+  const it = ITEMS.find(i => i.cat === "ai"), HERO = (window.MP_TIMELINES || {})[it.id] || {};
+  document.title = CATS.ai.title + " — Miranda Priatel";
+  mountItem(it, `<section class="p-hero wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
+    <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
+    <h2 class="sub-h">${esc(it.t)}</h2>
+    ${heroBits(HERO)}</section>`);
 }
 
 window.MP = { journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };

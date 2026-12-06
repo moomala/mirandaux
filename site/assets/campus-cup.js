@@ -3,7 +3,8 @@
    why: my rationale in first person. */
 window.MP_TIMELINES = window.MP_TIMELINES || {};
 window.MP_TIMELINES["campus-cup"] = {
-  hook: "A fantasy soccer league I designed and built with Claude over about two weeks. It started as a joke between friends and grew into a full season, playoffs, a sticker album and a site people come back to. This is how it got made: the prompts I wrote and the calls I made at each step.",
+  hook: "A favourite passion project of mine, where I really leant into Claude and Claude Code for the first time to build an entire fantasy soccer league. Predictions, an economy, refs to bribe, collectable cards, trades, drafts, head-to-head matches, live playoffs updated in real time and even match replays. I was able to push all of my elaborate ideas in a matter of hours, with nothing but a vision and thorough prompting.",
+  live: "https://campus-cup.playoffs.workers.dev",
   cover: "18-home",
   coverAlt: "The Campus Cup home page: a welcome banner with league stats, today's matches and the table.",
   phases: [
@@ -131,6 +132,10 @@ window.MP_TIMELINES["campus-cup"] = {
       alt: "Club cards on the league page; the hovered UX club gets a blue glowing border.",
       prompt: "Refine the details. Make the selected tab glow red like the header bar. Keep the Predict & Bribe block yellow but give it the same glow. Apply the rotating border hover to every card where it makes sense. Tint club and replay hovers blue or red depending on the conference. Add a subtle glow to coloured header boxes on the other pages without it being distracting, and make sure everything is aligned.",
       why: "The flare had to say something: a blue or red glow tells you a club's conference before you read its name. Everything else stays subtle so it never distracts from the content." },
+    { p: 6, img: "30-hover", when: "Nov 27 · 3:00 pm", t: "Delight: hovers, motion and small replies",
+      alt: "Club cards on the league page: the hovered card lifts and its border turns blue or red by conference.",
+      prompt: "Make the site feel responsive without getting in the way. Cards should lift a little on hover and show a slow rotating border, and pressing any button should shrink it slightly so it feels like the click registered. Tabs should slide their highlight to the new tab instead of snapping. Keep every animation short and calm, and switch them all off for anyone with reduced motion turned on. Hover effects should only apply to mouse users, so phones don't get stuck on a hover.",
+      why: "Most people will never notice a hover that's a few pixels off, but they feel it when it's missing. I wanted the site to answer every tap and cursor move quietly, and I kept the motion short so it never slowed anyone down. The only motion I wanted was the kind that tells you something changed." },
     { p: 6, img: "31-wheel", when: "Nov 27 · 5:57 pm", t: "Fixes and a fairer wheel",
       alt: "The pack wheel mid-spin, scrolling through Campus Cup, UX and Brant packs.",
       prompt: "Fix the mobile glitch where the screen keeps slowly zooming in and out on its own. Replace the number-flowing animation on the Players page with something cleaner, or remove it. Add Legacy packs to the free-pack wheel, about as rare as Gold. Gold should only ever appear on the wheel when you're actually winning it, revealed as the wheel slows down, like a CS:GO case. Legacy can appear and slip past. Set the odds to 4% for Legacy and 2% for Gold.",
