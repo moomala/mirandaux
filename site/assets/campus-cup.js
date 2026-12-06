@@ -3,6 +3,9 @@
    why: my rationale in first person. */
 window.MP_TIMELINES = window.MP_TIMELINES || {};
 window.MP_TIMELINES["campus-cup"] = {
+  hook: "A fantasy soccer league I designed and built with Claude over about two weeks. It started as a joke between friends and grew into a full season, playoffs, a sticker album and a site people come back to. This is how it got made: the prompts I wrote and the calls I made at each step.",
+  cover: "18-home",
+  coverAlt: "The Campus Cup home page: a welcome banner with league stats, today's matches and the table.",
   phases: [
     ["Concept and draft board", "Nov 24"], ["Season engine", "Nov 24"], ["A real website", "Nov 24 to 25"],
     ["Restructure", "Nov 25 to 26"], ["Panini collection", "Nov 26"], ["Rebrand and pivot", "Nov 27"], ["Polish and social play", "Nov 27 to Dec 4"],

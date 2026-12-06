@@ -444,19 +444,20 @@ function tlHTML(T) {
   return `<div class="tls" aria-roledescription="carousel" aria-label="Timeline of prompts and iterations">
     <div class="tls-top"><p class="tls-count"><b>01</b> / ${pad(n - 1)}</p><p class="tls-ph k"></p>
       <div class="tls-nav"><button class="chip" data-d="-1" aria-label="Previous step">←</button><button class="chip" data-d="1" aria-label="Next step">→</button></div></div>
+    <div class="tls-bar" aria-hidden="true"><i></i></div>
     <div class="tls-rail" role="tablist" aria-label="Steps">${T.steps.map((s, i) => `${i && s.p !== T.steps[i - 1].p ? '<i aria-hidden="true">·</i>' : ""}<button role="tab" data-i="${i}" aria-label="Step ${i + 1}: ${esc(s.t)}" title="${esc(s.when)} · ${esc(s.t)}">|</button>`).join("")}</div>
     <ol class="tls-track" tabindex="0">${T.steps.map((s, i) => `<li class="tls-s" aria-label="Step ${i + 1} of ${n}">
       <div class="tls-h"><span class="k">${pad(i)} · ${esc(s.when)}</span><h3>${esc(s.t)}</h3></div>
       <a class="tls-fig" href="assets/campus-cup/${s.img}.webp" target="_blank" rel="noopener"><img src="assets/campus-cup/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"></a>
-      <div class="tls-cols"><section class="tls-pr"><p class="k">&gt; prompt</p><p>${esc(s.prompt)}</p></section>
+      <div class="tls-cols"><section class="tls-pr"><div class="tls-hd"><p class="k">&gt; prompt</p><button class="tls-copy" type="button">Copy</button></div><p>${esc(s.prompt)}</p></section>
         <section class="tls-why"><p class="k">rationale</p>${s.why ? `<p>${esc(s.why)}</p>` : ""}${s.ask ? `<p class="tls-ask"><span class="k">needs my answer</span>${esc(s.ask)}</p>` : ""}</section></div></li>`).join("")}</ol></div>`;
 }
 function initTL(root, T) {
-  const tr = $(".tls-track", root), ticks = $$(".tls-rail button", root), cnt = $(".tls-count b", root), ph = $(".tls-ph", root), n = T.steps.length;
+  const tr = $(".tls-track", root), ticks = $$(".tls-rail button", root), cnt = $(".tls-count b", root), ph = $(".tls-ph", root), bar = $(".tls-bar i", root), n = T.steps.length;
   let cur = -1;
   const go = i => { i = Math.max(0, Math.min(n - 1, i)); tr.scrollTo({ left: i * tr.clientWidth, behavior: RM ? "auto" : "smooth" }); };
   const sync = () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i === cur) return; cur = i;
-    cnt.textContent = String(i + 1).padStart(2, "0"); const [name, dates] = T.phases[T.steps[i].p]; ph.textContent = `${name} · ${dates}`;
+    cnt.textContent = String(i + 1).padStart(2, "0"); bar.style.width = (i + 1) / n * 100 + "%"; const [name, dates] = T.phases[T.steps[i].p]; ph.textContent = `${name} · ${dates}`;
     ticks.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.classList.toggle("past", k < i); });
     $$(".tls-s", root).forEach((s, k) => s.toggleAttribute("inert", k !== i));
     $$(".tls-nav button", root).forEach(b => b.disabled = b.dataset.d < 0 ? i === 0 : i === n - 1); };
@@ -476,6 +477,8 @@ function initTL(root, T) {
   // native image/link drag would steal the pointer; a drag shouldn't also open the image
   tr.addEventListener("dragstart", e => e.preventDefault());
   tr.addEventListener("click", e => { if (tr.classList.contains("drag")) e.preventDefault(); }, true);
+  $$(".tls-copy", root).forEach(b => b.onclick = () => { const txt = b.closest(".tls-pr").querySelector("p:not(.k)").textContent;
+    navigator.clipboard?.writeText(txt).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); }).catch(() => {}); });
   sync();
 }
 function partHTML(name, kind, id) {
@@ -503,11 +506,12 @@ function project() {
   chrome(it.cat); document.title = it.t + " — Miranda Priatel";
   const parts = it.parts || [[it.t, it.kind || "gallery"]];
   const same = ITEMS.filter(i => i.cat === it.cat), nx = same[(same.indexOf(it) + 1) % same.length];
+  const HERO = (window.MP_TIMELINES || {})[it.id] || {};
   $("main").innerHTML = `
   <section class="p-hero wrap"><p class="eyebrow"><a href="${home()}">home</a> / <a href="${C.href}${C.tabs.length > 1 ? "#" + slug(it.tab) : ""}">${esc(C.short.toLowerCase())}</a> / ${esc(it.id)}</p>
     <h1 class="cat-h">${esc(it.t)}</h1>${it.sub ? `<p class="lede">${esc(it.sub)}</p>` : ""}
-    <p class="ph-t">Placeholder — one-sentence hook: what this is and why it matters.</p>
-    ${ph("Cover image — placeholder", "21/9")}</section>
+    ${HERO.hook ? `<p class="lede">${esc(HERO.hook)}</p>` : `<p class="ph-t">Placeholder — one-sentence hook: what this is and why it matters.</p>`}
+    ${HERO.cover ? `<figure class="cover"><img src="assets/campus-cup/${HERO.cover}.webp" alt="${esc(HERO.coverAlt)}"></figure>` : ph("Cover image — placeholder", "21/9")}</section>
   <div class="wrap p-body">
     <aside class="toc" aria-label="On this page"><p class="k">on this page</p><ol>${parts.map(([n]) => `<li><a href="#${slug(n)}">${esc(n)}</a></li>`).join("")}</ol><div class="bar"><i></i></div></aside>
     <div>${parts.map(([n, k], i) => `<section class="part" id="${slug(n)}"><p class="k">${String(i + 1).padStart(2, "0")}</p><h2>${esc(n)}</h2>${partHTML(n, k, it.id)}</section>`).join("")}
