@@ -2,7 +2,7 @@
 // Serves site/ (what Cloudflare publishes) plus archive/ at /archive/ (local only, not deployed).
 const http = require("http"), fs = require("fs"), path = require("path");
 const site = path.join(__dirname, "site"), archive = path.join(__dirname, "archive");
-const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp" };
+const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg" };
 http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
   const root = u.startsWith("/archive/") ? archive : site;

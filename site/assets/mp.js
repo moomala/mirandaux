@@ -23,7 +23,7 @@ const CATS = {
         { id: "service-blueprint", t: "Service Blueprint", kind: "study" },
         { id: "butterco", t: "ButterCo", kind: "study" },
         { id: "makerlab", t: "MakerLab", parts: [["MakerLab 1", "study"], ["MakerLab 2", "study"], ["Write-up", "doc"], ["Reflections", "doc"]] },
-        { id: "info-design", t: "Info Design", parts: [["Info Design 1", "study"], ["Info Design 2", "study"], ["Info Design 3", "study"]] }] }] },
+        { id: "info-design", t: "Info Design", sub: "Makerspace station redesign", summary: "Signs, a persona and a station website for the MDC110 Makerspace UX Lab.", parts: [["Info Design 1", "html"], ["Info Design 2", "html"], ["Info Design 3", "html"]] }] }] },
       { name: "Other", groups: [{ name: "Game", items: [
         { id: "game", t: "Card Game", parts: [["Digital card files", "gallery"], ["Rulebook", "doc"], ["Final photos", "gallery"]] }] }] }] },
   art: { href: "art.html", title: "Art", short: "Art", shape: "brush",
@@ -443,7 +443,7 @@ function category(cat) {
       `<button class="chip" role="tab" id="t-${slug(tb.name)}" aria-controls="p-${slug(tb.name)}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(tb.name)}</button>`).join("")}</div>` : ""}
     ${C.tabs.map((tb, i) => `<div class="tabp" role="${tabs ? "tabpanel" : "region"}" id="p-${slug(tb.name)}" aria-labelledby="t-${slug(tb.name)}" ${i ? "hidden" : ""}>
       ${tb.groups.map(g => `<section class="grp"><h2 class="grp-h"><span class="mk"></span>${esc(g.name)}</h2><div class="cards">
-        ${g.items.map(it => card(it, C)).join("")}</div></section>`).join("")}</div>`).join("")}
+        ${g.items.map(it => card({ ...it, group: g.name }, C)).join("")}</div></section>`).join("")}</div>`).join("")}
   </div>`;
   if (tabs) {
     const bt = $$("[role=tab]", main), show = i => { bt.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1;
@@ -457,9 +457,9 @@ function category(cat) {
 function card(it, C) {
   const n = it.parts ? it.parts.length : 0;
   return `<a class="card tact" href="project.html?p=${it.id}"><div class="pl"><canvas class="plate" data-shape="${C.shape}" data-seed="${seedOf(it.id)}" aria-hidden="true"></canvas>
-    <span class="ph-badge">image placeholder</span></div>
+    ${it.summary ? "" : `<span class="ph-badge">image placeholder</span>`}</div>
     <div class="b"><span class="k">${esc(it.sub || it.group)}${n ? ` · ${n} parts` : ""}</span><h3>${esc(it.t)}</h3>
-    <p class="ph-t">One-line summary</p><span class="go">Open <i>→</i></span></div></a>`;
+    ${it.summary ? `<p>${esc(it.summary)}</p>` : `<p class="ph-t">One-line summary</p>`}<span class="go">Open <i>→</i></span></div></a>`;
 }
 
 
@@ -607,13 +607,15 @@ function partHTML(name, kind, id) {
       <div class="sl-c"><button class="chip" data-d="-1" aria-label="Previous slide">←</button><span class="k">1 / 5</span><button class="chip" data-d="1" aria-label="Next slide">→</button></div></div>`;
     case "skills": return `${P("Skills list — placeholder")}<ul class="skills">${["Skill", "Skill", "Skill", "Skill", "Skill", "Skill"].map((s, i) => `<li class="chip">${s} ${i + 1}</li>`).join("")}</ul>`;
     case "timeline": return `<ol class="tl">${["v0.1", "v0.2", "v0.3", "v1.0"].map(v => `<li><span class="k">${v} · date</span><h4>Change — placeholder</h4>${P("What changed, why, and whether AI was involved")}</li>`).join("")}</ol>`;
+    case "html": return ((window.MP_CONTENT || {})[id] || {})[name] || P("Placeholder — content coming soon");
     default: return `${P("Placeholder — a sentence or two of context")}<div class="gal">${[1, 2, 3].map(i => ph("Image " + i + " — placeholder", i === 1 ? "4/5" : "1/1")).join("")}</div>`;
   }
 }
 /* the intro of an item: its hook and cover. Real text wins over the placeholder. */
 function heroBits(HERO) {
   const hook = HERO.hook ? `<p class="lede">${esc(HERO.hook)}</p>` : `<p class="ph-t">Placeholder — one-sentence hook: what this is and why it matters.</p>`;
-  const cover = HERO.hook ? "" : ph("Cover image — placeholder", "21/9");
+  const cover = HERO.cover ? `<figure class="cover"><img src="${esc(HERO.cover.src)}" alt="${esc(HERO.cover.alt)}" loading="eager"></figure>`
+    : HERO.hook ? "" : ph("Cover image — placeholder", "21/9");
   return hook + cover;
 }
 /* the body of an item (contents, parts, timeline) under a given header; used by project pages and the AI page */
@@ -644,7 +646,7 @@ function project() {
   chrome(it.cat); document.title = it.t + " — Miranda Priatel";
   mountItem(it, `<section class="p-hero wrap"><p class="eyebrow"><a href="${home()}">home</a> / <a href="${C.href}${C.tabs.length > 1 ? "#" + slug(it.tab) : ""}">${esc(C.short.toLowerCase())}</a> / ${esc(it.id)}</p>
     <h1 class="cat-h">${esc(it.t)}</h1>${it.sub ? `<p class="lede">${esc(it.sub)}</p>` : ""}
-    ${heroBits((window.MP_TIMELINES || {})[it.id] || {})}</section>`);
+    ${heroBits((window.MP_TIMELINES || {})[it.id] || (window.MP_HERO || {})[it.id] || {})}</section>`);
 }
 /* the AI page: no cards, the Campus Cup work sits right on the page. Called from category() after chrome(). */
 function aiInline() {
