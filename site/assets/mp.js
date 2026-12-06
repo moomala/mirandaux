@@ -310,6 +310,92 @@ function tact(root = document) {
   });
 }
 
+
+/* ================= OCEAN: the sea behind every page and the seabed footer, shared by all pages ================= */
+const SEA = { BU: [], dep: 0, sy: 0 };
+const bubbles = (u, v, t, o, n) => { for (let k = 0; k < n; k++) { const bx = .05 + H(k * 3.1) * .9, by = 1 - ((t * (.07 + .05 * H(k)) + H(k + 9)) % 1.1);
+  if (Math.hypot((u - bx - .01 * Math.sin(t * 2 + k)) * o.a, v - by) < .012) return .5; } return 0; };
+const kelp = (u, v, t, o, K) => { for (const [x, h] of K) { const cx = x + .015 * Math.sin(v * 7 + t * .9 + x * 9) * (1 - v);
+  if (v > 1 - h && Math.abs((u - cx) * o.a) < .011) return .55; } return 0; };
+const rays = (u, v, t) => { const k = (u * 1.3 + v * .5 - t * .02) * 3.4; return k - Math.floor(k) < .1 && v < .8 ? .2 * (1 - v / .8) : 0; };   // sunlight from the surface
+/* All three doors share one hover: your cursor drags a wake of dappled light through the water. Each recent cursor point is a
+   ripple that widens and fades, and the light is broken into caustics (the net of light on a pool floor), so it never reads as
+   a flat circle. Whatever the card shows brightens and wavers inside it. */
+const wakeCard = (g, content, bg = (u, v, t) => rays(u, v, t) * .8) => {
+  let WK = [];
+  Object.assign(g, { fps: 60, cw: 6, ch: 9, lamp: 0 }); g.size();   // same cell size as the hero tank; the wake replaces the round lamp
+  g.pre = (t, gg) => { WK = WK.filter(p => t - p.t < 1.4);
+    if (gg.lx > -1e3) { const l = WK[WK.length - 1]; if (!l || t - l.t > .045 || Math.hypot(gg.lx - l.x, gg.ly - l.y) > 14) WK.push({ x: gg.lx, y: gg.ly, t }); }
+    if (WK.length > 30) WK.shift(); gg.dirty = true; };
+  const wakeAt = (px, py, t) => { let w = 0;
+    for (const p of WK) { const a = t - p.t, r = 34 + a * 80, d2 = (px - p.x) ** 2 + (py - p.y) ** 2;   // ripples widen as they age
+      if (d2 < r * r * 4) w = Math.max(w, Math.exp(-d2 / (r * r)) * (1 - a / 1.4) ** 2); }
+    if (!w) return 0;
+    const k = 1 - Math.abs(Math.sin(px * .055 + 1.8 * Math.sin(py * .045 + t * 1.2) + t * .7) + Math.sin(py * .06 + 1.8 * Math.sin(px * .04 - t))) / 2;
+    return w * (.45 + .9 * k ** 2); };   // caustic network
+  g.fn = (u, v, t, o) => {
+    const L = wakeAt(u * o.W, v * o.H, t);
+    const val = content(u + L * .012 * Math.sin(v * 38 + t * 2.6), v + L * .012 * Math.cos(u * 30 + t * 2.2), t, o);   // water wobble inside the wake
+    if (val) { if (L > .25) o.c = 1; return val + L * .8; }
+    o.c = 0; o.gl = "";
+    if (L > .1) { o.c = L > .35 ? 1 : 0; return L * .85; }   // the shimmer itself
+    return bg(u, v, t); };   // sunlight, by default
+};
+
+function sea() {
+/* ---- the sea behind the page: bubbles rise near the surface, turn to marine snow, and the deep starts to glow ---- */
+const P = Array.from({ length: 80 }, (_, k) => ({ x: H(k * 3.7), y: H(k * 9.1), z: .35 + H(k * 1.3) * .65, s: H(k * 5.5) }));
+const c = document.createElement("canvas"); c.className = "sea"; c.setAttribute("aria-hidden", "true"); document.body.prepend(c);
+  const depth = () => { SEA.dep = Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)); SEA.sy = scrollY; };
+  addEventListener("scroll", depth, { passive: true }); depth();
+grid(c, (u, v, t, o) => { const b = o.b[o.j * o.g.cols + o.i]; if (b > 1.5) { o.c = 1; return b - 2; } return b || 0; },
+  { raw: true, lamp: 0, idle: 1, hot: 1, fps: 30, cw: 10, ch: 15, vis: true, ramp: " .··°°°",
+  stamp(t, put, o) {
+    P.forEach(p => { const sn = p.s < SEA.dep * 1.25 - .1;   // deeper = more of the bubbles have become snow
+      let y = p.y + (sn ? t * .012 : -t * .03) * p.z - SEA.sy / o.H * .3 * p.z;   // drift + scroll parallax (nearer = faster)
+      y = ((y % 1.1) + 1.1) % 1.1 - .05;
+      const x = p.x + .008 * Math.sin(t * .9 + p.y * 30), glow = p.s > .8 ? sm(.3, .75, SEA.dep) : 0;   // bioluminescence below the twilight zone
+      put(x, y, glow ? 2 + glow * (.3 + .35 * (.5 + .5 * Math.sin(t * 1.6 + p.y * 40))) : sn ? .13 + .08 * p.z : .26 + .24 * p.z); });
+    const now = performance.now();
+    SEA.BU = SEA.BU.filter(b => now - b.t0 < 2400);
+    SEA.BU.forEach(b => { const a = (now - b.t0) / 1000; put(b.x / o.W + .006 * Math.sin(a * 6 + b.k), b.y / o.H - a * b.v - a * a * .03, .75 - a * .22); });
+  } });
+addEventListener("pointerdown", e => { if (RM || e.target.closest("a,button,.hero2,.log,input")) return;
+  for (let k = 0; k < 7; k++) SEA.BU.push({ x: e.clientX + (Math.random() - .5) * 30, y: e.clientY + Math.random() * 10, v: .06 + Math.random() * .1, k: k * 1.7, t0: performance.now() }); });
+}
+function seabed() {
+/* ---- the seabed (footer): sand, kelp, and the star logo as a starfish you can play with.
+   Your light wakes the sand, the starfish turns a little to face you, and a tap spins it and sends a ring through the sand ---- */
+const f = $(".foot"); if (!f) return;
+  $("div:last-child", f).insertAdjacentHTML("beforeend", '<button class="pill up" type="button">Swim back up</button>');
+  f.insertAdjacentHTML("beforeend", '<canvas class="bed" aria-hidden="true"></canvas>');
+  $(".up", f).onclick = () => { scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); $(".brand").focus({ preventScroll: true }); };
+const bedC = $(".bed"), SF = { rot: 0, spin: -9, near: false }, RG = [], SFX = .5, SFY = .49, SFS = .42;
+const bedG = grid(bedC, () => 0, { idle: .8, ramp: " ..,:-~=+*oO" });
+wakeCard(bedG, (u, v, t, o) => {
+  const sp = t - SF.spin, rot = SF.rot + (sp < 1.6 ? ease(sp / 1.6) * Math.PI * 2 : 0),   // a full turn after a tap
+    sz = SFS * (1 + (sp < .5 ? .12 * Math.sin(sp / .5 * Math.PI) : .015 * Math.sin(t * 1.3)));   // a pop, then slow breathing
+  if (starLine(u, v, o, SFX, SFY, sz, rot)) { o.c = 1; return .75 + .25 * Math.sin(t * (SF.near ? 6 : 1.4) - u * 8); }   // the shimmer quickens when you're close
+  if (star(u, v, o, SFX, SFY, sz, rot) < .22) return 0;   // a clear halo so the strokes read against the sand
+  let rb = 0; const px = u * o.W, py = v * o.H;
+  for (const r of RG) { const e = (t - r.t) / 1.8, dd = Math.abs(Math.hypot(px - r.x, (py - r.y) * 2) - e * o.W * .45);   // squashed: it spreads flat along the sand
+    if (e < 1 && dd < 9) rb = Math.max(rb, .5 * (1 - e) * (1 - dd / 9)); }
+  const sand = .5 + .08 * Math.sin(u * o.a * 3) + .04 * Math.sin(u * o.a * 9 + 1);
+  if (v > sand) { if (rb > .1) o.c = 1; return .2 + .18 * vn(u * o.a * 30, v * 30) + .12 * (v - sand) + rb; }
+  return kelp(u, v, t, o, [[.08, .55], [.12, .4], [.86, .5], [.9, .62], [.94, .35]]) * .8 || bubbles(u, v, t, o, 6) * .7;
+}, () => 0);   // no sunlight this deep
+const bedPre = bedG.pre;
+bedG.pre = (t, g) => { bedPre(t, g);
+  const live = g.lx > -1e3, cx = SFX * g.W, cy = SFY * g.H;
+  SF.near = live && Math.hypot(g.lx - cx, g.ly - cy) < SFS * g.H; bedC.style.cursor = SF.near ? "pointer" : "";
+  SF.rot += ((live ? Math.max(-.35, Math.min(.35, (g.lx - cx) / g.W * .9)) : 0) - SF.rot) * .05;   // turns a little to face you
+  while (RG.length && t - RG[0].t > 1.8) RG.shift(); };
+bedC.addEventListener("pointerdown", e => { if (RM) return;
+  const r = bedC.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = (performance.now() - bedG.t0) / 1000;
+  RG.push({ x, y, t });
+  if (Math.hypot(x - SFX * r.width, y - SFY * r.height) < SFS * r.height && t - SF.spin > 1.2) { SF.spin = t;
+    for (let k = 0; k < 16; k++) SEA.BU.push({ x: r.left + SFX * r.width + (Math.random() - .5) * 120, y: r.top + SFY * r.height + (Math.random() - .5) * 50, v: .08 + Math.random() * .14, k: k * 1.3, t0: performance.now() }); } });
+}
 /* ================= CHROME: nav and footer ================= */
 const home = () => "index.html";
 function chrome(cur) {
@@ -324,6 +410,7 @@ function chrome(cur) {
       <li><a class="chip" href="https://www.linkedin.com/in/miranda-priatel-3864193a5/" target="_blank" rel="noopener">LinkedIn</a></li><li><a class="chip" href="#" aria-disabled="true">Résumé (placeholder)</a></li></ul>
       <p class="end" style="margin-top:14px"><span class="mk"></span> crafted with purpose in Brantford, ON · © ${new Date().getFullYear()}</p></div>`;
   document.body.append(f);
+  sea(); seabed();
 }
 
 /* doors: the four category cards used by every homepage. blurbs = {ux: "...", ...} lets a concept re-voice them */
@@ -574,5 +661,5 @@ function aiInline() {
   grid($("canvas", hero), SH.graph, { host: hero, seed: 7, idle: 1, lamp: 120, cw: 9, ch: 14 });
 }
 
-window.MP = { journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
+window.MP = { bubbles, kelp, rays, wakeCard, SEA, journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
 })();

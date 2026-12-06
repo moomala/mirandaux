@@ -15,8 +15,6 @@
    "How I dove into UX" is a dive log: mood plotted as depth. One typeface (Bricolage Grotesque); colours in OKLCH;
    in the deep, depth comes from lighter translucent surfaces, not shadows. */
 :root{--gut:calc(var(--pad) + 24px)}   /* room for the depth gauge on the right */
-main,.foot{position:relative;z-index:1}
-canvas.sea{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
 .wrap{padding-right:var(--gut)}
 
 .sec{padding-top:clamp(48px,6vw,88px);padding-bottom:clamp(48px,6vw,88px)}
@@ -158,10 +156,6 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 .e-nav{grid-area:n;display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .e-nav .pill:disabled{visibility:hidden}
 
-/* ---------- seabed footer ---------- */
-.foot{position:relative;padding-bottom:198px}   /* room for the seabed, which spans the full width under the content */
-.foot .bed{display:block;-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent);position:absolute;left:0;right:0;bottom:0;width:100%;height:190px}
-.up{margin-top:14px}
 
 @media (max-width:1000px){#doors.doors{grid-template-columns:1fr 1fr}#doors .door:first-child{grid-row:auto;grid-column:1/-1}#doors .door:first-child .pl{min-height:220px}#doors .door.small{grid-column:auto;flex-direction:column}#doors .door.small .pl{width:auto;border-right:0;border-bottom:1px solid var(--line);min-height:150px}
   }
@@ -176,7 +170,6 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 </style>
 </head>
 <body>
-<canvas class="sea" aria-hidden="true"></canvas>
 <nav class="gauge" aria-label="Sections">
   <div class="rail"><i></i></div>
   <ol>
@@ -269,16 +262,14 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 <script src="assets/star.js"></script><script src="assets/mp.js"></script>
 <script>
 {
-const { H, vn, sm, ease, star, starLine, segD, textMask, grid, $, $$, esc, RM, countOf, STAGES, SH } = MP;
+const { H, vn, sm, ease, star, starLine, segD, textMask, grid, $, $$, esc, RM, countOf, STAGES, SH, bubbles, kelp, rays, wakeCard, SEA } = MP;
+let SY = scrollY, DEP = 0;
 const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
 /* ASCII palettes, faint → strong: [water, creatures]. Sunlit blue water; bioluminescent teal creatures */
 MP.palette(["#173f58", "#2b6789", "#5297bd", "#bfe2f4"], ["#0d3d38", "#17a391", "#56f3d8", "#e8fffb"]);
 MP.chrome();
 const say = $(".foot .say"), mail = $("a", say).href;
 say.innerHTML = `Come say hi. <a href="${mail}">Contact me</a>`;
-$(".foot>div:last-child").insertAdjacentHTML("beforeend", '<button class="pill up" type="button">Swim back up</button>');
-$(".foot").insertAdjacentHTML("beforeend", '<canvas class="bed" aria-hidden="true"></canvas>');
-$(".up").onclick = () => { scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); $(".brand").focus({ preventScroll: true }); };
 
 MP.doors($("#doors"), {
   projects: "UX case studies: design thinking, a service blueprint, physical prototypes, information design, and even a card game.",
@@ -333,11 +324,6 @@ const fishAt = (u, v, o, fx, fy, hd, sz, ph = 0) => {
   const q = (L - lx) / (2 * L) - 1;   // past the tail stalk: the forked tail
   if (q > 0 && q < .3) { const qq = q / .3, a = Math.abs(ly) / L; if (a < .1 + .55 * qq && a > .7 * (qq - .5)) return .62 - .15 * qq; }
   return 0; };
-const bubbles = (u, v, t, o, n) => { for (let k = 0; k < n; k++) { const bx = .05 + H(k * 3.1) * .9, by = 1 - ((t * (.07 + .05 * H(k)) + H(k + 9)) % 1.1);
-  if (Math.hypot((u - bx - .01 * Math.sin(t * 2 + k)) * o.a, v - by) < .012) return .5; } return 0; };
-const kelp = (u, v, t, o, K) => { for (const [x, h] of K) { const cx = x + .015 * Math.sin(v * 7 + t * .9 + x * 9) * (1 - v);
-  if (v > 1 - h && Math.abs((u - cx) * o.a) < .011) return .55; } return 0; };
-const rays = (u, v, t) => { const k = (u * 1.3 + v * .5 - t * .02) * 3.4; return k - Math.floor(k) < .1 && v < .8 ? .2 * (1 - v / .8) : 0; };   // sunlight from the surface
 const JF = [[.78, .34, 0, 1], [.62, .62, 2.2, 1], [.08, .1, 1.1, .5], [.33, .07, 3.4, .42], [.5, .17, .7, .55], [.94, .11, 4.1, .6], [.69, .08, 5.3, .38]];   // jellyfish: home x (fraction of width), y, phase, size; the small ones drift near the top
 const jelly = (u, v, t, o) => { for (const [hx, hy, ph, s] of JF) {
     const c = ((t + ph) / 2.8) % 1, sq = c < .25 ? Math.sin(c / .25 * Math.PI / 2) : Math.cos((c - .25) / .75 * Math.PI / 2) ** 2,   // squeeze fast, relax slowly
@@ -447,23 +433,6 @@ grid(hc, (u, v, t, o, L) => {
     else S.step(t, g); } });
 hero.addEventListener("pointerleave", () => { if (!food.length) tip.textContent = TIP; });
 
-/* ---- the sea behind the page: bubbles rise near the surface, turn to marine snow, and the deep starts to glow ---- */
-const P = Array.from({ length: 80 }, (_, k) => ({ x: H(k * 3.7), y: H(k * 9.1), z: .35 + H(k * 1.3) * .65, s: H(k * 5.5) }));
-let SY = scrollY, DEP = 0, BU = [];
-grid($(".sea"), (u, v, t, o) => { const b = o.b[o.j * o.g.cols + o.i]; if (b > 1.5) { o.c = 1; return b - 2; } return b || 0; },
-  { raw: true, lamp: 0, idle: 1, hot: 1, fps: 30, cw: 10, ch: 15, vis: true, ramp: " .··°°°",
-  stamp(t, put, o) {
-    P.forEach(p => { const sn = p.s < DEP * 1.25 - .1;   // deeper = more of the bubbles have become snow
-      let y = p.y + (sn ? t * .012 : -t * .03) * p.z - SY / o.H * .3 * p.z;   // drift + scroll parallax (nearer = faster)
-      y = ((y % 1.1) + 1.1) % 1.1 - .05;
-      const x = p.x + .008 * Math.sin(t * .9 + p.y * 30), glow = p.s > .8 ? sm(.3, .75, DEP) : 0;   // bioluminescence below the twilight zone
-      put(x, y, glow ? 2 + glow * (.3 + .35 * (.5 + .5 * Math.sin(t * 1.6 + p.y * 40))) : sn ? .13 + .08 * p.z : .26 + .24 * p.z); });
-    const now = performance.now();
-    BU = BU.filter(b => now - b.t0 < 2400);
-    BU.forEach(b => { const a = (now - b.t0) / 1000; put(b.x / o.W + .006 * Math.sin(a * 6 + b.k), b.y / o.H - a * b.v - a * a * .03, .75 - a * .22); });
-  } });
-addEventListener("pointerdown", e => { if (RM || e.target.closest("a,button,.hero2,.log,input")) return;
-  for (let k = 0; k < 7; k++) BU.push({ x: e.clientX + (Math.random() - .5) * 30, y: e.clientY + Math.random() * 10, v: .06 + Math.random() * .1, k: k * 1.7, t0: performance.now() }); });
 
 /* ---- the three doors get their own little tanks, each one playing with your cursor ---- */
 const dirGl = (dx, dy) => "-\\|/"[Math.round((Math.atan2(dy, dx) % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4];   // line character for a direction (y down)
@@ -471,29 +440,6 @@ const boxGl = (u, v, o, x, y, w, h) => { const ex = (Math.abs(u - x) < o.cu * .5
   ey = (Math.abs(v - y) < o.cv * .5 || Math.abs(v - y - h) < o.cv * .5) && u > x - o.cu * .5 && u < x + w + o.cu * .5;
   return ex && ey ? "+" : ey ? "-" : ex ? "|" : ""; };
 const [dP, dA, dI] = $$("#doors canvas.plate").map(c => c._g);
-/* All three doors share one hover: your cursor drags a wake of dappled light through the water. Each recent cursor point is a
-   ripple that widens and fades, and the light is broken into caustics (the net of light on a pool floor), so it never reads as
-   a flat circle. Whatever the card shows brightens and wavers inside it. */
-const wakeCard = (g, content, bg = (u, v, t) => rays(u, v, t) * .8) => {
-  let WK = [];
-  Object.assign(g, { fps: 60, cw: 6, ch: 9, lamp: 0 }); g.size();   // same cell size as the hero tank; the wake replaces the round lamp
-  g.pre = (t, gg) => { WK = WK.filter(p => t - p.t < 1.4);
-    if (gg.lx > -1e3) { const l = WK[WK.length - 1]; if (!l || t - l.t > .045 || Math.hypot(gg.lx - l.x, gg.ly - l.y) > 14) WK.push({ x: gg.lx, y: gg.ly, t }); }
-    if (WK.length > 30) WK.shift(); gg.dirty = true; };
-  const wakeAt = (px, py, t) => { let w = 0;
-    for (const p of WK) { const a = t - p.t, r = 34 + a * 80, d2 = (px - p.x) ** 2 + (py - p.y) ** 2;   // ripples widen as they age
-      if (d2 < r * r * 4) w = Math.max(w, Math.exp(-d2 / (r * r)) * (1 - a / 1.4) ** 2); }
-    if (!w) return 0;
-    const k = 1 - Math.abs(Math.sin(px * .055 + 1.8 * Math.sin(py * .045 + t * 1.2) + t * .7) + Math.sin(py * .06 + 1.8 * Math.sin(px * .04 - t))) / 2;
-    return w * (.45 + .9 * k ** 2); };   // caustic network
-  g.fn = (u, v, t, o) => {
-    const L = wakeAt(u * o.W, v * o.H, t);
-    const val = content(u + L * .012 * Math.sin(v * 38 + t * 2.6), v + L * .012 * Math.cos(u * 30 + t * 2.2), t, o);   // water wobble inside the wake
-    if (val) { if (L > .25) o.c = 1; return val + L * .8; }
-    o.c = 0; o.gl = "";
-    if (L > .1) { o.c = L > .35 ? 1 : 0; return L * .85; }   // the shimmer itself
-    return bg(u, v, t); };   // sunlight, by default
-};
 
 // Projects: a sunken wireframe.
 const WB = [[.09, .2, .82, .1], [.09, .36, .48, .3], [.62, .36, .29, .13], [.62, .53, .29, .13], [.09, .72, .25, .17], [.375, .72, .25, .17], [.66, .72, .25, .17]];
@@ -516,33 +462,6 @@ wakeCard(dA, (u, v, t, o) => { const val = SH.brush(u, v, t, o); return val > .1
 // AI Usage: a calm network of nodes.
 wakeCard(dI, SH.graph);
 
-/* ---- the seabed (footer): sand, kelp, and the star logo as a starfish you can play with.
-   Your light wakes the sand, the starfish turns a little to face you, and a tap spins it and sends a ring through the sand ---- */
-const bedC = $(".bed"), SF = { rot: 0, spin: -9, near: false }, RG = [], SFX = .5, SFY = .49, SFS = .42;
-const bedG = grid(bedC, () => 0, { idle: .8, ramp: " ..,:-~=+*oO" });
-wakeCard(bedG, (u, v, t, o) => {
-  const sp = t - SF.spin, rot = SF.rot + (sp < 1.6 ? ease(sp / 1.6) * Math.PI * 2 : 0),   // a full turn after a tap
-    sz = SFS * (1 + (sp < .5 ? .12 * Math.sin(sp / .5 * Math.PI) : .015 * Math.sin(t * 1.3)));   // a pop, then slow breathing
-  if (starLine(u, v, o, SFX, SFY, sz, rot)) { o.c = 1; return .75 + .25 * Math.sin(t * (SF.near ? 6 : 1.4) - u * 8); }   // the shimmer quickens when you're close
-  if (star(u, v, o, SFX, SFY, sz, rot) < .22) return 0;   // a clear halo so the strokes read against the sand
-  let rb = 0; const px = u * o.W, py = v * o.H;
-  for (const r of RG) { const e = (t - r.t) / 1.8, dd = Math.abs(Math.hypot(px - r.x, (py - r.y) * 2) - e * o.W * .45);   // squashed: it spreads flat along the sand
-    if (e < 1 && dd < 9) rb = Math.max(rb, .5 * (1 - e) * (1 - dd / 9)); }
-  const sand = .5 + .08 * Math.sin(u * o.a * 3) + .04 * Math.sin(u * o.a * 9 + 1);
-  if (v > sand) { if (rb > .1) o.c = 1; return .2 + .18 * vn(u * o.a * 30, v * 30) + .12 * (v - sand) + rb; }
-  return kelp(u, v, t, o, [[.08, .55], [.12, .4], [.86, .5], [.9, .62], [.94, .35]]) * .8 || bubbles(u, v, t, o, 6) * .7;
-}, () => 0);   // no sunlight this deep
-const bedPre = bedG.pre;
-bedG.pre = (t, g) => { bedPre(t, g);
-  const live = g.lx > -1e3, cx = SFX * g.W, cy = SFY * g.H;
-  SF.near = live && Math.hypot(g.lx - cx, g.ly - cy) < SFS * g.H; bedC.style.cursor = SF.near ? "pointer" : "";
-  SF.rot += ((live ? Math.max(-.35, Math.min(.35, (g.lx - cx) / g.W * .9)) : 0) - SF.rot) * .05;   // turns a little to face you
-  while (RG.length && t - RG[0].t > 1.8) RG.shift(); };
-bedC.addEventListener("pointerdown", e => { if (RM) return;
-  const r = bedC.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, t = (performance.now() - bedG.t0) / 1000;
-  RG.push({ x, y, t });
-  if (Math.hypot(x - SFX * r.width, y - SFY * r.height) < SFS * r.height && t - SF.spin > 1.2) { SF.spin = t;
-    for (let k = 0; k < 16; k++) BU.push({ x: r.left + SFX * r.width + (Math.random() - .5) * 120, y: r.top + SFY * r.height + (Math.random() - .5) * 50, v: .08 + Math.random() * .14, k: k * 1.3, t0: performance.now() }); } });
 
 /* the header gets the same wake, much fainter: a ripple of light behind the name and nav as you pass over them */
 $(".top").insertAdjacentHTML("afterbegin", '<canvas class="topfx" aria-hidden="true"></canvas>');
@@ -763,7 +682,7 @@ if (FINE && !RM) {
     bud.style.opacity = show ? .9 : 0;
     bud.textContent = FR[face][Math.floor(now / (sp > 2 ? 90 : 260)) % 2];   // tail flicks faster when it hurries
     bud.style.transform = `translate(${bx}px,${by}px) translate(-50%,-50%) rotate(${Math.max(-25, Math.min(25, vy * 2.2 * face))}deg)`;
-    if (show && sp > 2.5 && now - lastB > 180) { lastB = now; BU.push({ x: bx + face * 30, y: by - 4, v: .04 + Math.random() * .05, k: now, t0: now }); }   // bubbles when it swims fast
+    if (show && sp > 2.5 && now - lastB > 180) { lastB = now; SEA.BU.push({ x: bx + face * 30, y: by - 4, v: .04 + Math.random() * .05, k: now, t0: now }); }   // bubbles when it swims fast
     requestAnimationFrame(swim); };
   requestAnimationFrame(swim);
 }

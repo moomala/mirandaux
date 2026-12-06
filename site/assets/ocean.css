@@ -55,3 +55,10 @@ body{font-size:17px;background:
 /* footer: heading, then links, lined up with the page */
 .foot{border-top:0}
 .foot .eyebrow{display:none}
+
+/* the sea behind every page, and the seabed under the footer */
+canvas.sea{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+main,.foot{position:relative;z-index:1}
+.foot{padding-bottom:198px}   /* room for the seabed, which spans the full width under the content */
+.foot .bed{display:block;-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent);position:absolute;left:0;right:0;bottom:0;width:100%;height:190px}
+.up{margin-top:14px}
