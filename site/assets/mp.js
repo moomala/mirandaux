@@ -451,7 +451,7 @@ function tlHTML(T) {
       <p class="tls-ph">${esc(T.phases[0][0])} · ${esc(T.phases[0][1])}</p>
       <div class="tls-nav"><button class="pill" type="button" data-d="-1">Back</button><button class="pill" type="button" data-d="1">Next</button><button class="pill tls-view" type="button" aria-pressed="false">Show all</button></div>
     </div>
-    <div class="tls-bar" aria-hidden="true"><i></i></div>
+    <div class="tls-ticks" aria-hidden="true">${T.steps.map((s, i) => `<button type="button" tabindex="-1" data-i="${i}" data-t="${esc(s.t)}"${i && s.p !== T.steps[i - 1].p ? ' class="ph0"' : ""}><i></i></button>`).join("")}</div>
     <nav class="tls-phases" aria-label="Jump to a phase">${T.phases.map(([name, dates], p) => `<button type="button" data-p="${p}" data-i="${starts[p]}"><span>${esc(name)}</span><small>${esc(dates)}</small></button>`).join("")}</nav>
     <ol class="tls-track" tabindex="0" aria-label="Timeline steps. Use the left and right arrow keys to move between them.">${T.steps.map((s, i) => `<li class="tls-s" data-p="${s.p}" aria-label="Step ${i + 1} of ${n}">
       <div class="tls-h"><span class="k">${pad(i)} · ${esc(s.when)}</span><h3>${esc(s.t)}</h3></div>
@@ -465,12 +465,13 @@ function tlHTML(T) {
 }
 function initTL(root, T) {
   const tr = $(".tls-track", root), slides = $$(".tls-s", root), n = slides.length, cnt = $(".tls-count b", root), ph = $(".tls-ph", root),
-    bar = $(".tls-bar i", root), nav = $(".tls-phases", root), chips = $$(".tls-phases button", root), btns = $$(".tls-nav [data-d]", root),
+    ticks = $$(".tls-ticks button", root), nav = $(".tls-phases", root), chips = $$(".tls-phases button", root), btns = $$(".tls-nav [data-d]", root),
     view = $(".tls-view", root), dlg = $(".tls-dlg", root), img = $("img", dlg);
   const pad = i => String(i + 1).padStart(2, "0"), L = () => root.classList.contains("list");
   let cur = 0, lock = 0, justDragged = false;
   const render = () => { const p = +slides[cur].dataset.p, [name, dates] = T.phases[p];
-    cnt.textContent = pad(cur); ph.textContent = `${name} · ${dates}`; bar.style.width = (cur + 1) / n * 100 + "%";
+    cnt.textContent = pad(cur); ph.textContent = `${name} · ${dates}`;
+    ticks.forEach((t, k) => { t.classList.toggle("done", k <= cur); t.toggleAttribute("aria-current", k === cur); });
     slides.forEach((s, k) => { const off = !L() && k !== cur; s.toggleAttribute("inert", off); s.setAttribute("aria-hidden", off); });
     chips.forEach(c => { const on = +c.dataset.p === p; c.toggleAttribute("aria-current", on);
       if (on) nav.scrollTo({ left: c.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2, behavior: RM ? "auto" : "smooth" }); });
@@ -483,6 +484,8 @@ function initTL(root, T) {
   addEventListener("resize", () => { if (!L()) tr.scrollLeft = cur * tr.clientWidth; });
   btns.forEach(b => b.onclick = () => go(cur + +b.dataset.d));
   chips.forEach(c => c.onclick = () => go(+c.dataset.i));
+  // the ruler: one tick per prompt; hovering previews its title where the phase name sits
+  ticks.forEach(t => { t.onclick = () => go(+t.dataset.i); t.onpointerenter = () => ph.textContent = `${pad(+t.dataset.i)} · ${t.dataset.t}`; t.onpointerleave = render; });
   root.addEventListener("keydown", e => { if (e.target.closest("dialog")) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(cur + (e.key === "ArrowRight" ? 1 : -1)); } });
   view.onclick = () => { const on = !L(); root.classList.toggle("list", on); view.setAttribute("aria-pressed", on); view.textContent = on ? "Step by step" : "Show all";
@@ -529,11 +532,12 @@ function heroBits(HERO) {
 /* the body of an item (contents, parts, timeline) under a given header; used by project pages and the AI page */
 function mountItem(it, head) {
   const C = CATS[it.cat], parts = it.parts || [[it.t, it.kind || "gallery"]];
+  const one = parts.length === 1;
   const same = ITEMS.filter(i => i.cat === it.cat), nx = same[(same.indexOf(it) + 1) % same.length];
   $("main").innerHTML = `${head}
-  <div class="wrap p-body">
-    <aside class="toc" aria-label="On this page"><p class="k">on this page</p><ol>${parts.map(([n]) => `<li><a href="#${slug(n)}">${esc(n)}</a></li>`).join("")}</ol><div class="bar"><i></i></div></aside>
-    <div>${parts.map(([n, k], i) => `<section class="part" id="${slug(n)}"><p class="k">${String(i + 1).padStart(2, "0")}</p><h2>${esc(n)}</h2>${partHTML(n, k, it.id)}</section>`).join("")}
+  <div class="wrap p-body${one ? " solo" : ""}">
+    ${one ? "" : `<aside class="toc" aria-label="On this page"><p class="k">on this page</p><ol>${parts.map(([n]) => `<li><a href="#${slug(n)}">${esc(n)}</a></li>`).join("")}</ol><div class="bar"><i></i></div></aside>`}
+    <div>${parts.map(([n, k], i) => `<section class="part" id="${slug(n)}">${one ? "" : `<p class="k">${String(i + 1).padStart(2, "0")}</p>`}<h2>${esc(n)}</h2>${partHTML(n, k, it.id)}</section>`).join("")}
       <p class="endmark"><span class="mk"></span></p>
       ${nx !== it ? `<a class="next tact" href="project.html?p=${nx.id}"><span class="k">next in ${esc(C.title)}</span><span class="nt">${esc(nx.t)} <i>→</i></span></a>` : ""}</div>
   </div>`;
@@ -541,6 +545,7 @@ function mountItem(it, head) {
   $$(".tls").forEach(r => initTL(r, (window.MP_TIMELINES || {})[it.id]));
   $$(".slides").forEach(s => { let i = 0; const n = +s.dataset.n, lab = $(".sl-c .k", s), sp = $(".ph span", s);
     $$("button", s).forEach(b => b.onclick = () => { i = (i + +b.dataset.d + n) % n; lab.textContent = `${i + 1} / ${n}`; sp.textContent = `Slide ${i + 1} of ${n} — placeholder`; }); });
+  if (one) return;
   const links = $$(".toc a"), bar = $(".toc .bar i");
   const spy = () => { const y = innerHeight * .35; let cur = 0; $$(".part").forEach((p, k) => { if (p.getBoundingClientRect().top < y) cur = k; });
     links.forEach((a, k) => a.toggleAttribute("aria-current", k === cur));
@@ -558,10 +563,15 @@ function project() {
 function aiInline() {
   const it = ITEMS.find(i => i.cat === "ai"), HERO = (window.MP_TIMELINES || {})[it.id] || {};
   document.title = CATS.ai.title + " — Miranda Priatel";
-  mountItem(it, `<section class="p-hero wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
+  const P = HERO.phases || [], N = (HERO.steps || []).length;
+  const stats = N ? `<dl class="ai-stats"><div><dt>prompts</dt><dd>${N}</dd></div><div><dt>phases</dt><dd>${P.length}</dd></div>
+    <div><dt>built</dt><dd>${esc(P[0][1].split(" to ")[0])} to ${esc(P[P.length - 1][1].split(" to ").pop())}</dd></div></dl>` : "";
+  mountItem(it, `<section class="cat-hero ai-hero"><canvas aria-hidden="true"></canvas><div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
     <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
     <h2 class="sub-h">${esc(it.t)}</h2>
-    ${heroBits(HERO)}</section>`);
+    ${heroBits(HERO)}${stats}</div></section>`);
+  const hero = $(".ai-hero");   // the whole hero is the cursor's playground, not just the canvas under the text
+  grid($("canvas", hero), SH.graph, { host: hero, seed: 7, idle: 1, lamp: 120, cw: 9, ch: 14 });
 }
 
 window.MP = { journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
