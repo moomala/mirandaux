@@ -52,7 +52,7 @@ const CATS = {
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "",
     tabs: [{ name: "AI Usage", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", parts: [["Comprehensive prompt history", "log"], ["Timeline of changes", "timeline"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", parts: [["Timeline of changes", "timeline"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}
@@ -516,10 +516,6 @@ function partHTML(name, kind, id) {
     case "slides": return `<div class="slides" data-n="5"><div class="sl-v">${ph("Slide 1 of 5 — placeholder", "16/9")}</div>
       <div class="sl-c"><button class="chip" data-d="-1" aria-label="Previous slide">←</button><span class="k">1 / 5</span><button class="chip" data-d="1" aria-label="Next slide">→</button></div></div>`;
     case "skills": return `${P("Skills list — placeholder")}<ul class="skills">${["Skill", "Skill", "Skill", "Skill", "Skill", "Skill"].map((s, i) => `<li class="chip">${s} ${i + 1}</li>`).join("")}</ul>`;
-    case "log": return `${P("Every prompt I sent while building Campus Cup, with what I kept, changed or rejected.")}
-      <ol class="log">${[["me", "Prompt #1 — placeholder"], ["ai", "Response summary — placeholder"], ["note", "My decision: kept / changed / rejected — and why"],
-        ["me", "Prompt #2 — placeholder"], ["ai", "Response summary — placeholder"], ["note", "My decision — placeholder"]].map(([w, s], i) =>
-        `<li class="${w}"><span class="k">${w === "me" ? "miranda" : w === "ai" ? "ai" : "decision"} · 00:0${i}</span><p class="ph-t">${s}</p></li>`).join("")}</ol>`;
     case "timeline": return `<ol class="tl">${["v0.1", "v0.2", "v0.3", "v1.0"].map(v => `<li><span class="k">${v} · date</span><h4>Change — placeholder</h4>${P("What changed, why, and whether AI was involved")}</li>`).join("")}</ol>`;
     default: return `${P("Placeholder — a sentence or two of context")}<div class="gal">${[1, 2, 3].map(i => ph("Image " + i + " — placeholder", i === 1 ? "4/5" : "1/1")).join("")}</div>`;
   }
@@ -527,9 +523,7 @@ function partHTML(name, kind, id) {
 /* the intro of an item: its hook and cover. Real text wins over the placeholder. */
 function heroBits(HERO) {
   const hook = HERO.hook ? `<p class="lede">${esc(HERO.hook)}</p>` : `<p class="ph-t">Placeholder — one-sentence hook: what this is and why it matters.</p>`;
-  const cover = !HERO.cover ? ph("Cover image — placeholder", "21/9")
-    : HERO.live ? `<a class="cover tact" href="${esc(HERO.live)}" target="_blank" rel="noopener"><img src="assets/campus-cup/${HERO.cover}.webp" alt="${esc(HERO.coverAlt)}"><span class="pill">Open the live site</span></a>`
-    : `<figure class="cover"><img src="assets/campus-cup/${HERO.cover}.webp" alt="${esc(HERO.coverAlt)}"></figure>`;
+  const cover = HERO.hook ? "" : ph("Cover image — placeholder", "21/9");
   return hook + cover;
 }
 /* the body of an item (contents, parts, timeline) under a given header; used by project pages and the AI page */
