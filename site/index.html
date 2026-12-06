@@ -88,10 +88,10 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 .sc-l{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;background:var(--glass);border:1px solid var(--line);padding:5px 12px 5px 6px;border-radius:999px}
 .sc-l b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--accent);color:var(--on-accent)}
 .dive{list-style:none;position:relative;display:grid;gap:8px;--p:0}
-.dive::before,.dive::after{content:"";position:absolute;left:21px;top:24px;bottom:24px;width:2px;border-radius:2px;background:var(--line)}
+.dive::before,.dive::after{content:"";position:absolute;left:33px;top:24px;bottom:24px;width:2px;border-radius:2px;background:var(--line)}
 .dive::after{background:var(--accent);transform-origin:top;transform:scaleY(var(--p))}
-.dive .diver{position:absolute;left:14px;top:max(40px,calc(24px + var(--p) * (100% - 48px)));margin-top:-8px;font-size:16px;color:var(--accent);z-index:0;transform:rotate(calc(var(--p) * 360deg));pointer-events:none}   /* behind the step circles: it waits under the first one and swims out as the line grows */
-.dv{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;padding:18px 20px 18px 0;border-radius:18px;transition:background-color .3s}
+.dive .diver{position:absolute;left:26px;top:max(40px,calc(24px + var(--p) * (100% - 48px)));margin-top:-8px;font-size:16px;color:var(--accent);z-index:0;transform:rotate(calc(var(--p) * 360deg));pointer-events:none}   /* behind the step circles: it waits under the first one and swims out as the line grows */
+.dv{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;padding:18px 20px 18px 12px;border-radius:18px;transition:background-color .3s}
 .dv .dot{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--deep);border:2px solid var(--line);color:var(--dim);transition:background-color .3s,border-color .3s,color .3s,transform .4s var(--spring)}
 .dv.on .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 @media (hover:hover) and (pointer:fine){.dv:hover{background:var(--hover)}.dv:hover .dot{transform:scale(1.08)}}
@@ -235,7 +235,7 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
   <section class="sec wrap about" id="about" aria-labelledby="ab-h">
     <div>
       <div class="ab-h"><div class="port"><canvas class="plate" data-shape="noise" aria-hidden="true"></canvas><span>photo</span></div>
-        <h2 class="h2" id="ab-h">From Ottawa, by way of a very long mural</h2></div>
+        <h2 class="h2" id="ab-h">Somewhere Between Art and Technology</h2></div>
       <div class="lede">
         <p>Growing up in Ottawa, I always thought it was boring, so naturally I moved to the tiny city of Brantford to study UX Design at Wilfrid Laurier University.</p>
         <p>I spent four years in a visual arts program, then months painting a mural ten hours a day. That’s when I realised I wanted my work to go beyond just self-expression. Python in grade 11 nearly made me a computer scientist, until I failed math… twice. Ultimately, I’m glad it happened; it led me to UX.</p>
@@ -708,6 +708,9 @@ const readStep = line => { const dist = DV.map(el => { const r = el.getBoundingC
   const k = dist.indexOf(Math.min(...dist)); return k !== scA && dist[k] + 24 < dist[scA] ? k : scA; };
 const setScene = i => { if (i === scA) return; scP = scA; scA = i; scT = performance.now();
   $(".sc-l b", scene).textContent = i + 1; $(".sc-l span", scene).textContent = $(".t", DV[i]).textContent; };
+let hov = -1;   // a hovered step wins over the scrolled one; leaving hands it back to the scroll
+if (FINE) DV.forEach((el, i) => { el.addEventListener("pointerenter", () => { hov = i; onScroll(); });
+  el.addEventListener("pointerleave", () => { if (hov === i) { hov = -1; onScroll(); } }); });
 
 /* ---- hobby toys: each fact gets a small ASCII toy that wakes up when you hover its row ---- */
 const TOY = $$(".facts li").map(li => { li.insertAdjacentHTML("beforeend", '<canvas class="toy" aria-hidden="true"></canvas>');
@@ -783,7 +786,7 @@ function onScroll() {
   const r = dive.getBoundingClientRect(), line = vh * .55;
   dive.style.setProperty("--p", Math.min(1, Math.max(0, (line - r.top - 24) / (r.height - 48))).toFixed(4));
   DV.forEach(el => el.classList.toggle("on", el.getBoundingClientRect().top + 30 < line));
-  setScene(readStep(line)); if (scene.offsetParent) placeScene(line);
+  setScene(hov >= 0 ? hov : readStep(line)); if (scene.offsetParent) placeScene(line);
   MP.kick();
 }
 addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
