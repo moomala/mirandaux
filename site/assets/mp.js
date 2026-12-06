@@ -19,13 +19,14 @@ const CATS = {
     lede: "How I think: research, flows, prototypes, and the reasons behind every decision.",
     tabs: [
       { name: "UX", groups: [{ name: "Case studies", items: [
-        { id: "design-thinking", t: "Design Thinking", parts: [["Design Thinking 1", "study"], ["Design Thinking 2", "study"], ["Design Thinking 3", "study"]] },
-        { id: "service-blueprint", t: "Service Blueprint", kind: "study" },
-        { id: "butterco", t: "ButterCo", kind: "study" },
-        { id: "makerlab", t: "MakerLab", parts: [["MakerLab 1", "study"], ["MakerLab 2", "study"], ["Write-up", "doc"], ["Reflections", "doc"]] },
-        { id: "info-design", t: "Info Design", sub: "Makerspace station redesign", summary: "Signs, a persona and a station website for the MDC110 Makerspace UX Lab.", parts: [["Info Design 1", "html"], ["Info Design 2", "html"], ["Info Design 3", "html"]] }] }] },
+        { id: "design-thinking", t: "Design Thinking", sub: "Laurier onboarding · client project", summary: "Research, ideation and a tested prototype to make student onboarding less overwhelming.", parts: [["Design Thinking 1", "html"], ["Design Thinking 2", "html"], ["Design Thinking 3", "html"]] },
+        { id: "service-blueprint", t: "Service Blueprint", sub: "Service design · independent", summary: "Mapping a tattoo and piercing studio from first browse to long-term healing.", parts: [["The blueprint", "html"]] },
+        { id: "butterco", t: "ButterCo", sub: "UX strategy · restaurant concepts", summary: "A gym café redesign and Sprout Cafe, a healthy café for students.", parts: [["Project 1: Gym Café Redesign", "html"], ["Interview guide", "html"], ["Project 2: Sprout Cafe", "html"]] },
+        { id: "makerlab-1", t: "MakerLab 1", sub: "Maker lab · compostable grocery box", summary: "An accessible grocery box that rolls, opens easily and composts.", parts: [["Brief", "html"], ["Write-up", "html"], ["Reflection", "html"], ["Presentation", "html"]] },
+        { id: "makerlab-2", t: "MakerLab 2", sub: "Maker lab · planter and bee habitat", summary: "A modular, open-source windowsill planter with a hive in its base.", parts: [["Write-up", "html"], ["Presentation", "html"]] },
+        { id: "info-design", t: "Info Design", sub: "Makerspace station redesign", summary: "A persona, signage and a station website for the MDC110 Makerspace UX Lab.", parts: [["Info Design 1", "html"], ["Info Design 2", "html"], ["Info Design 3", "html"]] }] }] },
       { name: "Other", groups: [{ name: "Game", items: [
-        { id: "game", t: "Card Game", parts: [["Digital card files", "gallery"], ["Rulebook", "doc"], ["Final photos", "gallery"]] }] }] }] },
+        { id: "game", t: "Hiraeth", sub: "Card game · forgetting", summary: "A solo card game about holding on to one memory while the rest slip away.", parts: [["About the game", "html"], ["Digital cards", "html"], ["Rulebook", "html"], ["Final photos", "html"]] }] }] }] },
   art: { href: "art.html", title: "Art", short: "Art", shape: "brush",
     lede: "Where I started: visual arts, graphic design and photography.",
     tabs: [
@@ -39,7 +40,6 @@ const CATS = {
           { id: "mental-health", t: "Mental Health Posters", parts: [["Poster 1", "gallery"], ["Poster 2", "gallery"], ["Poster 3", "gallery"], ["+1", "gallery"]] },
           { id: "collably", t: "Collably", sub: "Poster", kind: "gallery" }] },
         { name: "Graphic design · print & merch", items: [
-          { id: "fanzine", t: "Fanzine", kind: "slides" },
           { id: "merch", t: "Merch Concepts", parts: [["Concept 1", "gallery"], ["Concept 2", "gallery"], ["Concept 3", "gallery"]] }] },
         { name: "Graphic design · logos", items: [
           { id: "logo-fallunder", t: "Fallunder Gnome", sub: "Logo", kind: "gallery" },
@@ -594,6 +594,27 @@ function initTL(root, T) {
     navigator.clipboard?.writeText(txt).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); }).catch(() => {}); });
   render();
 }
+/* paged document viewer (work.js doc()): scroll-snap track, Back/Next, arrow keys, live page count */
+function initPV(v) {
+  const tr = $(".pv-track", v), n = $$(".pv-p", v).length, cnt = $(".pv-n", v), bt = $$(".pv-nav [data-d]", v);
+  const cur = () => Math.round(tr.scrollLeft / tr.clientWidth);
+  const render = () => { const i = Math.min(n - 1, Math.max(0, cur())); cnt.textContent = `${i + 1} / ${n}`; bt[0].disabled = i === 0; bt[1].disabled = i === n - 1; };
+  const go = i => tr.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * tr.clientWidth, behavior: RM ? "auto" : "smooth" });
+  bt.forEach(b => b.onclick = () => go(cur() + +b.dataset.d));
+  tr.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(cur() + d); } });
+  tr.addEventListener("scroll", render, { passive: true }); render();
+}
+/* one shared full-size viewer for every .lb-go button; Back/Next and arrow keys step through the same document or grid */
+function lightbox() {
+  let dlg = $(".lb"); if (!dlg) { document.body.insertAdjacentHTML("beforeend", `<dialog class="lb" aria-label="Full size view"><div class="lb-bar"><span class="lb-n"></span><button class="pill" type="button" data-d="-1">Back</button><button class="pill" type="button" data-d="1">Next</button><button class="pill lb-x" type="button">Close</button></div><img alt=""></dialog>`); dlg = $(".lb"); }
+  const img = $("img", dlg), num = $(".lb-n", dlg); let set = [], i = 0;
+  const show = k => { i = (k + set.length) % set.length; const b = set[i]; img.src = b.dataset.src; img.alt = $("img", b)?.alt || ""; num.textContent = `${i + 1} / ${set.length}`; };
+  $$(".lb-go").forEach(b => b.onclick = () => { set = $$(".lb-go", b.closest(".pv,.pg") || b.parentElement); show(set.indexOf(b)); dlg.showModal(); });
+  $$("[data-d]", dlg).forEach(b => b.onclick = () => show(i + +b.dataset.d));
+  $(".lb-x", dlg).onclick = () => dlg.close();
+  dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+  dlg.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) show(i + d); };
+}
 function partHTML(name, kind, id) {
   const P = s => `<p class="ph-t">${esc(s)}</p>`;
   const TL = (window.MP_TIMELINES || {})[id];
@@ -614,9 +635,7 @@ function partHTML(name, kind, id) {
 /* the intro of an item: its hook and cover. Real text wins over the placeholder. */
 function heroBits(HERO) {
   const hook = HERO.hook ? `<p class="lede">${esc(HERO.hook)}</p>` : `<p class="ph-t">Placeholder — one-sentence hook: what this is and why it matters.</p>`;
-  const cover = HERO.cover ? `<figure class="cover"><img src="${esc(HERO.cover.src)}" alt="${esc(HERO.cover.alt)}" loading="eager"></figure>`
-    : HERO.hook ? "" : ph("Cover image — placeholder", "21/9");
-  return hook + cover;
+  return hook;
 }
 /* the body of an item (contents, parts, timeline) under a given header; used by project pages and the AI page */
 function mountItem(it, head) {
@@ -632,6 +651,7 @@ function mountItem(it, head) {
   </div>`;
   plates(); tact();
   $$(".tls").forEach(r => initTL(r, (window.MP_TIMELINES || {})[it.id]));
+  $$(".pv").forEach(initPV); lightbox();
   $$(".slides").forEach(s => { let i = 0; const n = +s.dataset.n, lab = $(".sl-c .k", s), sp = $(".ph span", s);
     $$("button", s).forEach(b => b.onclick = () => { i = (i + +b.dataset.d + n) % n; lab.textContent = `${i + 1} / ${n}`; sp.textContent = `Slide ${i + 1} of ${n} — placeholder`; }); });
   if (one) return;
