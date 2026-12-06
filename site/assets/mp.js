@@ -19,12 +19,12 @@ const CATS = {
     lede: "How I think: research, flows, prototypes, and the reasons behind every decision.",
     tabs: [
       { name: "UX", groups: [{ name: "Case studies", items: [
-        { id: "design-thinking", t: "Design Thinking", sub: "Laurier onboarding · client project", summary: "Research, ideation and a tested prototype to make student onboarding less overwhelming.", parts: [["Design Thinking 1", "html"], ["Design Thinking 2", "html"], ["Design Thinking 3", "html"]] },
+        { id: "design-thinking", t: "Design Thinking", sub: "Laurier onboarding · client project", summary: "Research, ideation and a tested prototype to make student onboarding less overwhelming.", parts: [["Design Thinking Deliverable 1", "html"], ["Design Thinking Deliverable 2", "html"], ["Design Thinking Deliverable 3", "html"]] },
         { id: "service-blueprint", t: "Service Blueprint", sub: "Service design · independent", summary: "Mapping a tattoo and piercing studio from first browse to long-term healing.", parts: [["The blueprint", "html"]] },
         { id: "butterco", t: "ButterCo", sub: "UX strategy · restaurant concepts", summary: "A gym café redesign and Sprout Cafe, a healthy café for students.", parts: [["Project 1: Gym Café Redesign", "html"], ["Interview guide", "html"], ["Project 2: Sprout Cafe", "html"]] },
         { id: "makerlab-1", t: "MakerLab 1", sub: "Maker lab · compostable grocery box", summary: "An accessible grocery box that rolls, opens easily and composts.", parts: [["Brief", "html"], ["Write-up", "html"], ["Reflection", "html"], ["Presentation", "html"]] },
         { id: "makerlab-2", t: "MakerLab 2", sub: "Maker lab · planter and bee habitat", summary: "A modular, open-source windowsill planter with a hive in its base.", parts: [["Write-up", "html"], ["Presentation", "html"]] },
-        { id: "info-design", t: "Info Design", sub: "Makerspace station redesign", summary: "A persona, signage and a station website for the MDC110 Makerspace UX Lab.", parts: [["Info Design 1", "html"], ["Info Design 2", "html"], ["Info Design 3", "html"]] }] }] },
+        { id: "info-design", t: "Info Design", sub: "Makerspace station redesign", summary: "A persona, signage and a station website for the MDC110 Makerspace UX Lab.", parts: [["User persona", "html"], ["Info Design 1", "html"], ["Info Design 2", "html"], ["Info Design 3", "html"], ["Final presentation", "html"]] }] }] },
       { name: "Other", groups: [{ name: "Game", items: [
         { id: "game", t: "Hiraeth", sub: "Card game · forgetting", summary: "A solo card game about holding on to one memory while the rest slip away.", parts: [["About the game", "html"], ["Digital cards", "html"], ["Rulebook", "html"], ["Final photos", "html"]] }] }] }] },
   art: { href: "art.html", title: "Art", short: "Art", shape: "brush",
@@ -431,8 +431,8 @@ function plates(root = document) {
 function category(cat) {
   const C = CATS[cat]; chrome(cat);
   if (cat === "ai") return aiInline();
-  const main = $("main");
-  const tabs = C.tabs.length > 1;
+  const main = $("main"); main.classList.add("cat-" + cat);
+  const tabs = C.tabs.length > 1 && cat !== "projects";   // Projects lists every section in one scroll
   main.innerHTML = `
   <section class="cat-hero"><canvas class="plate" data-shape="${C.shape}" aria-hidden="true"></canvas>
     <div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ${esc(C.short.toLowerCase())}</p>
@@ -441,7 +441,7 @@ function category(cat) {
   <div class="wrap">
     ${tabs ? `<div class="tabs" role="tablist" aria-label="${esc(C.title)} sections">${C.tabs.map((tb, i) =>
       `<button class="chip" role="tab" id="t-${slug(tb.name)}" aria-controls="p-${slug(tb.name)}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(tb.name)}</button>`).join("")}</div>` : ""}
-    ${C.tabs.map((tb, i) => `<div class="tabp" role="${tabs ? "tabpanel" : "region"}" id="p-${slug(tb.name)}" aria-labelledby="t-${slug(tb.name)}" ${i ? "hidden" : ""}>
+    ${C.tabs.map((tb, i) => `<div class="tabp" role="${tabs ? "tabpanel" : "region"}" id="p-${slug(tb.name)}" ${tabs ? `aria-labelledby="t-${slug(tb.name)}"` : `aria-label="${esc(tb.name)}"`} ${i && tabs ? "hidden" : ""}>
       ${tb.groups.map(g => `<section class="grp"><h2 class="grp-h"><span class="mk"></span>${esc(g.name)}</h2><div class="cards">
         ${g.items.map(it => card({ ...it, group: g.name }, C)).join("")}</div></section>`).join("")}</div>`).join("")}
   </div>`;
@@ -453,6 +453,7 @@ function category(cat) {
     const h = C.tabs.findIndex(tb => "#" + slug(tb.name) === location.hash); if (h > 0) show(h);
   }
   plates(); tact();
+  if (cat === "projects") $$(".cards canvas.plate", main).forEach(c => wakeCard(c._g, c._g.fn));   // the homepage doors' caustic wake
 }
 function card(it, C) {
   const n = it.parts ? it.parts.length : 0;

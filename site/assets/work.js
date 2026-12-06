@@ -32,7 +32,7 @@ window.MP_HERO = {
 window.MP_CONTENT = {
 /* ============ DESIGN THINKING ============ */
 "design-thinking": {
-"Design Thinking 1": `<div class="ms">
+"Design Thinking Deliverable 1": `<div class="ms">
   ${meta([["Course", "UX-100 Design Thinking"], ["Team", "ALMAN Design, 5 students"], ["Client", "Laurier student onboarding"], ["Phase", "Empathize and define"]])}
   <p class="ms-lead">Our client wanted to know where incoming students get lost between being accepted and their first class. Onboarding at Laurier is run by several departments with very little coordination, and any solution had to fit existing resources: no new jobs or hours, only reallocated ones.</p>
   ${steps([
@@ -42,7 +42,7 @@ window.MP_CONTENT = {
   ])}
   ${doc("Deliverable 1 presentation", "design-thinking", "dt1", rng(1, 11))}
 </div>`,
-"Design Thinking 2": `<div class="ms">
+"Design Thinking Deliverable 2": `<div class="ms">
   ${meta([["Phase", "Ideate and prototype"], ["Method", "Mind mapping, Crazy 8s, NOW-HOW-WOW"], ["Prototype", "Low-fidelity, interactive"]])}
   <p class="ms-lead">Interviews changed our framing. We had assumed most students came from similar academic backgrounds; they didn't. So we refined the question to: <b>how might we help undergraduate students quickly navigate and prioritize important information so they can complete registration and feel prepared for their first semester?</b></p>
   ${steps([
@@ -52,7 +52,7 @@ window.MP_CONTENT = {
   ])}
   ${doc("Deliverable 2 presentation", "design-thinking", "dt2", rng(1, 11))}
 </div>`,
-"Design Thinking 3": `<div class="ms">
+"Design Thinking Deliverable 3": `<div class="ms">
   ${meta([["Phase", "Test and refine"], ["Method", "Moderated think-aloud usability tests"], ["Outcome", "Final design inside MyLearningSpace"]])}
   <p class="ms-lead">We tested the classroom prototype with moderated think-aloud sessions, looking for qualitative data: could people find their way around, and was the information useful?</p>
   ${steps([
@@ -143,7 +143,8 @@ window.MP_CONTENT = {
   ${steps([
     ["01 · Objectives", "Modular, repairable, open-source", `<p>Windowsills differ, so the planter resizes. Users repair it with easy-to-find materials. The design is open-source, so no one has to buy a kit: that's DIY and maker culture, and it pushes back on planned obsolescence.</p>`],
     ["02 · Ideation", "Whiteboard sketching", `<p>A brainstorm found the core concerns, then rapid concept sketches on the whiteboard explored form and function (shown in the deck).</p>`],
-    ["03 · Prototype", "Planter above, hive below", `<p>A two-tiered wooden box: an open-top planter on the upper level and an artificial beehive in the open-bottomed lower level, sheltered by the planter's walls.</p>`]
+    ["03 · Concept sketch", "Drawing the planter", `<p>The hand-drawn concept labels every part: modular wood paneling, a glass dome with holes to let rain in, solar panels powering heating elements, adjustable rods, the planter box, and a hollow bottom holding the bee box (with a honeycomb detail).</p>${fig(W + "makerlab/ml2-sketch.webp", "Hand-drawn sketch of the planter labelled with modular wood paneling, a glass dome with holes for rain, solar panels and heating, adjustable rods, the planter box, and a hollow bottom with a bee box", "Concept sketch of the planter and bee box.", "ms-tall")}`],
+    ["04 · Prototype", "Planter above, hive below", `<p>A two-tiered wooden box: an open-top planter on the upper level and an artificial beehive in the open-bottomed lower level, sheltered by the planter's walls.</p>`]
   ])}
   ${doc("GMP2 project briefing and materials", "makerlab", "ml2-writeup", rng(1, 5))}
 </div>`,
@@ -155,13 +156,13 @@ window.MP_CONTENT = {
 
 /* ============ INFO DESIGN ============ */
 "info-design": {
-"Info Design 1": `<div class="ms">
+"User persona": `<div class="ms">
   ${meta([["Course", "UX205 Information Design"], ["Deliverable", "Assignment 1: persona and creative brief"], ["Date", "September 2026"]])}
   <p class="ms-lead">Before designing anything for the makerspace, I needed to know who I was designing for. Boppy is a first-year UX student who commutes by bus, works evening shifts, and is excited about the laser cutter but scared of looking like he doesn't know what he's doing.</p>
   <p>His story walks through a first attempt that goes wrong: unlabelled buttons, dense instructions taped to the wall, a normal flame that makes him panic and stop the job. The insight is that he doesn't need more skill. He needs to feel sure of himself without asking out loud. That became the creative brief: a visual infographic at the machine, with startup steps in real order, a button key, a "normal vs. stop now" panel, a settings chart, and a QR code to a first-cut video.</p>
   ${doc("User persona story and creative brief", "info-design", "id1", rng(1, 2))}
 </div>`,
-"Info Design 2": `<div class="ms">
+"Info Design 1": `<div class="ms">
   ${meta([["Deliverable", "Assignment 2: station signage"], ["Signs", "Lab title, station, wayfinding (24 × 9 in)"]])}
   <p class="ms-lead">A family of signs for Station #2, 3D printing: a lab title sign, a station sign, and a wayfinding map of the room, all sharing one colour code and one access key.</p>
   ${steps([
@@ -171,21 +172,30 @@ window.MP_CONTENT = {
   ${doc("Process: sketches and grid, then the final signs", "info-design", "id2-process", [5, 2, 3, 4])}
   ${doc("Assignment 2 presentation", "info-design", "id2-pres", rng(1, 5))}
 </div>`,
-"Info Design 3": `<div class="ms">
-  ${meta([["Deliverable", "Final project, parts A, B and C"], ["Team", "Group 11, 3 students"], ["Made", "Station poster, station website, design rationale"]])}
-  <p class="ms-lead">The final project took Station #2 from signage to a full system: a poster that draws people in, a website with the depth a sign can't hold, and a rationale tying it together. The challenge we set ourselves: how can a makerspace give users the tools to succeed, feel comfortable and stay safe at any skill level?</p>
+"Info Design 2": `<div class="ms">
+  ${meta([["Deliverable", "Final project, part A: the remade poster"], ["Team", "Group 11, 3 students"]])}
+  <p class="ms-lead">We remade the station poster to draw people in: say less with words and more with visuals. The challenge we set ourselves: how can a makerspace give users the tools to succeed, feel comfortable and stay safe at any skill level?</p>
   ${steps([
-    ["01 · Part A, low-fidelity", "Poster wireframe", `<p>We blocked out the poster as a wireframe first: photo, title, the where/what/who/when, the safety note and a QR code.</p>`],
-    ["02 · Part A, high-fidelity", "The station poster", `<p>Say less with words and more with visuals. A stipple effect fills negative space without adding text, the call to action sits front and centre, and the QR code leads to the website.</p>`],
-    ["03 · Part B, low-fidelity site map", "Mapping it by hand, then card sorting", `<p>We drew the site map by hand first: the website in the middle, with the header, footer, side bar and each page branching off, then a second sheet breaking down what goes on each page.</p><div class="ms-two">${fig(W + "info-design/id3-sitemap-sketch-1.webp", "Hand-drawn site map on paper with Website in the centre and header, footer, side bar and pages branching out", "Hand-drawn site map: the structure.")}${fig(W + "info-design/id3-sitemap-sketch-2.webp", "Hand-drawn site map on paper breaking down the content of each web page", "Hand-drawn site map: the content of each page.")}</div><p>Then we wrote each page on a sticky note and had participants sort them. Our first order put Safety before Errors and Reset; 5 participants placed Errors and Reset first, then Safety. We followed their order and added links to every page in the footer, so Safety is always one click away.</p>${fig(W + "info-design/id3-cardsort.webp", "Pink sticky notes for each page: Home, Standard Workshop, Operation Guide, Errors and Reset, Safety, Earn the Badge", "Low-fidelity site map: the card sort.")}${fig(W + "info-design/id3-wireframe.webp", "Grey line wireframe of a page layout with a navigation bar, headline, image blocks and content sections", "Early layout wireframe reference.", "ms-small")}`],
-    ["04 · Part B, high-fidelity site map", "The digital mind map", `<p>The sorted order became a digital site map: header, footer, side bar and the six sub-pages with their sections.</p>${fig(W + "info-design/id3-sitemap.webp", "Digital site map of the 3D printing website with header, footer, side bar and sub-pages branching from the home page", "High-fidelity site map.")}`],
-    ["05 · Part B, low-fidelity pages", "Sketching the layouts", `<p>Before building the pages, I sketched the layouts in my sketchbook: where the side column, images and info blocks sit, with black, white and a green accent.</p>${fig(W + "info-design/id3-page-sketches.webp", "Sketchbook spread with pencil wireframes of the 3D printing web pages, showing a side column, image blocks and text areas", "Sketchbook: web page wireframes.")}`],
-    ["06 · Part B, the website", "Six pages, one linear path", `<p>Home, Standard Workshop, Operation Guide, Errors and Reset, Safety, and Earn the Badge. The web pages are flatter and calmer than the poster, with a muted green background and sans-serif type, so dense information stays scannable.</p>`],
-    ["07 · User feedback", "What changed after testing", `<ul class="ms-list"><li>Pages reordered to match the card sort, with footer links to every page.</li><li>Text re-spaced and enlarged, and redundant information cut.</li><li>The Operation Guide rebuilt, since it repeated the steps before it.</li><li>Wide content reorganized to scroll vertically.</li></ul>`]
+    ["01 · Low-fidelity", "Sketching the layout", `<p>I sketched the layouts in my sketchbook first: where the side column, images and info blocks sit, with black, white and a green accent.</p>${fig(W + "info-design/id3-page-sketches.webp", "Sketchbook spread with pencil wireframes showing a side column, image blocks and text areas", "Sketchbook: layout wireframes.")}`],
+    ["02 · Abstraction", "Poster wireframe", `<p>We blocked out the poster as a wireframe: photo, title, the where/what/who/when, the safety note and a QR code.</p>`],
+    ["03 · High-fidelity", "The final poster", `<p>A stipple effect fills negative space without adding text, the call to action sits front and centre, and the QR code leads to the station website.</p>`]
   ])}
-  ${doc("Part A: station poster, wireframe and final", "info-design", "id3-parta", rng(1, 2))}
+  ${doc("Part A: abstraction wireframe, then the final poster", "info-design", "id3-parta", rng(1, 2))}
+</div>`,
+"Info Design 3": `<div class="ms">
+  ${meta([["Deliverable", "Final project, part B: the station website"], ["Team", "Group 11, 3 students"]])}
+  <p class="ms-lead">The website holds the depth a sign can't: how to use the printer, what to do when it goes wrong, how to stay safe and how to earn the badge.</p>
+  ${steps([
+    ["01 · Low-fidelity site map", "Mapping it by hand, then card sorting", `<p>We drew the site map by hand first: the website in the middle, with the header, footer, side bar and each page branching off, then a second sheet breaking down what goes on each page.</p><div class="ms-two">${fig(W + "info-design/id3-sitemap-sketch-1.webp", "Hand-drawn site map on paper with Website in the centre and header, footer, side bar and pages branching out", "Hand-drawn site map: the structure.")}${fig(W + "info-design/id3-sitemap-sketch-2.webp", "Hand-drawn site map on paper breaking down the content of each web page", "Hand-drawn site map: the content of each page.")}</div><p>Then we wrote each page on a sticky note and had participants sort them. Our first order put Safety before Errors and Reset; 5 participants placed Errors and Reset first, then Safety. We followed their order and added links to every page in the footer, so Safety is always one click away.</p>${fig(W + "info-design/id3-cardsort.webp", "Pink sticky notes for each page: Home, Standard Workshop, Operation Guide, Errors and Reset, Safety, Earn the Badge", "Low-fidelity site map: the card sort.")}${fig(W + "info-design/id3-wireframe.webp", "Grey line wireframe of a page layout with a navigation bar, headline, image blocks and content sections", "Early layout wireframe reference.", "ms-small")}`],
+    ["02 · High-fidelity site map", "The digital mind map", `<p>The sorted order became a digital site map: header, footer, side bar and the six sub-pages with their sections.</p>${fig(W + "info-design/id3-sitemap.webp", "Digital site map of the 3D printing website with header, footer, side bar and sub-pages branching from the home page", "High-fidelity site map.")}`],
+    ["03 · The website", "Six pages, one linear path", `<p>Home, Standard Workshop, Operation Guide, Errors and Reset, Safety, and Earn the Badge. The web pages are flatter and calmer than the poster, with a muted green background and sans-serif type, so dense information stays scannable.</p>`],
+    ["04 · User feedback", "What changed after testing", `<ul class="ms-list"><li>Pages reordered to match the card sort, with footer links to every page.</li><li>Text re-spaced and enlarged, and redundant information cut.</li><li>The Operation Guide rebuilt, since it repeated the steps before it.</li><li>Wide content reorganized to scroll vertically.</li></ul>`]
+  ])}
   ${doc("Part B: station website", "info-design", "id3-site", rng(1, 6))}
   ${doc("Part B: usability testing and reflection", "info-design", "id3-partb", [1, 2, 4, 5])}
+</div>`,
+"Final presentation": `<div class="ms">
+  <p class="ms-lead">The design rationale brings everything together: the persona, the first signs, the remade poster and the website, and why each decision was made.</p>
   ${doc("Part C: design rationale presentation", "info-design", "id3-rationale", rng(1, 11))}
   ${doc("Part C: design rationale", "info-design", "id3-rationale-doc", rng(1, 2))}
 </div>`
