@@ -87,7 +87,7 @@ main,.foot{position:relative;z-index:1}
 .ar-hd{display:grid;gap:10px;max-width:70ch}.ar-hd .tab-h{margin:0}
 .ar-hd .k{margin:0;opacity:.75}
 /* collapsible art sections: the whole header toggles; a labelled pill on the right says what a click does */
-.ar-fold{display:grid;gap:26px}.ar-sub.ar-fold{gap:12px}
+.ar-fold{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}.ar-sub.ar-fold{gap:12px}
 .ar-fold>summary{list-style:none;cursor:pointer;position:relative;padding-right:150px;border-radius:12px;max-width:none}
 .ar-fold>summary::-webkit-details-marker{display:none}
 .ar-fold>summary .k,.ar-fold>summary .lede{display:block}.ar-fold>summary .lede{max-width:70ch}
@@ -168,9 +168,9 @@ main,.foot{position:relative;z-index:1}
 .bk-hint[hidden]{display:none}
 .bk-hint p{margin:0;color:var(--dim);max-width:26ch}.bk-hint .k{color:var(--accent)}
 .bk-hint-big{font:750 clamp(24px,3vw,38px)/1.05 var(--disp);font-stretch:82%;letter-spacing:-.015em;color:var(--ink) !important}
-.bk-hint-arrow{font-size:28px;color:var(--accent);animation:bk-nudge 1.6s ease-in-out infinite}
-@keyframes bk-nudge{50%{transform:translateX(8px)}}
-@media (prefers-reduced-motion:reduce){.bk-hint-arrow{animation:none}}
+.bk-spread{transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+@media (min-width:861px){.ar-book[data-solo=r] .bk-spread{transform:translateX(-25%)}.ar-book[data-solo=l] .bk-spread{transform:translateX(25%)}}
+@media (prefers-reduced-motion:reduce){.bk-spread{transition:none}}
 .bk-hint-end{left:50%;text-align:left;justify-items:start}
 .bk-bar{display:flex;align-items:center;justify-content:center;gap:14px}
 .bk-n{min-width:11ch;text-align:center;color:var(--dim);font-variant-numeric:tabular-nums}

@@ -55,7 +55,7 @@ const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-phot
   <details class="ar-fold" open><summary class="ar-hd"><span class="k">03 · photography</span><h2 class="tab-h" id="h-photo">Photography</h2></summary>
   <details class="ar-sub ar-fold" open><summary><h3 class="ms-h">The White Rooms <small>concert</small></h3></summary><p>Shooting the band live, under chandeliers and stage light.</p>
     <div class="pg ar-wall ar-wr"><figure class="ar-ig">${go(im("whiterooms", 12), "The White Rooms band Instagram profile, its grid filled with my concert photos", "tact ar-ig-shot")}<figcaption><p class="k">featured by the band</p><p class="ar-ig-big">The White Rooms put my photos on their own Instagram.</p><p>Their profile grid, filled with shots from this set.</p></figcaption></figure>
-    ${photoSet("whiterooms", [6, 1, 8, 2, 3, 4, 5, 7, 9, 10, 11], "The White Rooms concert photo", { 6: "big", 1: "tall", 8: "big" })}</div></details>
+    ${photoSet("whiterooms", [8, 1, 6, 2, 3, 4, 5, 7, 9, 10, 11], "The White Rooms concert photo", { 6: "big", 1: "tall", 8: "big" })}</div></details>
   <details class="ar-sub ar-fold" open><summary><h3 class="ms-h">Kimonoir <small>brand shoot</small></h3></summary><p>A night shoot for Kimonoir's jackets, lit by neon signs, drive-thru windows and a tiki bar.</p>
     <div class="pg ar-wall">${photoSet("photos", [1, 2, 5, 4, 3, ...rng(6, 22)], "Kimonoir brand shoot photo", { 5: "big", 14: "big" })}</div></details>
   <details class="ar-sub ar-fold pg ar-travel" open><summary><h3 class="ms-h">Travel and everyday</h3></summary>
