@@ -400,7 +400,7 @@ bedC.addEventListener("pointerdown", e => { if (RM) return;
 }
 /* ---- category banners: the same scene as that category's door on the homepage, drawn big, with the seabed's caustic wake.
    The whole banner is the cursor's playground; a tap sends a ring through the water and a burst of bubbles ---- */
-const BOX = { projects: [.6, .16, .36, .7] };   // where a scene sits, [x, y, w, h] in banner units; others fill the banner
+const BOX = { projects: [.02, .1, .96, .8] };   // where a scene sits, [x, y, w, h] in banner units; others fill the banner
 function heroFx(sec, cat) {
   const c = $("canvas", sec), scene = { projects: SH.wireframe, art: SH.strokes, ai: SH.graph }[cat], bx = BOX[cat], RG = [];
   sec.classList.add("hx");

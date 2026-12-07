@@ -45,7 +45,6 @@ body{font-size:17px;background:
 .cat-hero{border-bottom:0}
 /* banners with the homepage door's scene and the seabed wake: taller, full strength, text sits low */
 .cat-hero.hx{min-height:clamp(380px,54vh,580px);display:flex;align-items:flex-end}.cat-hero.hx>.wrap{width:100%}
-@media (min-width:821px){.cat-projects .cat-hero.hx .wrap>*{max-width:min(56%,62ch)}}   /* the text keeps to the left; the wireframe floats in the right of the banner */
 .cat-hero.hx>canvas{opacity:1;-webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/.3) 15%,#000 60%),linear-gradient(#000 78%,transparent);mask-image:linear-gradient(90deg,rgb(0 0 0/.3) 15%,#000 60%),linear-gradient(#000 78%,transparent)}
 @media (max-width:820px){.cat-hero.hx{min-height:0}.cat-hero.hx>canvas{opacity:.45}}
 .cat-hero::after{display:none}   /* no tinted slab: the backdrop fades into the water instead, so there's no seam */
