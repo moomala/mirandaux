@@ -227,6 +227,28 @@ const SH = {
           if (segD(X, v, x0, y + h, x1, y) < o.cv * .5) { o.gl = dirGl(x1 - x0, -h); return .28; } }
         if (k !== 1 && [.4, .65].some(r => Math.abs(v - y - h * r) < o.cv * .5) && u < x + w * (.55 + .3 * H(k))) { o.gl = "~"; return .3; } } }
     return 0; },
+  /* Projects banner: a page wireframe that designs itself. A pen traces each block's outline in turn (thick, glowing at the tip),
+     then its content fills in (lines of copy, the crossed image box); the finished page holds, fades, and starts over */
+  wirebuild(u, v, t, o) {
+    const T = 11, tt = t % T, fade = tt > T - 1.4 ? (T - tt) / 1.4 : 1, BX = [[.03, .05, .94, .9], ...WB];
+    const tx = o.cu * o.a * .95, ty = o.cv * .95, X0 = u * o.a;   // stroke half-thickness: about two cells
+    for (let k = 0; k < BX.length; k++) {
+      const [x, y, w, h] = BX[k], s = k * .6, p = Math.min(1, Math.max(0, (tt - s) / 1.1)); if (p <= 0) continue;
+      const W = w * o.a, P = 2 * (W + h), X = X0 - x * o.a, Y = v - y;
+      let q = -1, gl = "";
+      if (Math.abs(Y) < ty && X > -tx && X < W + tx) { q = Math.max(0, X) / P; gl = "="; }
+      else if (Math.abs(X - W) < tx && Y > 0 && Y < h) { q = (W + Y) / P; gl = "|"; }
+      else if (Math.abs(Y - h) < ty && X > -tx && X < W + tx) { q = (W + h + W - Math.min(W, X)) / P; gl = "="; }
+      else if (Math.abs(X) < tx && Y > 0 && Y < h) { q = (2 * W + h + h - Y) / P; gl = "|"; }
+      if (q >= 0 && q <= p) { const head = p < 1 && p - q < .035; o.gl = head ? "@" : gl; o.c = head || k === 1 ? 1 : 0; return (head ? 1 : k === 1 ? .85 : .62) * fade; }
+      if (k && p >= 1 && X > tx && X < W - tx && Y > ty && Y < h - ty) {
+        const c = Math.min(1, Math.max(0, (tt - s - 1.1) / 1.3));   // then its content arrives
+        if (k === 2) { const x0 = x * o.a, x1 = (x + w) * o.a;   // the image placeholder: its cross draws corner to corner
+          if (segD(X0, v, x0, y, x0 + (x1 - x0) * c, y + h * c) < o.cv * .7) { o.gl = dirGl(x1 - x0, h); return .5 * fade; }
+          if (segD(X0, v, x0, y + h, x0 + (x1 - x0) * c, y + h - h * c) < o.cv * .7) { o.gl = dirGl(x1 - x0, -h); return .5 * fade; } }
+        else for (const r of k === 1 ? [.5] : [.33, .55, .77]) if (Math.abs(Y - h * r) < o.cv * .55 && X < (W - 2 * tx) * c * (r === .77 ? .55 : .85)) { o.gl = "~"; o.c = k === 1 ? 1 : 0; return .48 * fade; } }
+    }
+    return 0; },
   strokes(u, v, t, o) { const val = SH.brush(u, v, t, o); return val > .1 ? val * .6 : 0; }   // Art door: the brush strokes, calmer
 };
 const dirGl = (dx, dy) => "-\\|/"[Math.round((Math.atan2(dy, dx) % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4];   // line character for a direction (y down)
@@ -402,17 +424,13 @@ bedC.addEventListener("pointerdown", e => { if (RM) return;
    The whole banner is the cursor's playground; a tap sends a ring through the water and a burst of bubbles ---- */
 const BOX = { projects: [.02, .1, .96, .8] };   // where a scene sits, [x, y, w, h] in banner units; others fill the banner
 function heroFx(sec, cat) {
-  const c = $("canvas", sec), scene = { projects: SH.wireframe, art: SH.strokes, ai: SH.graph }[cat], bx = BOX[cat], RG = [];
+  const c = $("canvas", sec), scene = { projects: SH.wirebuild, art: SH.strokes, ai: SH.graph }[cat], bx = BOX[cat], RG = [];
   sec.classList.add("hx");
   const g = grid(c, () => 0, { host: sec, idle: .9, ramp: " ..,:-~=+*oO", seed: 7 });
   const inBox = bx ? (u, v, t, o) => { const x = (u - bx[0]) / bx[2], y = (v - bx[1] - .012 * Math.sin(t * .6)) / bx[3];   // it floats, gently
     if (x < -.02 || x > 1.02 || y < -.02 || y > 1.02) return 0;
     const a = o.a, cu = o.cu, cv = o.cv; o.a = a * bx[2] / bx[3]; o.cu = cu / bx[2]; o.cv = cv / bx[3];   // the scene sees its own box as the whole plate
-    let val = scene(x, y, t, o);
-    if (cat === "projects") {   // a cursor wanders the page, block to block, like someone using it
-      const ph = (t * .22) % 1, k = ph * WB.length | 0, f = ease((ph * WB.length) % 1), A = WB[k], B = WB[(k + 1) % WB.length];
-      const cx = A[0] + A[2] / 2 + (B[0] + B[2] / 2 - A[0] - A[2] / 2) * f, cy = A[1] + A[3] / 2 + (B[1] + B[3] / 2 - A[1] - A[3] / 2) * f;
-      const d = Math.hypot((x - cx) * o.a, y - cy); if (d < .05) { o.c = 1; o.gl = d < .02 ? "@" : ""; val = Math.max(val, .95 - d * 8); } }
+    const val = scene(x, y, t, o);
     o.a = a; o.cu = cu; o.cv = cv; return val; } : scene;
   wakeCard(g, (u, v, t, o) => {
     let rb = 0; const px = u * o.W, py = v * o.H;
