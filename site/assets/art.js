@@ -42,26 +42,29 @@ const POST = [["posters", 1, "Sloth poster: Speed doesn't matter, any progress i
 const posters = `<section class="ar-sec" id="posters" aria-labelledby="h-posters">
   <div class="ar-hd"><p class="k">02 · graphic design</p><h2 class="tab-h" id="h-posters">Mental health posters</h2>
     <p class="lede">“Speed doesn't matter. Any progress is good progress.” A series of three, each starring a famously slow animal and pointing to a different free support for students: a crisis line, the wellness centre, and a 24/7 counselling app.</p></div>
-  <div class="pg ar-posters">${POST.map(([f, n, alt], i) => `<figure class="tact ar-poster" style="--r0:${[-2, 1, 2.5][i]}deg">${go(im(f, n), alt)}</figure>`).join("")}</div>
-  <div class="pg ar-plus"><figure class="tact ar-poster ar-poster-sm">${go(im("misc", 2), "It's okay not to be okay poster with two orange birds on barbed wire and the 988 crisis line")}</figure>
-    <p><b>Plus one:</b> “It's okay not to be okay.” Two birds on barbed wire, and the 988 line along the bottom.</p></div>
+  <div class="pg ar-posters">${POST.map(([f, n, alt], i) => `<figure class="tact ar-poster" style="--r0:${[-2, 1, 2.5][i]}deg">${go(im(f, n), alt)}</figure>`).join("")}
+    <figure class="ar-plus"><div class="tact ar-poster" style="--r0:-1.5deg">${go(im("misc", 2), "It's okay not to be okay poster with two orange birds on barbed wire and the 988 crisis line")}</div>
+      <figcaption><b>Plus one</b> “It's okay not to be okay.” Two birds on barbed wire, and the 988 line along the bottom.</figcaption></figure></div>
 </section>`;
 
-const photoSet = (f, n, alt, skip = []) => rng(1, n).filter(i => !skip.includes(i)).map(i => go(im(f, i), `${alt} ${i}`, "ar-ph")).join("");
+/* photo walls on a 4-column grid; big (2×2) and tall (1×2) photos lead their list so every row fills: 11 → 16 cells, 22 → 28, 7 → 8 */
+const photoSet = (f, list, alt, size = {}) => list.map(i => go(im(f, i), `${alt} ${i}`, `ar-ph ${size[i] ? "ar-" + size[i] : ""}`)).join("");
 const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-photo">
   <div class="ar-hd"><p class="k">03 · photography</p><h2 class="tab-h" id="h-photo">Photography</h2></div>
-  <div class="ar-sub"><h3 class="ms-h">The White Rooms <small>concert</small></h3><p>Shooting the band live, under chandeliers and stage light. The band shared the photos on their own Instagram.</p>
-    <div class="pg ar-mason">${photoSet("whiterooms", 12, "The White Rooms concert photo")}</div></div>
+  <div class="ar-sub"><h3 class="ms-h">The White Rooms <small>concert</small></h3><p>Shooting the band live, under chandeliers and stage light.</p>
+    <figure class="pg ar-ig">${go(im("whiterooms", 12), "The White Rooms band Instagram profile, its grid filled with my concert photos", "tact ar-ig-shot")}<figcaption><p class="k">featured by the band</p><p class="ar-ig-big">The White Rooms put my photos on their own Instagram.</p><p>Their profile grid, filled with shots from this set.</p></figcaption></figure>
+    <div class="pg ar-wall">${photoSet("whiterooms", [6, 1, 8, 2, 3, 4, 5, 7, 9, 10, 11], "The White Rooms concert photo", { 6: "big", 1: "tall", 8: "tall" })}</div></div>
   <div class="ar-sub"><h3 class="ms-h">Kimonoir <small>brand shoot</small></h3><p>A night shoot for Kimonoir's jackets, lit by neon signs, drive-thru windows and a tiki bar.</p>
-    <div class="pg ar-mason">${photoSet("photos", 22, "Kimonoir brand shoot photo")}</div></div>
+    <div class="pg ar-wall">${photoSet("photos", rng(1, 22), "Kimonoir brand shoot photo", { 3: "big", 14: "big" })}</div></div>
   <div class="ar-sub"><h3 class="ms-h">Travel and everyday</h3>
-    <div class="pg ar-mason">${photoSet("poo", 8, "Travel photo", [6])}</div></div>
+    <div class="pg ar-wall">${photoSet("poo", [7, 1, 2, 3, 4, 5, 8], "Travel photo", { 7: "tall" })}</div></div>
 </section>`;
 
 const ZO = [7, 1, 2, 3, 4, 5, 6, 8];
 const zine = `<section class="ar-sec" id="zine" aria-labelledby="h-zine">
   <div class="ar-hd"><p class="k">04 · editorial</p><h2 class="tab-h" id="h-zine">How To: WLU Edition</h2>
-    <p class="lede">A zine of tips for first-years, by a first-year: playing guitar in residence, surviving the first two weeks without spending a penny on food, and the best caffeine on the Brantford campus. Scroll sideways through it.</p></div>
+    <p class="lede">A zine of tips for first-years, by a first-year: playing guitar in residence, surviving the first two weeks without spending a penny on food, and the best caffeine on the Brantford campus. Flip through it like the real thing, or see every page at once below.</p></div>
+  <div class="ar-book" role="group" aria-label="Zine, flip through" data-pages="${ZO.map(n => im("zine", n)).join(" ")}"></div>
   <div class="pg ar-strip" tabindex="0" role="group" aria-label="Zine pages">${ZO.map((n, i) => go(im("zine", n), `Zine page ${i + 1}`, "tact ar-page")).join("")}</div>
 </section>`;
 
@@ -69,8 +72,7 @@ const tile = (s, alt, t, sub, cls = "") => `<figure class="tact ar-tile ${cls}">
 const design = `<section class="ar-sec" id="design" aria-labelledby="h-design">
   <div class="ar-hd"><p class="k">05 · everything else</p><h2 class="tab-h" id="h-design">Design and illustration</h2></div>
   <div class="ar-bento">
-    <div class="pg ar-b-a">${tile(im("misc", 1), "Collably poster: your PR, made clickable, with before and after phone screens", "Collably", "Launch poster for a creator tool")}</div>
-    <div class="pg ar-b-b">${tile(im("misc", 3), "Bird character in a hooded sweater and suspenders, front and back views", "Character concept", "Front and back turnaround")}</div>
+    <div class="pg ar-top">${tile(im("misc", 3), "Arlo, a bird character in a hooded sweater and suspenders, front and back views", "Arlo · character concept commission", "Front and back turnaround", "ar-arlo")}${tile(im("misc", 1), "Collably poster: your PR, made clickable, with before and after phone screens", "Collably", "Launch poster for a creator tool", "ar-col")}</div>
     <div class="pg ar-b-c">${tile(im("misc", 4), "Ornate hand-lettered Canterbury Vis Grads 25 design with flourishes", "Vis Grads '25", "Merch concept 1")}${tile(im("misc", 7), "Line drawing of a hand reaching forward, smashing a paint tube, with vis grads 25 text", "Vis Grads '25", "Merch concept 2")}${tile(im("misc", 8), "Canterbury Visual Arts Graduates 2025 with spiky black metal lettering over a dark brush shape", "Vis Grads '25", "Merch concept 3")}</div>
     <div class="pg ar-b-d">${tile(im("misc", 5), "Black star logo made of sharp curved strokes", "My own logo", "The star on this site", "ar-mark")}${tile(im("misc", 6), "Fallunder Gnome logo: a symmetrical black mark with an eye", "Fallunder Gnome", "Logo", "ar-mark")}</div>
   </div>
