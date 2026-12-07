@@ -109,6 +109,12 @@ main,.foot{position:relative;z-index:1}
 /* photography: masonry columns, photos brighten as you pass */
 .ar-sub{display:grid;gap:12px}.ar-sub>p{margin:0;max-width:66ch;color:var(--dim)}
 .ar-sub .ms-h small{font-weight:400;color:var(--dim);margin-left:6px;font-size:.8em}
+/* White Rooms: the band feature stays in view on the left while the photos run down the right (3 columns: 11 photos fill 15 cells) */
+.ar .ar-wr{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:clamp(16px,2.5vw,28px);align-items:start}
+.ar .ar-wr .ar-ig{position:sticky;top:90px;margin:0;grid-template-columns:1fr;justify-items:center;text-align:left}
+.ar .ar-wr .ar-ig-shot{width:min(100%,230px)}
+.ar .ar-wr .ar-wall{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:860px){.ar .ar-wr{grid-template-columns:1fr}.ar .ar-wr .ar-ig{position:static;grid-template-columns:auto minmax(0,1fr)}.ar .ar-wr .ar-wall{grid-template-columns:1fr 1fr}.ar .ar-wr .ar-tall{grid-row:auto;aspect-ratio:3/4}}
 .ar .ar-ig{margin:6px 0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding:clamp(16px,2.5vw,28px);border:1px solid var(--edge);border-radius:20px;background:var(--tint)}
 .ar .ar-ig-shot{display:block;cursor:zoom-in;width:clamp(170px,22vw,250px);border-radius:22px;overflow:hidden;border:6px solid oklch(.15 .02 250);box-shadow:0 26px 50px -24px #000}
 .ar-ig-shot img{display:block;width:100%;height:auto}
