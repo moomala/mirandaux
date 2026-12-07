@@ -110,11 +110,10 @@ main,.foot{position:relative;z-index:1}
 .ar-sub{display:grid;gap:12px}.ar-sub>p{margin:0;max-width:66ch;color:var(--dim)}
 .ar-sub .ms-h small{font-weight:400;color:var(--dim);margin-left:6px;font-size:.8em}
 /* White Rooms: the band feature stays in view on the left while the photos run down the right (3 columns: 11 photos fill 15 cells) */
-.ar .ar-wr{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:clamp(16px,2.5vw,28px);align-items:start}
-.ar .ar-wr .ar-ig{position:sticky;top:90px;margin:0;grid-template-columns:1fr;justify-items:center;text-align:left}
-.ar .ar-wr .ar-ig-shot{width:min(100%,230px)}
-.ar .ar-wr .ar-wall{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:860px){.ar .ar-wr{grid-template-columns:1fr}.ar .ar-wr .ar-ig{position:static;grid-template-columns:auto minmax(0,1fr)}.ar .ar-wr .ar-wall{grid-template-columns:1fr 1fr}.ar .ar-wr .ar-tall{grid-row:auto;aspect-ratio:3/4}}
+/* White Rooms: the Instagram card is the wall's first tile (1 col x 2 rows); photos wrap around and below it. 2 + 4 + 4 + 2 + 8 = 20 cells */
+.ar .ar-wr .ar-ig{grid-column:1;grid-row:span 2;margin:0;grid-template-columns:1fr;align-content:center;justify-items:center;gap:18px;text-align:left}
+.ar .ar-wr .ar-ig-shot{width:min(78%,210px)}.ar-wr .ar-ig-big{font-size:clamp(19px,1.6vw,24px)}.ar-wr .ar-ig figcaption{gap:6px;font-size:.92em}
+@media (max-width:860px){.ar .ar-wr .ar-ig{grid-column:1/-1;grid-row:auto;grid-template-columns:auto minmax(0,1fr)}.ar .ar-wr .ar-tall{grid-row:span 2;aspect-ratio:auto}}
 .ar .ar-ig{margin:6px 0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding:clamp(16px,2.5vw,28px);border:1px solid var(--edge);border-radius:20px;background:var(--tint)}
 .ar .ar-ig-shot{display:block;cursor:zoom-in;width:clamp(170px,22vw,250px);border-radius:22px;overflow:hidden;border:6px solid oklch(.15 .02 250);box-shadow:0 26px 50px -24px #000}
 .ar-ig-shot img{display:block;width:100%;height:auto}
@@ -132,6 +131,10 @@ main,.foot{position:relative;z-index:1}
 .ar .ar-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:10px}
 .ar .ar-ph{all:unset;cursor:zoom-in;display:block;border-radius:10px;overflow:hidden;aspect-ratio:3/4}
 .ar .ar-big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}.ar .ar-wide{grid-column:span 2;aspect-ratio:auto}.ar .ar-tall{grid-row:span 2;aspect-ratio:auto}
+/* spanning photos must not size their rows: the img adds 0 height and fills whatever the 3/4 singles set */
+.ar .ar-big img,.ar .ar-tall img,.ar .ar-wide img{height:0;min-height:100%}
+.ar .ar-sub{container-type:inline-size}.ar .ar-sub>.ar-wall{grid-auto-rows:calc((100cqw - 30px) / 3)}
+@media (max-width:860px){.ar .ar-sub>.ar-wall{grid-auto-rows:calc((100cqw - 10px) * 2 / 3)}}
 .ar-ph img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.85) brightness(.88);transition:filter .3s,transform .5s var(--out)}
 .ar-ph:hover img,.ar-ph:focus-visible img{filter:none;transform:scale(1.04)}
 .ar-ph:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
