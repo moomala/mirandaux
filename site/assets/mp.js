@@ -449,7 +449,8 @@ function category(cat) {
   <section class="cat-hero"><canvas class="plate" data-shape="${C.shape}" aria-hidden="true"></canvas>
     <div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ${esc(C.short.toLowerCase())}</p>
       <h1 class="cat-h">${esc(C.title)}</h1><p class="lede">${esc(C.lede)}</p>
-      <p class="ph-t" style="margin-top:10px">Placeholder — a short paragraph introducing this category in Miranda's voice.</p></div></section>
+      ${cat === "projects" ? `<p class="lede" style="margin-top:10px">Names of classmates, clients and participants have been blacked out in these documents for privacy.</p>`
+        : `<p class="ph-t" style="margin-top:10px">Placeholder — a short paragraph introducing this category in Miranda's voice.</p>`}</div></section>
   <div class="wrap">
     ${tabs ? `<div class="tabs" role="tablist" aria-label="${esc(C.title)} sections">${C.tabs.map((tb, i) =>
       `<button class="chip" role="tab" id="t-${slug(tb.name)}" aria-controls="p-${slug(tb.name)}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(tb.name)}</button>`).join("")}</div>` : ""}
