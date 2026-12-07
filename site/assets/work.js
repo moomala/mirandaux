@@ -196,7 +196,10 @@ window.MP_CONTENT = {
     ["02 · Abstraction", "Poster wireframe", `<p>We blocked out the poster as a wireframe: photo, title, the where/what/who/when, the safety note and a QR code.</p>`],
     ["03 · High-fidelity", "The final poster", `<p>A stipple effect fills negative space without adding text, the call to action sits front and centre, and the QR code leads to the station website.</p>`]
   ])}
-  ${doc("Part A: abstraction wireframe, then the final poster", "info-design", "id3-parta", rng(1, 2))}
+  <div class="pg id-pair" role="group" aria-label="Part A: the final poster and its wireframe">
+    ${fig(W + "info-design/id3-parta-02-t.webp", "Final 3D Printing station poster: Station 2, green duotone photo of the printer, where, what, who and when, a safety note, and Print your creativity with a QR code", "The final poster: Station #2, 3D Printing.", "id-final")}
+    ${fig(W + "info-design/id3-parta-01-t.webp", "Greyscale abstraction wireframe of the poster with blocks for the photo, title, info, safety note and QR code", "<b>The abstraction.</b> Before any styling, we blocked the poster out in grey: the photo, title, the where/what/who/when, the safety note and the QR code, so the hierarchy worked before the colour went in.", "id-abs")}
+  </div>
 </div>`,
 "Info Design 3": `<div class="ms">
   ${meta([["Deliverable", "Final project, part B: the station website"], ["Team", "Group 11, 3 students"]])}

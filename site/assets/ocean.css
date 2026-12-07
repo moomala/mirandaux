@@ -222,6 +222,10 @@ main,.foot{position:relative;z-index:1}
 .bc-feat .bc-main{grid-column:1/-1;order:-1}.bc-feat .bc-main img{border-radius:12px;box-shadow:0 26px 50px -24px #000}
 .bc-hd{display:grid;gap:8px}.bc-hd p{margin:0}.bc-hd .k{color:var(--accent)}.bc-hd .ms-h{font-size:clamp(24px,2.6vw,34px);margin:0}
 @media (max-width:760px){.ms .bc-feat{grid-template-columns:1fr}}
+/* Info Design 2: the finished poster leads, its grey wireframe sits small beside it with a note */
+.ms .id-pair{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:end}
+.id-pair .id-final img{box-shadow:0 26px 50px -24px #000}.id-pair .id-abs figcaption{line-height:1.5}.id-pair .id-abs b{display:block;color:var(--ink)}
+@media (max-width:640px){.ms .id-pair{grid-template-columns:1fr}.id-pair .id-abs{width:60%}}
 /* brand board: every logo and palette page as one even tile, so no page is a lone giant icon */
 .ms .bb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .bb .ms-fig img{aspect-ratio:1;object-fit:contain;background:#fff;padding:10%;box-sizing:border-box}
