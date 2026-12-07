@@ -52,7 +52,7 @@ const CATS = {
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "",
     tabs: [{ name: "AI Usage", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", parts: [["Campus Cup Currently", "html"], ["Timeline of changes", "timeline"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}
@@ -427,6 +427,18 @@ function plates(root = document) {
     c._g = grid(c, b ? SH[a](SH[b] || SH.noise) : SH[a] || SH.noise, { host, seed: +c.dataset.seed || seedOf(c.dataset.shape || "x"), idle: .5, lamp: 90 }); });
 }
 
+/* headings: letters bob in your wake, like dragging a finger through water */
+function wake(el, text = el.textContent) {
+  el.classList.add("wk");
+  el.innerHTML = `<span class="sr">${esc(el.textContent)}</span><span aria-hidden="true">${text.split(" ").map(w => `<span class="w">${[...w].map(c => `<span class="ch">${esc(c)}</span>`).join("")}</span>`).join(" ")}</span>`;
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches || RM) return;
+  const CH = $$(".ch", el), ACC = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  el.addEventListener("pointermove", e => { CH.forEach(c => { if (c._a && c._a.playState === "running") return;
+    const r = c.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) > r.height * .7) return;
+    c._a = c.animate([{ transform: "none" }, { transform: `translateY(-.14em) rotate(${e.movementX > 0 ? 6 : -6}deg)`, color: ACC, offset: .25 }, { transform: "translateY(.05em)", offset: .6 }, { transform: "none" }],
+      { duration: 900, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
+}
+
 /* ================= CATEGORY PAGE ================= */
 function category(cat) {
   const C = CATS[cat]; chrome(cat);
@@ -442,7 +454,7 @@ function category(cat) {
     ${tabs ? `<div class="tabs" role="tablist" aria-label="${esc(C.title)} sections">${C.tabs.map((tb, i) =>
       `<button class="chip" role="tab" id="t-${slug(tb.name)}" aria-controls="p-${slug(tb.name)}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(tb.name)}</button>`).join("")}</div>` : ""}
     ${C.tabs.map((tb, i) => `<div class="tabp" role="${tabs ? "tabpanel" : "region"}" id="p-${slug(tb.name)}" ${tabs ? `aria-labelledby="t-${slug(tb.name)}"` : `aria-label="${esc(tb.name)}"`} ${i && tabs ? "hidden" : ""}>
-      ${tb.groups.map(g => `<section class="grp"><h2 class="grp-h"><span class="mk"></span>${esc(g.name)}</h2><div class="cards">
+      ${!tabs && C.tabs.length > 1 ? `<h2 class="tab-h">${esc(tb.name)}</h2>` : ""}${tb.groups.map(g => `<section class="grp"><h2 class="grp-h"><span class="mk"></span>${esc(g.name)}</h2><div class="cards">
         ${g.items.map(it => card({ ...it, group: g.name }, C)).join("")}</div></section>`).join("")}</div>`).join("")}
   </div>`;
   if (tabs) {
@@ -452,7 +464,7 @@ function category(cat) {
       b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + bt.length) % bt.length; show(n); bt[n].focus(); } }; });
     const h = C.tabs.findIndex(tb => "#" + slug(tb.name) === location.hash); if (h > 0) show(h);
   }
-  plates(); tact();
+  plates(); tact(); wake($(".cat-h", main));
   if (cat === "projects") $$(".cards canvas.plate", main).forEach(c => wakeCard(c._g, c._g.fn));   // the homepage doors' caustic wake
 }
 function card(it, C) {
@@ -680,9 +692,10 @@ function aiInline() {
     <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
     <h2 class="sub-h">${esc(it.t)}</h2>
     ${heroBits(HERO)}${stats}</div></section>`);
+  wake($(".ai-hero .cat-h"));
   const hero = $(".ai-hero");   // the whole hero is the cursor's playground, not just the canvas under the text
   grid($("canvas", hero), SH.graph, { host: hero, seed: 7, idle: 1, lamp: 120, cw: 9, ch: 14 });
 }
 
-window.MP = { bubbles, kelp, rays, wakeCard, SEA, journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
+window.MP = { wake, bubbles, kelp, rays, wakeCard, SEA, journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
 })();

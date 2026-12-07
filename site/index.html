@@ -280,17 +280,7 @@ $$("#doors .go").forEach((g, i) => g.innerHTML = ["See the projects", "See the a
 MP.plates($(".about"));
 
 /* ---- headings: letters bob in your wake, like dragging a finger through water ---- */
-const ACC = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-function wake(el, text = el.textContent) {
-  el.classList.add("wk");
-  el.innerHTML = `<span class="sr">${esc(el.textContent)}</span><span aria-hidden="true">${text.split(" ").map(w => `<span class="w">${[...w].map(c => `<span class="ch">${esc(c)}</span>`).join("")}</span>`).join(" ")}</span>`;
-  if (!FINE || RM) return;
-  const CH = $$(".ch", el);
-  el.addEventListener("pointermove", e => { CH.forEach(c => { if (c._a && c._a.playState === "running") return;
-    const r = c.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) > r.height * .7) return;
-    c._a = c.animate([{ transform: "none" }, { transform: `translateY(-.14em) rotate(${e.movementX > 0 ? 6 : -6}deg)`, color: ACC, offset: .25 }, { transform: "translateY(.05em)", offset: .6 }, { transform: "none" }],
-      { duration: 900, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
-}
+const wake = MP.wake;
 const h1 = $(".hero2 h1");
 wake(h1, h1.textContent.replace("I design", "I design").replace("dive into", "dive into"));   // no orphans
 $$(".h2, .foot .say").forEach(el => { if (!el.querySelector("a")) wake(el); });
