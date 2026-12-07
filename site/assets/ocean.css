@@ -135,6 +135,14 @@ main,.foot{position:relative;z-index:1}
 .bk-leaf.bk-back{left:0;transform-origin:right center}
 .bk-f,.bk-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bk-b{transform:rotateY(180deg)}
+.bk-hint{position:absolute;top:0;bottom:0;left:0;width:50%;box-sizing:border-box;display:grid;align-content:center;gap:10px;padding:clamp(16px,4vw,48px);text-align:right;justify-items:end}
+.bk-hint[hidden]{display:none}
+.bk-hint p{margin:0;color:var(--dim);max-width:26ch}.bk-hint .k{color:var(--accent)}
+.bk-hint-big{font:750 clamp(24px,3vw,38px)/1.05 var(--disp);font-stretch:82%;letter-spacing:-.015em;color:var(--ink) !important}
+.bk-hint-arrow{font-size:28px;color:var(--accent);animation:bk-nudge 1.6s ease-in-out infinite}
+@keyframes bk-nudge{50%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.bk-hint-arrow{animation:none}}
+.bk-hint-end{left:50%;text-align:left;justify-items:start}
 .bk-bar{display:flex;align-items:center;justify-content:center;gap:14px}
 .bk-n{min-width:11ch;text-align:center;color:var(--dim);font-variant-numeric:tabular-nums}
 .bk-bar .pill:disabled{opacity:.3}

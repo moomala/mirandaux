@@ -478,13 +478,17 @@ function book(el) {
   for (let k = 1; k < P.length - 1; k += 2) S.push([k, k + 1 < P.length - 1 ? k + 1 : null]);
   S.push([P.length - 1, null]);
   el.innerHTML = `<div class="bk-spread"><button class="bk-p bk-l" type="button" aria-label="Previous pages"><img alt=""></button><button class="bk-p bk-r" type="button" aria-label="Next pages"><img alt=""></button>
+      <div class="bk-hint" aria-hidden="true"><p class="k">issue #1</p><p class="bk-hint-big">Flip through the zine</p><p>Click the cover, or use the arrow keys, to turn the page.</p><span class="bk-hint-arrow">→</span></div>
+      <div class="bk-hint bk-hint-end"><p class="k">the end</p><p class="bk-hint-big">Thanks for reading</p><button class="pill bk-again" type="button">Back to the cover</button></div>
       <div class="bk-leaf" hidden><div class="bk-f"><img alt=""></div><div class="bk-b"><img alt=""></div></div></div>
     <div class="bk-bar"><button class="pill" type="button" data-d="-1" aria-label="Previous pages">←</button><span class="bk-n" aria-live="polite"></span><button class="pill" type="button" data-d="1" aria-label="Next pages">→</button></div>`;
   const L = $(".bk-l", el), Rt = $(".bk-r", el), leaf = $(".bk-leaf", el), [f, b] = $$(".bk-leaf img", el), n = $(".bk-n", el), bt = $$(".bk-bar button", el);
+  const [hint, endHint] = $$(".bk-hint", el);
   let s = 0, busy = false;
   const put = (slot, k) => { const img = $("img", slot); slot.classList.toggle("bk-empty", k == null); if (k != null) { img.src = P[k]; img.alt = `Zine page ${k + 1}`; } };
   const label = () => { const [a, c] = S[s]; n.textContent = a == null ? "Cover" : c == null && s === S.length - 1 ? "Back cover" : `Pages ${a}–${c}`;   // the zine numbers its pages after the cover
-    bt[0].disabled = L.disabled = !s; bt[1].disabled = Rt.disabled = s === S.length - 1; };
+    bt[0].disabled = L.disabled = !s; bt[1].disabled = Rt.disabled = s === S.length - 1;
+    hint.hidden = s !== 0; endHint.hidden = s !== S.length - 1; };   // fill the empty half beside the cover and back cover
   const go = d => { const t = s + d; if (busy || t < 0 || t >= S.length) return;
     const [cl, cr] = S[s], [nl, nr] = S[t]; s = t; label();
     if (RM) { put(L, nl); put(Rt, nr); return; }
@@ -493,7 +497,8 @@ function book(el) {
     let done = false; const end = () => { if (done) return; done = true; if (d > 0) put(L, nl); else put(Rt, nr); leaf.hidden = true; busy = false; };
     leaf.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${d > 0 ? -180 : 180}deg)` }], { duration: 700, easing: "cubic-bezier(.45,.05,.35,1)" }).finished.then(end);
     setTimeout(end, 900); };   // if the tab pauses animations, finish the turn anyway
-  L.onclick = () => go(-1); Rt.onclick = () => go(1); bt.forEach(x => x.onclick = () => go(+x.dataset.d));
+  L.onclick = () => go(-1); Rt.onclick = () => go(1);
+  $(".bk-again", el).onclick = () => { s = 0; put(L, null); put(Rt, 0); label(); Rt.focus(); }; bt.forEach(x => x.onclick = () => go(+x.dataset.d));
   el.tabIndex = 0; el.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(d); } };
   P.forEach(p => { new Image().src = p; });   // eight pages: load them all so turns never flash
   put(L, null); put(Rt, 0); label();
