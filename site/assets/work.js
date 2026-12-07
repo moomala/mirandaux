@@ -30,6 +30,16 @@ window.MP_HERO = {
 };
 
 window.MP_CONTENT = {
+/* ============ CAMPUS CUP: the live site in a mini browser ============ */
+"campus-cup": {
+"Campus Cup Currently": `<div class="ms">
+  <p class="ms-lead">The site as it is right now. Click around inside the window, or open it in its own tab.</p>
+  <div class="mini">
+    <div class="mini-bar"><span class="mini-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mini-url">campus-cup.playoffs.workers.dev</span><a class="pill" href="https://campus-cup.playoffs.workers.dev" target="_blank" rel="noopener">Open in new tab</a></div>
+    <iframe src="https://campus-cup.playoffs.workers.dev" title="Campus Cup, live site" loading="lazy" referrerpolicy="no-referrer"></iframe>
+  </div>
+</div>`
+},
 /* ============ DESIGN THINKING ============ */
 "design-thinking": {
 "Design Thinking Deliverable 1": `<div class="ms">

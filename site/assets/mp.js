@@ -52,7 +52,7 @@ const CATS = {
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "",
     tabs: [{ name: "AI Usage", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", parts: [["Timeline of changes", "timeline"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", parts: [["Campus Cup Currently", "html"], ["Timeline of changes", "timeline"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}

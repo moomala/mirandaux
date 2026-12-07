@@ -68,6 +68,13 @@ main,.foot{position:relative;z-index:1}
 @media (max-width:900px){.cat-projects .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.cat-projects .cards{grid-template-columns:1fr}}
 
+/* AI page: the live Campus Cup site in a mini browser window */
+.mini{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.mini-bar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.mini-dots{display:flex;gap:6px}.mini-dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mini-url{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85em;opacity:.75;padding:6px 12px;border-radius:999px;background:var(--plate)}
+.mini iframe{display:block;width:100%;height:min(78vh,760px);border:0;background:#fff}
+
 /* project body (work.js): process steps, meta row, figures, paged documents, image grids, full-size viewer */
 .ms{display:grid;gap:14px;min-width:0}
 .ms>p,.ms .ps{max-width:72ch}
