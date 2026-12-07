@@ -47,7 +47,7 @@ window.MP_CONTENT = {
     ["02 · Findings", "Too many emails, a hard-to-use portal", `<ul class="ms-list"><li>Most people didn't check their email until school started, and said there were too many emails without good information.</li><li>Everyone found registration and LORIS (the course registration portal) hard to navigate without help, even with the emails.</li><li>Student services were seen as kind and helpful, but the client helps upwards of 80,000 students, about 35,000 of them with onboarding.</li></ul>`],
     ["03 · Define", "Archetypes and a How Might We", `<p>We grouped what we heard into three archetypes: the <b>Overwhelmed Skimmer</b> (reads only important emails), the <b>Disconnected Newcomer</b> (reads almost nothing, misses key info like O-Week) and the <b>Adaptive Reader</b> (reads everything, still can't find course info). Our first question was how to redesign LORIS and its departmental links to make navigation more supportive across campuses.</p>`]
   ])}
-  ${doc("Deliverable 1 presentation", "design-thinking", "dt1", rng(1, 11))}
+  ${doc("Deliverable 1 presentation", "design-thinking", "dt1", rng(1, 11), "", { 1: "Cover", 2: "Background", 3: "Objectives", 4: "Methods", 6: "Findings", 8: "Insights", 10: "Next steps" })}
 </div>`,
 "Design Thinking Deliverable 2": `<div class="ms">
   ${meta([["Phase", "Ideate and prototype"], ["Method", "Mind mapping, Crazy 8s, NOW-HOW-WOW"], ["Prototype", "Low-fidelity, interactive"]])}
@@ -57,7 +57,7 @@ window.MP_CONTENT = {
     ["02 · Constraints", "Why we chose a classroom", `<p>Some ideas needed a moderator, which meant a new job, so they were out. The prototype had to use tools students already have. We built it as a classroom in the same format as MyLearningSpace, so testing would feel like the real thing.</p>`],
     ["03 · Low-fidelity prototype", "One place for everything", `<p>Features: a pre-semester intro meeting, contacts for departments, profs and TAs, course and minor info, monthly help meetings, an FAQ forum, a LORIS registration checklist, events and a calendar for your major. Every post shows when it was last updated, so students know the information is current.</p>`]
   ])}
-  ${doc("Deliverable 2 presentation", "design-thinking", "dt2", rng(1, 11))}
+  ${doc("Deliverable 2 presentation", "design-thinking", "dt2", rng(1, 11), "", { 1: "Cover", 2: "Background", 3: "User needs", 4: "Ideation", 6: "Selection", 8: "Prototype", 11: "Next steps" })}
 </div>`,
 "Design Thinking Deliverable 3": `<div class="ms">
   ${meta([["Phase", "Test and refine"], ["Method", "Moderated think-aloud usability tests"], ["Outcome", "Final design inside MyLearningSpace"]])}
@@ -67,7 +67,7 @@ window.MP_CONTENT = {
     ["02 · Iteration", "What we changed", `<ul class="ms-list"><li>Removed the mandatory meeting and instead promoted Laurier 101's existing meetings.</li><li>Split file content into concentrated and distributed versions, depending on the content.</li><li>Added MyDegree so the classroom can be customized per student.</li></ul>`],
     ["03 · Reflection", "We didn't need to solve everything", `<p>We realized we can't, and don't need to, solve everything with one service. Instead of overcomplicating the design, we focused on a simple solution that covers the most essential student needs.</p>`]
   ])}
-  ${doc("Deliverable 3 presentation", "design-thinking", "dt3", rng(1, 22))}
+  ${doc("Deliverable 3 presentation", "design-thinking", "dt3", rng(1, 22), "", { 1: "Cover", 2: "Background", 4: "User needs", 6: "Personas", 7: "Ideation", 9: "Selection", 11: "Prototype", 15: "Usability testing", 18: "Final design" })}
 </div>`
 },
 
@@ -97,7 +97,7 @@ window.MP_CONTENT = {
     ["01 · Branding", "From sketchbook to logo", `<p>I started with hand-drawn logo sketches, then explored warm butter and orange palettes and iterated the mark digitally into a slice of bread holding a B and a fork.</p>`],
     ["02 · Research", "Understanding the space", `<p>We documented the site, mapped user needs and pain points in research tables, and set a project timeline and task split.</p>`]
   ])}
-  ${doc("Deliverable 1: Gym Café Redesign", "butterco", "d1", rng(1, 28))}
+  ${doc("Deliverable 1: Gym Café Redesign", "butterco", "d1", rng(1, 28), "", { 1: "Our team", 4: "Branding", 16: "Office layout", 19: "Location", 20: "Competitive analysis", 27: "Project plan" })}
 </div>`,
 "Interview guide": `<div class="ms">
   <p class="ms-lead">The semi-structured interview guide we used to learn how students get food on campus, what stops them eating healthy, and what they'd want from a new café.</p>
@@ -112,7 +112,7 @@ window.MP_CONTENT = {
     ["03 · High-fidelity", "Service plan, menus, billboard", `<p>The sketches became a digital service flow chart and floor plan, then the drink and food menus, a billboard (shown in situ) and a commercial concept.</p>`],
     ["04 · Testing", "Usability testing plan", `<p>The report closes with our usability testing plan: its objectives and method.</p>`]
   ])}
-  ${doc("Final UX Strategy Report: Sprout Cafe", "butterco", "final", [1, 2, 3, 4, ...rng(7, 16), ...rng(20, 38)], "The participant tables are left out to protect the people we interviewed.")}
+  ${doc("Final UX Strategy Report: Sprout Cafe", "butterco", "final", [1, 2, 3, 4, ...rng(7, 16), ...rng(20, 38)], "The participant tables are left out to protect the people we interviewed.", { 1: "Cover", 2: "Summary", 3: "Research", 7: "Findings", 8: "Prototypes", 10: "Menus", 11: "Billboard", 13: "Appendix" })}
 </div>`
 },
 
@@ -204,7 +204,7 @@ window.MP_CONTENT = {
 </div>`,
 "Final presentation": `<div class="ms">
   <p class="ms-lead">The design rationale brings everything together: the persona, the first signs, the remade poster and the website, and why each decision was made.</p>
-  ${doc("Part C: design rationale presentation", "info-design", "id3-rationale", rng(1, 11))}
+  ${doc("Part C: design rationale presentation", "info-design", "id3-rationale", rng(1, 11), "", { 1: "Cover", 2: "Objectives", 3: "Concepts", 4: "Persona", 5: "Station visuals", 7: "Webpage", 9: "What we missed", 10: "Next steps" })}
   ${doc("Part C: design rationale", "info-design", "id3-rationale-doc", rng(1, 2))}
 </div>`
 },
