@@ -49,6 +49,8 @@ const posters = `<section class="ar-sec" id="posters" aria-labelledby="h-posters
 
 /* photo walls on a 4-column grid; big (2×2) and tall (1×2) photos lead their list so every row fills: 11 → 16 cells, 22 → 28; wide (2×1) suits landscapes, travel adds to 40 */
 const photoSet = (f, list, alt, size = {}) => list.map(i => go(im(f, i), `${alt} ${i}`, `ar-ph ${size[i] ? "ar-" + size[i] : ""}`)).join("");
+/* justified rows: photos keep their own shape and share one height, so nothing is cropped and every row ends flush */
+const jrow = (list, cls) => `<div class="ar-jrow ${cls}">${list.map(([n, r]) => go(im("travel", n), `Travel photo ${n}`, "ar-j").replace("<button ", `<button style="--ar:${r}" `)).join("")}</div>`;
 const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-photo">
   <div class="ar-hd"><p class="k">03 · photography</p><h2 class="tab-h" id="h-photo">Photography</h2></div>
   <div class="ar-sub"><h3 class="ms-h">The White Rooms <small>concert</small></h3><p>Shooting the band live, under chandeliers and stage light.</p>
@@ -56,8 +58,11 @@ const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-phot
     <div class="pg ar-wall">${photoSet("whiterooms", [6, 1, 8, 2, 3, 4, 5, 7, 9, 10, 11], "The White Rooms concert photo", { 6: "big", 1: "tall", 8: "tall" })}</div></div>
   <div class="ar-sub"><h3 class="ms-h">Kimonoir <small>brand shoot</small></h3><p>A night shoot for Kimonoir's jackets, lit by neon signs, drive-thru windows and a tiki bar.</p>
     <div class="pg ar-wall">${photoSet("photos", [1, 2, 5, 4, 3, ...rng(6, 22)], "Kimonoir brand shoot photo", { 5: "big", 14: "big" })}</div></div>
-  <div class="ar-sub"><h3 class="ms-h">Travel and everyday</h3>
-    <div class="pg ar-wall">${photoSet("travel", [2, 9, 3, 1, 10, 4, 11, 5, 12, 6, 13, 14, 7, 15, 8, 16, 17, 18, 19, 20, 21, 23, 22, 24, 25], "Travel photo", { 2: "big", 9: "wide", 10: "wide", 11: "wide", 12: "wide", 13: "wide", 15: "wide", 16: "wide", 18: "wide", 20: "wide", 23: "wide", 24: "wide", 25: "wide" })}</div></div>
+  <div class="ar-sub pg ar-travel"><h3 class="ms-h">Travel and everyday</h3>
+    ${jrow([[2, .667], [9, 1.5], [5, .667]], "ar-hero")}${jrow([[18, 1.494], [20, 1.503]], "ar-hero")}${jrow([[16, 1.5], [13, 1.5]], "ar-hero")}
+    <p class="k ar-more">more from the road</p>
+    <div class="ar-wall">${photoSet("travel", [1, 10, 3, 4, 11, 6, 7, 12, 8, 17, 14, 19, 15, 21, 22], "Travel photo", { 10: "wide", 11: "wide", 12: "wide", 14: "wide", 15: "wide" })}</div>
+    ${jrow([[23, 1.333], [24, 1.333], [25, 1.333]], "ar-framed")}</div>
 </section>`;
 
 const ZO = [7, 1, 2, 3, 4, 5, 6, 8];

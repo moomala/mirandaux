@@ -114,6 +114,15 @@ main,.foot{position:relative;z-index:1}
 .ar-ig-shot img{display:block;width:100%;height:auto}
 .ar-ig figcaption{display:grid;gap:8px;max-width:46ch}.ar-ig figcaption p{margin:0}.ar-ig .k{color:var(--accent)}
 .ar-ig-big{font:750 clamp(24px,2.6vw,34px)/1.1 var(--disp);font-stretch:82%;letter-spacing:-.015em}
+.ar .ar-travel{grid-template-columns:minmax(0,1fr);gap:12px}
+.ar-jrow{display:flex;gap:10px}
+.ar .ar-j{all:unset;cursor:zoom-in;flex:var(--ar) 1 0;aspect-ratio:var(--ar);min-width:0;border-radius:12px;overflow:hidden}
+.ar-j img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--out)}
+.ar-j:hover img,.ar-j:focus-visible img{transform:scale(1.03)}
+.ar-j:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ar-hero{gap:12px}.ar-hero .ar-j{border-radius:14px;box-shadow:0 24px 44px -26px #000}
+.ar-more{margin:22px 0 2px;opacity:.75}
+.ar-framed .ar-j{border-radius:4px}   /* the white-bordered prints sit together as one set */
 .ar .ar-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:10px}
 .ar .ar-ph{all:unset;cursor:zoom-in;display:block;border-radius:10px;overflow:hidden;aspect-ratio:3/4}
 .ar .ar-big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}.ar .ar-wide{grid-column:span 2;aspect-ratio:auto}.ar .ar-tall{grid-row:span 2;aspect-ratio:auto}
