@@ -73,7 +73,7 @@ const design = `<section class="ar-sec" id="design" aria-labelledby="h-design">
     <div class="pg ar-b-a">${tile(im("misc", 1), "Collably poster: your PR, made clickable, with before and after phone screens", "Collably", "Launch poster for a creator tool")}</div>
     <div class="pg ar-b-b">${tile(im("misc", 3), "Bird character in a hooded sweater and suspenders, front and back views", "Character concept", "Front and back turnaround")}</div>
     <div class="pg ar-b-c">${tile(im("misc", 4), "Ornate hand-lettered Canterbury Vis Grads 25 design with flourishes", "Vis Grads '25", "Merch concept 1")}${tile(im("misc", 7), "Line drawing of a hand reaching forward, smashing a paint tube, with vis grads 25 text", "Vis Grads '25", "Merch concept 2")}${tile(im("misc", 8), "Canterbury Visual Arts Graduates 2025 with spiky black metal lettering over a dark brush shape", "Vis Grads '25", "Merch concept 3")}</div>
-    <div class="pg ar-b-d">${tile(im("misc", 5), "Black star logo made of sharp curved strokes", "My own logo", "The star on this site", "ar-mark")}${tile(im("misc", 6), "Symmetrical black totem-like mark with an eye", "Logo mark", "", "ar-mark")}</div>
+    <div class="pg ar-b-d">${tile(im("misc", 5), "Black star logo made of sharp curved strokes", "My own logo", "The star on this site", "ar-mark")}${tile(im("misc", 6), "Fallunder Gnome logo: a symmetrical black mark with an eye", "Fallunder Gnome", "Logo", "ar-mark")}</div>
   </div>
 </section>`;
 
