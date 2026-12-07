@@ -217,6 +217,11 @@ main,.foot{position:relative;z-index:1}
 .ms-small{max-width:420px}
 .ms-tall{max-width:520px}
 .ms-fig>button,.lb-go{all:unset;cursor:zoom-in;display:block}
+/* ButterCo billboard feature: the big print first, the in-situ shot beside the story */
+.ms .bc-feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px 24px;align-items:center;padding:clamp(16px,2.5vw,28px);border:1px solid var(--edge);border-radius:20px;background:var(--tint);margin:8px 0}
+.bc-feat .bc-main{grid-column:1/-1;order:-1}.bc-feat .bc-main img{border-radius:12px;box-shadow:0 26px 50px -24px #000}
+.bc-hd{display:grid;gap:8px}.bc-hd p{margin:0}.bc-hd .k{color:var(--accent)}.bc-hd .ms-h{font-size:clamp(24px,2.6vw,34px);margin:0}
+@media (max-width:760px){.ms .bc-feat{grid-template-columns:1fr}}
 /* brand board: every logo and palette page as one even tile, so no page is a lone giant icon */
 .ms .bb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .bb .ms-fig img{aspect-ratio:1;object-fit:contain;background:#fff;padding:10%;box-sizing:border-box}

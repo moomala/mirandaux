@@ -108,6 +108,12 @@ window.MP_CONTENT = {
 "Project 2: Sprout Cafe": `<div class="ms">
   ${meta([["Problem", "No healthy, affordable, convenient food on the Brantford campus"], ["Concept", "Sprout Cafe, a student health café"], ["Date", "April 2026"]])}
   <p class="ms-lead">Laurier Brantford has no dining hall. Students with meal plans get seven fast-casual restaurants, so many rely on takeout. Sprout Cafe is our answer: nutrition, customization and dietary flexibility, at a student price.</p>
+  <div class="pg bc-feat" role="group" aria-label="Sprout Cafe billboard">
+    <div class="bc-hd"><p class="k">my main contribution</p><h3 class="ms-h">The billboard</h3>
+      <p>I designed Sprout Cafe's “Coming soon” billboard: the hero items from our menu, the BUTTER Co. bread mark, and a tagline made to be read at road speed, “Focus your fuel.” Then I placed it in situ to check it at billboard scale. It got phenomenal feedback, and it was the piece that showed me what I enjoy most: balancing my visual art with UX design.</p></div>
+    ${fig(W + "butterco/billboard.webp", "Sprout Cafe billboard: Fresh, affordable and made your way. Coming soon, with an iced latte, a Sprout wrap and an acai bowl", "Fig 8 · The billboard", "bc-main")}
+    ${fig(W + "butterco/billboard-situ.webp", "The Sprout Cafe billboard mocked up on a roadside billboard against a blue sky", "Fig 9 · In situ", "bc-situ")}
+  </div>
   ${steps([
     ["01 · Research", "Competitive analysis and interviews", `<p>We reviewed every food option on campus and existing health-food services (variety, customization, price, access), then interviewed students with our guide and scored what we heard on convenience and flexibility.</p>`],
     ["02 · Low-fidelity", "Sketching the service", `<p>We sketched the service flow and the floor plan by hand first, to get the order of service and the layout right before committing to anything polished.</p>`],
