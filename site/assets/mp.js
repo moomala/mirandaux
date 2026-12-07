@@ -549,11 +549,13 @@ function artInline(C) {
   // the works index: choosing a row opens every page of that work in the reader beside it
   const pv = $(".ar-pv", main); if (!pv) return;
   initPV(pv);
-  const rows = $$(".ar-row", main);
+  const rows = $$(".ar-row", main), works = pv.parentElement, narrow = matchMedia("(max-width:860px)");
+  // one column: the reader opens right under the work you picked, so the next pick is never a long scroll back up
+  const place = () => { const b = $(".ar-row[aria-current]", main); if (narrow.matches) b.after(pv); else works.append(pv); };
   rows.forEach(b => b.onclick = () => { if (b.hasAttribute("aria-current")) return;
     rows.forEach(r => r.toggleAttribute("aria-current", r === b)); pv._set(b.dataset.pages.split(" "), b.dataset.t);
-    if (pv.getBoundingClientRect().top > innerHeight * .6) pv.scrollIntoView({ block: "nearest" }); });   // on narrow screens the reader sits below the list
-  rows[0]?.toggleAttribute("aria-current", true);
+    place(); if (narrow.matches) b.scrollIntoView({ block: "start", behavior: RM ? "auto" : "smooth" }); });
+  rows[0]?.toggleAttribute("aria-current", true); place(); narrow.addEventListener("change", place);
   $$(".ar-book", main).forEach(book);
 }
 /* a flip book: two-page spreads (cover and back cover alone), a page turns over the spine when you go forward or back.
