@@ -651,23 +651,29 @@ function initTL(root, T) {
    Built from data-pages (space-separated image paths) and data-t (title); v._set(pages, title) swaps in another document. */
 function initPV(v) {
   const note = $(".pv-note", v)?.outerHTML || "";
+  const ch = (v.dataset.ch || "").split("|").filter(Boolean).map(s => { const j = s.indexOf(":"); return [+s.slice(0, j), s.slice(j + 1)]; });
   v._set = (pages, t) => {
     const n = pages.length; let i = 0;
+    // the page itself turns pages: left half back, right half forward; Full screen is its own button
     v.innerHTML = `<div class="pv-top"><p class="pv-t">${esc(t)}</p>${n > 1 ? `<span class="pv-n" aria-live="polite"></span>
         <div class="pv-nav"><button class="pill" type="button" data-d="-1" aria-label="Previous page">←</button><button class="pill" type="button" data-d="1" aria-label="Next page">→</button></div>` : ""}
-        <button class="pill pv-fs" type="button">Full screen</button></div>
-      <button class="pv-stage" type="button" aria-label="Open this page full screen"><img alt=""></button>
+        <button class="pill pv-fs" type="button" aria-label="Open this page full screen">⤢ Full screen</button></div>
+      ${n > 1 ? `<div class="pv-prog" aria-hidden="true"><i></i></div>` : ""}
+      ${ch.length && n > 1 ? `<div class="pv-ch" aria-label="Sections">${ch.map(([k, l]) => `<button class="chip" type="button" data-k="${k}">${esc(l)}</button>`).join("")}</div>` : ""}
+      <div class="pv-stage${n > 1 ? "" : " solo"}"><img alt="">${n > 1 ? `<button class="pv-z pv-zl" type="button" data-d="-1" aria-label="Previous page"><span>←</span></button><button class="pv-z pv-zr" type="button" data-d="1" aria-label="Next page"><span>→</span></button>` : `<button class="pv-z pv-zf" type="button" aria-label="Open this page full screen"></button>`}</div>
       ${n > 1 ? `<div class="pv-th" aria-label="All pages">${pages.map((s, k) => `<button type="button" data-k="${k}" aria-label="Page ${k + 1}"><img src="${s}" alt="" loading="lazy" decoding="async"><span>${k + 1}</span></button>`).join("")}</div>` : ""}
       <div hidden>${pages.map((s, k) => `<button class="lb-go" type="button" data-src="${s}" hidden><img alt="${esc(t)}, page ${k + 1}"></button>`).join("")}</div>${note}`;
-    const img = $(".pv-stage img", v), cnt = $(".pv-n", v), bt = $$(".pv-nav button", v), th = $$(".pv-th button", v), lb = $$(".lb-go", v);
+    const img = $(".pv-stage img", v), cnt = $(".pv-n", v), bt = $$(".pv-nav button, .pv-z[data-d]", v), th = $$(".pv-th button", v), lb = $$(".lb-go", v), cb = $$(".pv-ch button", v), prog = $(".pv-prog i", v);
     const go = k => { i = Math.max(0, Math.min(n - 1, k)); img.src = pages[i]; img.alt = `${t}, page ${i + 1}`;
-      if (n > 1) { cnt.textContent = `Page ${i + 1} of ${n}`; bt[0].disabled = !i; bt[1].disabled = i === n - 1;
+      if (n > 1) { cnt.textContent = `Page ${i + 1} of ${n}`; bt.forEach(b => b.disabled = +b.dataset.d < 0 ? !i : i === n - 1);
+        prog.style.width = `${(i + 1) / n * 100}%`;
+        let cur = -1; ch.forEach(([k], j) => { if (k <= i) cur = j; }); cb.forEach((b, j) => b.toggleAttribute("aria-current", j === cur));
         th.forEach((b, j) => b.toggleAttribute("aria-current", j === i)); const c = th[i], s = c.parentElement;   // keep the current thumb in view, without moving the page
         if (c.offsetLeft < s.scrollLeft || c.offsetLeft + c.offsetWidth > s.scrollLeft + s.clientWidth) s.scrollLeft = c.offsetLeft - s.clientWidth / 2 + c.offsetWidth / 2;
         if (pages[i + 1]) new Image().src = pages[i + 1]; } };
     bt.forEach(b => b.onclick = () => go(i + +b.dataset.d));
-    th.forEach(b => b.onclick = () => go(+b.dataset.k));
-    $(".pv-stage", v).onclick = $(".pv-fs", v).onclick = () => lb[i].click();
+    th.concat(cb).forEach(b => b.onclick = () => go(+b.dataset.k));
+    $(".pv-fs", v).onclick = () => lb[i].click(); const zf = $(".pv-zf", v); if (zf) zf.onclick = () => lb[i].click();
     v.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && n > 1 && !e.target.closest(".lb")) { e.preventDefault(); go(i + d); } };
     lightbox(); go(0);
   };

@@ -7,7 +7,8 @@ const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;",
 const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const src = (dir, prefix, n) => `${W}${dir}/${prefix}-${String(n).padStart(2, "0")}.webp`;
 /* a paged document: swipe or use Back/Next, click a page to open it full size */
-const doc = (title, dir, prefix, pages, note = "") => `<div class="pv" role="group" aria-label="${esc(title)}" data-t="${esc(title)}" data-pages="${pages.map(n => src(dir, prefix, n)).join(" ")}">${note ? `<p class="pv-note">${note}</p>` : ""}</div>`;
+/* ch: optional chapters, { pageNumber: "label" }, shown as jump chips above the reader */
+const doc = (title, dir, prefix, pages, note = "", ch = {}) => `<div class="pv" role="group" aria-label="${esc(title)}" data-t="${esc(title)}" data-pages="${pages.map(n => src(dir, prefix, n)).join(" ")}"${Object.keys(ch).length ? ` data-ch="${esc(Object.entries(ch).map(([n, l]) => pages.indexOf(+n) + ":" + l).join("|"))}"` : ""}>${note ? `<p class="pv-note">${note}</p>` : ""}</div>`;
 /* a grid of images (cards, photos); each opens full size */
 const grid = (title, items, cls = "") => `<div class="pg ${cls}" role="group" aria-label="${esc(title)}">${items.map(([s, alt]) =>
   `<button class="pg-i lb-go" type="button" data-src="${s}" aria-label="Open ${esc(alt)} full size"><img src="${s}" alt="${esc(alt)}" loading="lazy" decoding="async"></button>`).join("")}</div>`;
@@ -82,7 +83,8 @@ window.MP_CONTENT = {
     ["04 · Pain points", "Three that matter most", `<p>After mapping pain points at every step, the three main ones were <b>procedure preparation</b>, <b>the procedure itself</b> and <b>initial healing</b>.</p>`],
     ["05 · Improvements", "Designing for the low points", `<ul class="ms-list"><li>Tattoo videos and time-lapses so clients know what to expect.</li><li>Healing guides and time-lapses for the weeks after.</li><li>Expanded aftercare products and branded kits.</li><li>Personalized entertainment during long tattoo sessions.</li></ul>`]
   ])}
-  ${doc("Final: Independent Service Blueprint", "service-blueprint", "sb", rng(2, 26))}
+  ${doc("Final: Independent Service Blueprint", "service-blueprint", "sb", rng(2, 26).filter(n => ![3, 5, 8, 12, 16, 20, 24].includes(n)), "",   // the step title slides are left out; their names become the chapters
+    { 2: "Cover", 4: "1 · The service", 6: "2 · The experience", 9: "3 · Stakeholders", 13: "4 · Blueprint", 17: "5 · Pain points", 21: "6 · Improvements", 25: "7 · Reflection" })}
 </div>`
 },
 

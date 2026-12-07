@@ -68,6 +68,9 @@ main,.foot{position:relative;z-index:1}
 .tabp:first-child .tab-h{margin-top:28px}
 .wk .w,.wk .ch{display:inline-block}.wk .w{white-space:nowrap}
 .cat-projects .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* the drawing is a short band, quiet until hover: the words lead */
+.cat-projects .card .pl{aspect-ratio:auto;height:96px}.cat-projects .card .pl canvas{opacity:.45;transition:opacity .3s}.cat-projects .card:hover .pl canvas{opacity:1}
+.cat-projects .card .b{padding:18px 20px 20px;gap:8px}.cat-projects .card p{font-size:15px;color:var(--dim)}
 @media (max-width:900px){.cat-projects .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.cat-projects .cards{grid-template-columns:1fr}}
 
@@ -233,9 +236,18 @@ main,.foot{position:relative;z-index:1}
 .pv-nav{display:flex;gap:6px}.pv-nav .pill{min-width:44px;justify-content:center;padding:0 12px}
 .pv-nav button:disabled{opacity:.3;cursor:default}
 .pv-fs{min-height:40px}
-.pv-stage{all:unset;cursor:zoom-in;display:grid;place-items:center;min-height:200px;border-radius:10px;background:var(--plate)}
-.pv-stage img{display:block;max-width:100%;max-height:72vh;width:auto;height:auto;border-radius:6px;background:#fff}
-.pv-stage:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pv-stage{position:relative;display:grid;place-items:center;min-height:200px;padding:12px;border-radius:10px;background:var(--plate)}
+.pv-stage img{display:block;max-width:100%;max-height:min(72vh,900px);width:auto;height:auto;border-radius:6px;background:#fff;box-shadow:0 18px 40px -20px #000}
+/* click zones over the page: left half back, right half forward; a quiet arrow shows on hover, no motion */
+.pv-z{all:unset;position:absolute;top:0;bottom:0;width:50%;cursor:pointer;display:flex;align-items:center;padding:0 14px;box-sizing:border-box}
+.pv-zl{left:0;cursor:w-resize}.pv-zr{right:0;justify-content:flex-end;cursor:e-resize}.pv-zf{inset:0;width:auto;cursor:zoom-in}
+.pv-z span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--glass);border:1px solid var(--edge);color:var(--accent);font-size:18px;opacity:0;transition:opacity .15s}
+.pv-z:hover span,.pv-z:focus-visible span{opacity:1}.pv-z:disabled{cursor:default}.pv-z:disabled span{opacity:0}
+.pv-z:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:10px}
+@media (hover:none){.pv-z span{opacity:.75}}
+.pv-prog{height:3px;border-radius:3px;background:var(--line);overflow:hidden}.pv-prog i{display:block;height:100%;width:0;background:var(--accent)}
+.pv-ch{display:flex;gap:6px;flex-wrap:wrap}.pv-ch .chip{cursor:pointer;font-size:.85rem}
+.pv-ch .chip[aria-current]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .pv-th{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
 .pv-th button{all:unset;cursor:pointer;position:relative;flex:none;border-radius:6px;outline:2px solid transparent;outline-offset:2px;opacity:.55}
 .pv-th button:hover{opacity:.9}
