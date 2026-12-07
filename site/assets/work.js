@@ -232,8 +232,8 @@ window.MP_CONTENT = {
   ])}
 </div>`,
 "Digital cards": `<div class="ms">
-  <p class="ms-lead">All 80 card faces: Memory cards (objects like a wedding dress, a train ticket, a hospital bracelet), Trauma cards, Core Memory cards with their requirements, the symbol key, and the card backs. Click any card to see it full size.</p>
-  ${grid("Digital card files", rng(1, 80).map(n => [src("game", "card", n), `Card ${n}`]), "pg-cards")}
+  <p class="ms-lead">All 78 card faces: Memory cards (objects like a wedding dress, a train ticket, a hospital bracelet), Trauma cards, Core Memory cards with their requirements, the symbol key, and the card backs. Click any card to see it full size.</p>
+  ${grid("Digital card files", rng(1, 78).map(n => [src("game", "card", n), `Card ${n}`]), "pg-cards")}
 </div>`,
 "Rulebook": `<div class="ms">
   <p class="ms-lead">Setup, turn structure, special draw rules, the Core Memory system, and how you win or lose.</p>
@@ -241,7 +241,7 @@ window.MP_CONTENT = {
 </div>`,
 "Final photos": `<div class="ms">
   <p class="ms-lead">The finished physical game: the box, the deck, the card strips and the character piece.</p>
-  ${grid("Final photos", rng(1, 19).map(n => [src("game", "photo", n), `Final photo ${n} of the physical game`]), "pg-photos")}
+  ${grid("Final photos", rng(1, 19).filter(n => ![8, 10, 18].includes(n)).map(n => [src("game", "photo", n), `Final photo ${n} of the physical game`]), "pg-photos")}
 </div>`
 }
 };
