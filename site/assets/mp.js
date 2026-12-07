@@ -400,20 +400,26 @@ bedC.addEventListener("pointerdown", e => { if (RM) return;
 }
 /* ---- category banners: the same scene as that category's door on the homepage, drawn big, with the seabed's caustic wake.
    The whole banner is the cursor's playground; a tap sends a ring through the water and a burst of bubbles ---- */
-const BOX = { projects: [.5, .1, .46, .84] };   // where a scene sits, [x, y, w, h] in banner units; others fill the banner
+const BOX = { projects: [.6, .16, .36, .7] };   // where a scene sits, [x, y, w, h] in banner units; others fill the banner
 function heroFx(sec, cat) {
   const c = $("canvas", sec), scene = { projects: SH.wireframe, art: SH.strokes, ai: SH.graph }[cat], bx = BOX[cat], RG = [];
   sec.classList.add("hx");
   const g = grid(c, () => 0, { host: sec, idle: .9, ramp: " ..,:-~=+*oO", seed: 7 });
-  const inBox = bx ? (u, v, t, o) => { const x = (u - bx[0]) / bx[2], y = (v - bx[1]) / bx[3]; if (x < 0 || x > 1 || y < 0 || y > 1) return 0;
+  const inBox = bx ? (u, v, t, o) => { const x = (u - bx[0]) / bx[2], y = (v - bx[1] - .012 * Math.sin(t * .6)) / bx[3];   // it floats, gently
+    if (x < -.02 || x > 1.02 || y < -.02 || y > 1.02) return 0;
     const a = o.a, cu = o.cu, cv = o.cv; o.a = a * bx[2] / bx[3]; o.cu = cu / bx[2]; o.cv = cv / bx[3];   // the scene sees its own box as the whole plate
-    const val = scene(x, y, t, o); o.a = a; o.cu = cu; o.cv = cv; return val; } : scene;
+    let val = scene(x, y, t, o);
+    if (cat === "projects") {   // a cursor wanders the page, block to block, like someone using it
+      const ph = (t * .22) % 1, k = ph * WB.length | 0, f = ease((ph * WB.length) % 1), A = WB[k], B = WB[(k + 1) % WB.length];
+      const cx = A[0] + A[2] / 2 + (B[0] + B[2] / 2 - A[0] - A[2] / 2) * f, cy = A[1] + A[3] / 2 + (B[1] + B[3] / 2 - A[1] - A[3] / 2) * f;
+      const d = Math.hypot((x - cx) * o.a, y - cy); if (d < .05) { o.c = 1; o.gl = d < .02 ? "@" : ""; val = Math.max(val, .95 - d * 8); } }
+    o.a = a; o.cu = cu; o.cv = cv; return val; } : scene;
   wakeCard(g, (u, v, t, o) => {
     let rb = 0; const px = u * o.W, py = v * o.H;
     for (const r of RG) { const e = (t - r.t) / 1.6, dd = Math.abs(Math.hypot(px - r.x, py - r.y) - e * o.W * .5);
       if (e < 1 && dd < 10) rb = Math.max(rb, .55 * (1 - e) * (1 - dd / 10)); }
     const val = inBox(u, v, t, o); if (rb > .1) { o.c = 1; o.gl = ""; }
-    return val ? val * (1.5 + .5 * g.hot) + rb : rb;   // brighter than the door: it has to carry a whole banner
+    return val ? val * (1.25 + .5 * g.hot) + rb : rb;   // a little brighter than the door, brighter still while you're in the banner
   }, (u, v, t, o) => rays(u, v, t) * .7 || bubbles(u, v, t, o, 10) * .55);
   const pre = g.pre; g.pre = (t, gg) => { pre(t, gg); while (RG.length && t - RG[0].t > 1.6) RG.shift(); };
   sec.addEventListener("pointerdown", e => { if (RM || e.target.closest("a,button")) return;
