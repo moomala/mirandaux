@@ -79,6 +79,62 @@ main,.foot{position:relative;z-index:1}
 .mini-bar .pill{min-height:32px;padding:0 14px;font-size:13px;flex:none}
 .mini iframe{display:block;width:100%;height:min(78vh,760px);border:0;background:#fff}
 
+/* ART PAGE (art.js): grouped sections, portfolio first */
+.lb-go[hidden]{display:none}
+.ar{display:grid;gap:clamp(64px,9vw,120px);padding-bottom:40px}
+.ar-nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin-bottom:-40px}
+.ar-sec{display:grid;gap:26px;scroll-margin-top:140px}
+.ar-hd{display:grid;gap:10px;max-width:70ch}.ar-hd .tab-h{margin:0}
+.ar-hd .k{margin:0;opacity:.75}
+/* works index: list on the left, live preview on the right */
+.ar-works{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.ar-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ar .ar-list li{display:block;border-bottom:1px solid var(--line)}
+.ar .ar-row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:3ch 1fr auto;gap:14px;align-items:baseline;padding:12px 10px;border-radius:10px;transition:background-color .2s,color .2s,padding .25s var(--out)}
+.ar-row:hover,.ar-row[aria-current]{background:var(--surface-hi);padding-left:18px}
+.ar-row[aria-current] .ar-n{color:var(--accent)}
+.ar-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ar-n,.ar-y{font-variant-numeric:tabular-nums;opacity:.7;font-size:.9em}
+.ar-t{font:700 19px/1.2 var(--disp);display:grid;gap:3px}.ar-t small{font:400 14px/1.35 var(--disp);color:var(--dim)}
+.ar-pv{position:sticky;top:150px;display:grid;gap:10px}
+.ar-pv img{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#f4f1ea;box-shadow:0 30px 60px -30px #000}
+.ar-pv img.in{animation:ar-in .35s var(--out)}
+@keyframes ar-in{from{opacity:.2;transform:scale(.985)}}
+.ar-pv-c{margin:0;color:var(--dim);font-size:.95em}
+.ar .ar-all{display:flex}.ar-flip{cursor:pointer}
+.ar-q{max-width:60ch}.ar-q cite{display:block;margin-top:8px;font-style:normal;font-size:.85em;opacity:.7}
+/* posters: a slightly crooked row, tilting toward the cursor */
+.ar .ar-posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.5vw,34px);padding:10px 0}
+.ar-poster{--r:var(--r0,0deg);margin:0;border-radius:12px;overflow:hidden;transition:transform .35s var(--out),box-shadow .35s}
+.ar-poster:hover{--r:0deg;--s:1.03}
+.ar-poster img,.ar-tile img,.ar-page img{display:block;width:100%;height:auto}
+.ar-poster .lb-go,.ar-tile .lb-go,.ar-page{cursor:zoom-in}
+.ar .ar-plus{display:flex;align-items:center;gap:22px;max-width:640px}
+.ar-poster-sm{flex:0 0 min(210px,40%)}.ar .ar-plus p{margin:0;color:var(--dim)}
+/* photography: masonry columns, photos brighten as you pass */
+.ar-sub{display:grid;gap:12px}.ar-sub>p{margin:0;max-width:66ch;color:var(--dim)}
+.ar-sub .ms-h small{font-weight:400;color:var(--dim);margin-left:6px;font-size:.8em}
+.ar .ar-mason{display:block;columns:4 220px;column-gap:10px}
+.ar-ph{all:unset;cursor:zoom-in;display:block;margin:0 0 10px;break-inside:avoid;border-radius:10px;overflow:hidden}
+.ar-ph img{display:block;width:100%;height:auto;filter:saturate(.85) brightness(.88);transition:filter .3s,transform .5s var(--out)}
+.ar-ph:hover img,.ar-ph:focus-visible img{filter:none;transform:scale(1.04)}
+.ar-ph:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* zine: a sideways strip */
+.ar .ar-strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(220px,26vw,300px);gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 4px 18px;scrollbar-width:thin}
+.ar-page{all:unset;scroll-snap-align:start;border-radius:8px;overflow:hidden;box-shadow:0 18px 30px -18px #000}
+.ar-page:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* design and illustration: a bento */
+.ar-bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.ar .ar-b-a,.ar .ar-b-b{display:block}.ar .ar-b-a{grid-column:span 2}.ar .ar-b-b{grid-column:span 4}.ar .ar-b-c{grid-column:span 6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ar .ar-b-d{grid-column:span 6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ar-tile{margin:0;display:grid;grid-template-rows:1fr auto;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.ar-tile .lb-go{display:grid;place-items:center;background:#fff;min-height:0}
+.ar-tile img{max-height:520px;object-fit:contain}
+.ar-mark img{max-height:280px;width:auto;padding:24px}
+.ar-tile figcaption{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:12px 16px}
+.ar-tile figcaption span{color:var(--dim);font-size:.9em}
+@media (max-width:860px){.ar-works{grid-template-columns:1fr}.ar-pv{display:none}.ar .ar-posters{grid-template-columns:1fr 1fr}.ar-bento>*{grid-column:span 6}.ar .ar-b-c{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.ar .ar-posters,.ar .ar-b-c,.ar .ar-b-d{grid-template-columns:1fr}.ar .ar-plus{flex-direction:column;align-items:start}}
+
 /* project body (work.js): process steps, meta row, figures, paged documents, image grids, full-size viewer */
 .ms{display:grid;gap:14px;min-width:0}
 .ms>p,.ms .ps{max-width:72ch}

@@ -1,0 +1,82 @@
+/* ART PAGE content: everything sits on the page, grouped, most important first. Rendered by MP.category("art") -> artInline() in mp.js.
+   Every image is a .lb-go button; buttons sharing a .pg parent step through together in the full-size viewer. */
+(() => {
+const A = "assets/work/art/", esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
+const im = (f, n) => `${A}${f}-${String(n).padStart(2, "0")}.webp`;
+const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const go = (s, alt, cls = "", inner = "") => `<button class="lb-go ${cls}" type="button" data-src="${s}" aria-label="Open ${esc(alt)} full size">${inner || `<img src="${s}" alt="${esc(alt)}" loading="lazy" decoding="async">`}</button>`;
+const hid = (srcs, alt) => srcs.map((s, i) => `<button class="lb-go" type="button" data-src="${s}" hidden aria-label="${esc(alt)} ${i + 2}"><img alt="${esc(alt)}, page ${i + 2}"></button>`).join("");
+
+/* the 2025 visual arts portfolio: [title, kind, year, pages] */
+const WORKS = [
+  ["“Wrong Place, Wrong Time”", "Alter-ego bust with diorama · ceramic, foam, flocking", "2024", [4, 5, 6]],
+  ["“Knight of Cydonia”", "Wearable sculpture · 26 vinyl records", "2024", [7, 8, 9, 10]],
+  ["Photo realistic drawing", "Mechanical pencil", "2024", [11]],
+  ["“Sound of My Soul”", "Still life · acrylic, gouache, conté", "2025", [12, 13]],
+  ["“Fishmonger”", "Chess set · ceramic, zebra wood, resin", "2024", [14, 15, 16]],
+  ["“Jainting”: an ode to blue jeans", "Mixed media painting · 16 pairs of jeans", "2023", [17, 18]],
+  ["D&D dice tea set", "Ceramic · underglaze", "2022", [19]],
+  ["Jim Dine tool drawing", "Air blower gun, 1:4 · charcoal, chalk pastel", "2024", [20]],
+  ["Character concepts and storybook illustration", "Digital · commissioned", "2022–24", [21]],
+  ["“Fool” self portrait", "Graphite", "2023", [22]],
+  ["Food painting", "Acrylic, magazine collage", "2023", [23]],
+  ["Realistic portraits", "Sketchbook, from reference", "2024", [24]],
+  ["Digital portrait", "Krita", "2024", [25]],
+  ["Life drawing", "Oil pastel, conté", "2023–24", [26]],
+  ["Concert photography", "Fujifilm FinePix S2000HD", "2024", [27]],
+  ["“Unintended Host”", "Mural, 4 × 8 ft · foam clay, acrylic", "2025", [28, 29]]
+];
+const pf = n => im("pf", n);
+
+const portfolio = `<section class="ar-sec" id="portfolio" aria-labelledby="h-portfolio">
+  <div class="ar-hd"><p class="k">01 · the main event</p><h2 class="tab-h" id="h-portfolio">Visual arts portfolio, 2025</h2>
+    <p class="lede">Four years in Canterbury High School's Visual Arts program, in sixteen works. Most of them come back to the same thing: tying my love of music into my art. Hover a work to see it, click to look through its pages.</p></div>
+  <div class="ar-works">
+    <ol class="ar-list">${WORKS.map(([t, m, y, p], i) => `<li class="pg">${go(pf(p[0]), t.replace(/[“”]/g, ""), "ar-row", `<span class="ar-n">${String(i + 1).padStart(2, "0")}</span><span class="ar-t">${t}<small>${m}</small></span><span class="ar-y">${y}</span>`)}${hid(p.slice(1).map(pf), t.replace(/[“”]/g, ""))}</li>`).join("")}</ol>
+    <div class="ar-pv" aria-hidden="true"><img src="${pf(WORKS[0][3][0])}" alt=""><p class="ar-pv-c">${WORKS[0][0]}</p></div>
+  </div>
+  <div class="pg ar-all">${go(pf(1), "Visual arts portfolio, page 1", "pill ar-flip", "Flip through all 29 pages")}${hid(rng(2, 29).map(pf), "Visual arts portfolio")}</div>
+  <blockquote class="ms-quote ar-q">“I wasn't really sure who I wanted to be as an artist until I found ways to tie my passion for music into my love for art.” <cite>From my farewell bio</cite></blockquote>
+</section>`;
+
+const POST = [["posters", 1, "Sloth poster: Speed doesn't matter, any progress is good progress, with a crisis line"], ["posters", 2, "Tortoise poster: Speed doesn't matter, any progress is good progress, with the student wellness centre"], ["posters", 3, "Slug poster: Speed doesn't matter, any progress is good progress, with a free counselling app"]];
+const posters = `<section class="ar-sec" id="posters" aria-labelledby="h-posters">
+  <div class="ar-hd"><p class="k">02 · graphic design</p><h2 class="tab-h" id="h-posters">Mental health posters</h2>
+    <p class="lede">“Speed doesn't matter. Any progress is good progress.” A series of three, each starring a famously slow animal and pointing to a different free support for students: a crisis line, the wellness centre, and a 24/7 counselling app.</p></div>
+  <div class="pg ar-posters">${POST.map(([f, n, alt], i) => `<figure class="tact ar-poster" style="--r0:${[-2, 1, 2.5][i]}deg">${go(im(f, n), alt)}</figure>`).join("")}</div>
+  <div class="pg ar-plus"><figure class="tact ar-poster ar-poster-sm">${go(im("misc", 2), "It's okay not to be okay poster with two orange birds on barbed wire and the 988 crisis line")}</figure>
+    <p><b>Plus one:</b> “It's okay not to be okay.” Two birds on barbed wire, and the 988 line along the bottom.</p></div>
+</section>`;
+
+const photoSet = (f, n, alt) => rng(1, n).map(i => go(im(f, i), `${alt} ${i}`, "ar-ph")).join("");
+const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-photo">
+  <div class="ar-hd"><p class="k">03 · photography</p><h2 class="tab-h" id="h-photo">Photography</h2></div>
+  <div class="ar-sub"><h3 class="ms-h">The White Rooms <small>concert</small></h3><p>Shooting the band live, under chandeliers and stage light. The band shared the photos on their own Instagram.</p>
+    <div class="pg ar-mason">${photoSet("whiterooms", 12, "The White Rooms concert photo")}</div></div>
+  <div class="ar-sub"><h3 class="ms-h">Kimonoir <small>brand shoot</small></h3><p>A night shoot for Kimonoir's jackets, lit by neon signs, drive-thru windows and a tiki bar.</p>
+    <div class="pg ar-mason">${photoSet("photos", 22, "Kimonoir brand shoot photo")}</div></div>
+  <div class="ar-sub"><h3 class="ms-h">Travel and everyday</h3>
+    <div class="pg ar-mason">${photoSet("poo", 8, "Travel photo")}</div></div>
+</section>`;
+
+const ZO = [7, 1, 2, 3, 4, 5, 6, 8];
+const zine = `<section class="ar-sec" id="zine" aria-labelledby="h-zine">
+  <div class="ar-hd"><p class="k">04 · editorial</p><h2 class="tab-h" id="h-zine">How To: WLU Edition</h2>
+    <p class="lede">A zine of tips for first-years, by a first-year: playing guitar in residence, surviving the first two weeks without spending a penny on food, and the best caffeine on the Brantford campus. Scroll sideways through it.</p></div>
+  <div class="pg ar-strip" tabindex="0" role="group" aria-label="Zine pages">${ZO.map((n, i) => go(im("zine", n), `Zine page ${i + 1}`, "tact ar-page")).join("")}</div>
+</section>`;
+
+const tile = (s, alt, t, sub, cls = "") => `<figure class="tact ar-tile ${cls}">${go(s, alt)}<figcaption><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</figcaption></figure>`;
+const design = `<section class="ar-sec" id="design" aria-labelledby="h-design">
+  <div class="ar-hd"><p class="k">05 · everything else</p><h2 class="tab-h" id="h-design">Design and illustration</h2></div>
+  <div class="ar-bento">
+    <div class="pg ar-b-a">${tile(im("misc", 1), "Collably poster: your PR, made clickable, with before and after phone screens", "Collably", "Launch poster for a creator tool")}</div>
+    <div class="pg ar-b-b">${tile(im("misc", 3), "Bird character in a hooded sweater and suspenders, front and back views", "Character concept", "Front and back turnaround")}</div>
+    <div class="pg ar-b-c">${tile(im("misc", 4), "Ornate hand-lettered Canterbury Vis Grads 25 design with flourishes", "Vis Grads '25", "Merch concept 1")}${tile(im("misc", 7), "Line drawing of a hand reaching forward, smashing a paint tube, with vis grads 25 text", "Vis Grads '25", "Merch concept 2")}${tile(im("misc", 8), "Canterbury Visual Arts Graduates 2025 with spiky black metal lettering over a dark brush shape", "Vis Grads '25", "Merch concept 3")}</div>
+    <div class="pg ar-b-d">${tile(im("misc", 5), "Black star logo made of sharp curved strokes", "My own logo", "The star on this site", "ar-mark")}${tile(im("misc", 6), "Symmetrical black totem-like mark with an eye", "Logo mark", "", "ar-mark")}</div>
+  </div>
+</section>`;
+
+const nav = `<nav class="ar-nav" aria-label="Art sections">${[["portfolio", "Portfolio"], ["posters", "Posters"], ["photography", "Photography"], ["zine", "Zine"], ["design", "Design"]].map(([h, t]) => `<a class="chip" href="#${h}">${t}</a>`).join("")}</nav>`;
+window.MP_ART = nav + portfolio + posters + photos + zine + design;
+})();

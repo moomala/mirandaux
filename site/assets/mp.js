@@ -30,25 +30,9 @@ const CATS = {
   art: { href: "art.html", title: "Art", short: "Art", shape: "brush",
     lede: "Where I started: visual arts, graphic design and photography.",
     tabs: [
-      { name: "Visual Arts", groups: [
-        { name: "Visual arts", items: [
-          { id: "slideshow", t: "Slideshow", parts: [["Slideshow", "slides"], ["Skills", "skills"]] },
-          { id: "arlo", t: "Arlo", sub: "Character concept commissions", kind: "gallery" },
-          { id: "art-reflections", t: "Critical Art Reflections", kind: "doc" },
-          { id: "critique-skills", t: "Critique Skills", kind: "doc" }] },
-        { name: "Graphic design · posters", items: [
-          { id: "mental-health", t: "Mental Health Posters", parts: [["Poster 1", "gallery"], ["Poster 2", "gallery"], ["Poster 3", "gallery"], ["+1", "gallery"]] },
-          { id: "collably", t: "Collably", sub: "Poster", kind: "gallery" }] },
-        { name: "Graphic design · print & merch", items: [
-          { id: "merch", t: "Merch Concepts", parts: [["Concept 1", "gallery"], ["Concept 2", "gallery"], ["Concept 3", "gallery"]] }] },
-        { name: "Graphic design · logos", items: [
-          { id: "logo-fallunder", t: "Fallunder Gnome", sub: "Logo", kind: "gallery" },
-          { id: "logo-mine", t: "My Own Logo", sub: "Logo", kind: "gallery" },
-          { id: "logo-butterco", t: "ButterCo", sub: "Logo", kind: "gallery" }] }] },
-      { name: "Photography", groups: [
-        { name: "Concert", items: [{ id: "whiterooms", t: "Whiterooms", kind: "gallery" }] },
-        { name: "Brand", items: [{ id: "kimonoir", t: "Kimonoir", kind: "gallery" }] },
-        { name: "Misc", items: [{ id: "travel", t: "Travel", kind: "gallery" }] }] }] },
+      { name: "Art", groups: [{ name: "Art", items: [   // the Art page lists these inline (art.js); this list only sets the count
+        { id: "portfolio", t: "Visual arts portfolio" }, { id: "mental-health", t: "Mental health posters" }, { id: "whiterooms", t: "The White Rooms" },
+        { id: "kimonoir", t: "Kimonoir" }, { id: "travel", t: "Travel" }, { id: "zine", t: "How To: WLU Edition" }, { id: "design", t: "Design and illustration" }] }] }] },
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "",
     tabs: [{ name: "AI Usage", groups: [{ name: "Campus Cup", items: [
@@ -443,6 +427,7 @@ function wake(el, text = el.textContent) {
 function category(cat) {
   const C = CATS[cat]; chrome(cat);
   if (cat === "ai") return aiInline();
+  if (cat === "art" && window.MP_ART) return artInline(C);
   const main = $("main"); main.classList.add("cat-" + cat);
   const tabs = C.tabs.length > 1 && cat !== "projects";   // Projects lists every section in one scroll
   main.innerHTML = `
@@ -467,6 +452,22 @@ function category(cat) {
   }
   plates(); tact(); wake($(".cat-h", main));
   if (cat === "projects") $$(".cards canvas.plate", main).forEach(c => wakeCard(c._g, c._g.fn));   // the homepage doors' caustic wake
+}
+/* the Art page: no cards, every group sits right on the page (content: art.js) */
+function artInline(C) {
+  const main = $("main"); main.classList.add("cat-art");
+  main.innerHTML = `<section class="cat-hero"><canvas class="plate" data-shape="${C.shape}" aria-hidden="true"></canvas>
+    <div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / art</p><h1 class="cat-h">${esc(C.title)}</h1><p class="lede">${esc(C.lede)}</p></div></section>
+  <div class="wrap ar">${window.MP_ART}</div>`;
+  plates(); tact(main); lightbox();
+  $$(".cat-h, .ar .tab-h", main).forEach(h => wake(h));
+  // the works index: hovering or focusing a row swaps the preview beside it
+  const pv = $(".ar-pv img", main), cap = $(".ar-pv-c", main);
+  $$(".ar-row", main).forEach(b => { const show = () => { if (pv.getAttribute("src") === b.dataset.src) return;
+      $$(".ar-row", main).forEach(r => r.toggleAttribute("aria-current", r === b));
+      pv.classList.remove("in"); void pv.offsetWidth; pv.src = b.dataset.src; pv.classList.add("in"); cap.innerHTML = $(".ar-t", b).firstChild.textContent; };
+    b.addEventListener("pointerenter", show); b.addEventListener("focus", show); });
+  $(".ar-row", main)?.toggleAttribute("aria-current", true);
 }
 function card(it, C) {
   const n = it.parts ? it.parts.length : 0;
