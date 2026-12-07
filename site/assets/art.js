@@ -28,7 +28,7 @@ const WORKS = [
 const pf = n => im("pf", n);
 
 const portfolio = `<section class="ar-sec" id="portfolio" aria-labelledby="h-portfolio">
-  <details class="ar-fold" open><summary class="ar-hd"><span class="k">01 · the main event</span><h2 class="tab-h" id="h-portfolio">Visual arts portfolio, 2025</h2>
+  <details class="ar-fold"><summary class="ar-hd"><span class="k">01 · the main event</span><h2 class="tab-h" id="h-portfolio">Visual arts portfolio, 2025</h2>
     <span class="lede">Four years in Canterbury High School's Visual Arts program, in sixteen works. Most of them come back to the same thing: tying my love of music into my art. Pick a work to read every page of it, write-ups included.</span></summary>
   <div class="ar-works">
     <ol class="ar-list">${WORKS.map(([t, m, y, p], i) => `<li><button class="ar-row" type="button" data-t="${esc(t.replace(/[“”]/g, ""))}" data-pages="${p.map(pf).join(" ")}"><span class="ar-n">${String(i + 1).padStart(2, "0")}</span><span class="ar-t">${t}<small>${m}${p.length > 1 ? ` · ${p.length} pages` : ""}</small></span><span class="ar-y">${y}</span></button></li>`).join("")}
@@ -40,7 +40,7 @@ const portfolio = `<section class="ar-sec" id="portfolio" aria-labelledby="h-por
 
 const POST = [["posters", 1, "Sloth poster: Speed doesn't matter, any progress is good progress, with a crisis line"], ["posters", 2, "Tortoise poster: Speed doesn't matter, any progress is good progress, with the student wellness centre"], ["posters", 3, "Slug poster: Speed doesn't matter, any progress is good progress, with a free counselling app"]];
 const posters = `<section class="ar-sec" id="posters" aria-labelledby="h-posters">
-  <details class="ar-fold" open><summary class="ar-hd"><span class="k">02 · graphic design</span><h2 class="tab-h" id="h-posters">Mental health posters</h2>
+  <details class="ar-fold"><summary class="ar-hd"><span class="k">02 · graphic design</span><h2 class="tab-h" id="h-posters">Mental health posters</h2>
     <span class="lede">“Speed doesn't matter. Any progress is good progress.” A series of three, each starring a famously slow animal and pointing to a different free support for students: a crisis line, the wellness centre, and a 24/7 counselling app.</span></summary>
   <div class="pg ar-posters">${POST.map(([f, n, alt], i) => `<figure class="tact ar-poster" style="--r0:${[-2, 1, 2.5][i]}deg">${go(im(f, n), alt)}</figure>`).join("")}
     <figure class="ar-plus"><div class="tact ar-poster" style="--r0:-1.5deg">${go(im("misc", 2), "It's okay not to be okay poster with two orange birds on barbed wire and the 988 crisis line")}</div>
@@ -53,19 +53,19 @@ const photoSet = (f, list, alt, size = {}) => list.map(i => go(im(f, i), `${alt}
 const jrow = (list, cls) => `<div class="ar-jrow ${cls}">${list.map(([n, r]) => go(im("travel", n), `Travel photo ${n}`, "ar-j").replace("<button ", `<button style="--ar:${r}" `)).join("")}</div>`;
 const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-photo">
   <details class="ar-fold" open><summary class="ar-hd"><span class="k">03 · photography</span><h2 class="tab-h" id="h-photo">Photography</h2></summary>
-  <details class="ar-sub ar-fold" open><summary><h3 class="ms-h">The White Rooms <small>concert</small></h3></summary><p>Shooting the band live, under chandeliers and stage light.</p>
+  <details class="ar-sub ar-fold"><summary><h3 class="ms-h">The White Rooms <small>concert</small></h3></summary><p>Shooting the band live, under chandeliers and stage light.</p>
     <div class="pg ar-wall ar-wr"><figure class="ar-ig">${go(im("whiterooms", 12), "The White Rooms band Instagram profile, its grid filled with my concert photos", "tact ar-ig-shot")}<figcaption><p class="k">featured by the band</p><p class="ar-ig-big">The White Rooms put my photos on their own Instagram.</p><p>Their profile grid, filled with shots from this set.</p></figcaption></figure>
     ${photoSet("whiterooms", [8, 1, 6, 2, 3, 4, 5, 7, 9, 10, 11], "The White Rooms concert photo", { 6: "big", 1: "tall", 8: "big" })}</div></details>
-  <details class="ar-sub ar-fold" open><summary><h3 class="ms-h">Kimonoir <small>brand shoot</small></h3></summary><p>A night shoot for Kimonoir's jackets, lit by neon signs, drive-thru windows and a tiki bar.</p>
+  <details class="ar-sub ar-fold"><summary><h3 class="ms-h">Kimonoir <small>brand shoot</small></h3></summary><p>A night shoot for Kimonoir's jackets, lit by neon signs, drive-thru windows and a tiki bar.</p>
     <div class="pg ar-wall">${photoSet("photos", [1, 2, 5, 4, 3, ...rng(6, 22)], "Kimonoir brand shoot photo", { 5: "big", 14: "big" })}</div></details>
-  <details class="ar-sub ar-fold pg ar-travel" open><summary><h3 class="ms-h">Travel and everyday</h3></summary>
+  <details class="ar-sub ar-fold pg ar-travel"><summary><h3 class="ms-h">Travel and everyday</h3></summary>
     ${jrow([[2, .667], [9, 1.5], [5, .667]], "ar-hero")}${jrow([[18, 1.494], [20, 1.503]], "ar-hero")}${jrow([[16, 1.5], [13, 1.5]], "ar-hero")}    <div class="ar-wall">${photoSet("travel", [1, 10, 3, 4, 11, 6, 7, 12, 8, 17, 14, 19, 15, 21, 22], "Travel photo", { 10: "wide", 11: "wide", 12: "wide", 14: "wide", 15: "wide" })}</div>
     ${jrow([[23, 1.333], [24, 1.333], [25, 1.333]], "ar-framed")}</details>
 </details></section>`;
 
 const ZO = [7, 1, 2, 3, 4, 5, 6, 8];
 const zine = `<section class="ar-sec" id="zine" aria-labelledby="h-zine">
-  <details class="ar-fold" open><summary class="ar-hd"><span class="k">04 · editorial</span><h2 class="tab-h" id="h-zine">How To: WLU Edition</h2>
+  <details class="ar-fold"><summary class="ar-hd"><span class="k">04 · editorial</span><h2 class="tab-h" id="h-zine">How To: WLU Edition</h2>
     <span class="lede">A zine of tips for first-years, by a first-year: playing guitar in residence, surviving the first two weeks without spending a penny on food, and the best caffeine on the Brantford campus. Flip through it like the real thing, or see every page at once below.</span></summary>
   <div class="ar-book" role="group" aria-label="Zine, flip through" data-pages="${ZO.map(n => im("zine", n)).join(" ")}"></div>
   <div class="pg ar-strip" tabindex="0" role="group" aria-label="Zine pages">${ZO.map((n, i) => go(im("zine", n), `Zine page ${i + 1}`, "tact ar-page")).join("")}</div>
@@ -73,7 +73,7 @@ const zine = `<section class="ar-sec" id="zine" aria-labelledby="h-zine">
 
 const tile = (s, alt, t, sub, cls = "") => `<figure class="tact ar-tile ${cls}">${go(s, alt)}<figcaption><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</figcaption></figure>`;
 const design = `<section class="ar-sec" id="design" aria-labelledby="h-design">
-  <details class="ar-fold" open><summary class="ar-hd"><span class="k">05 · everything else</span><h2 class="tab-h" id="h-design">Design and illustration</h2></summary>
+  <details class="ar-fold"><summary class="ar-hd"><span class="k">05 · everything else</span><h2 class="tab-h" id="h-design">Design and illustration</h2><span class="lede">Commissions, concepts and marks: a character turnaround for a client, a launch poster for a creator tool, three merch concepts for my graduating class, and two logos.</span></summary>
   <div class="ar-bento">
     <div class="pg ar-top">${tile(im("misc", 3), "Arlo, a bird character in a hooded sweater and suspenders, front and back views", "Arlo · character concept commission", "Front and back turnaround", "ar-arlo")}${tile(im("misc", 1), "Collably poster: your PR, made clickable, with before and after phone screens", "Collably", "Launch poster for a creator tool", "ar-col")}</div>
     <div class="pg ar-b-c">${tile(im("misc", 4), "Ornate hand-lettered Canterbury Vis Grads 25 design with flourishes", "Vis Grads '25", "Merch concept 1")}${tile(im("misc", 7), "Line drawing of a hand reaching forward, smashing a paint tube, with vis grads 25 text", "Vis Grads '25", "Merch concept 2")}${tile(im("misc", 8), "Canterbury Visual Arts Graduates 2025 with spiky black metal lettering over a dark brush shape", "Vis Grads '25", "Merch concept 3")}</div>
