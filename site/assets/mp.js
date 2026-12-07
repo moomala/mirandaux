@@ -424,6 +424,12 @@ function wake(el, text = el.textContent) {
 }
 
 /* ================= CATEGORY PAGE ================= */
+const SKILLS = [
+  ["Design", ["Illustrator", "Photoshop", "Lightroom", "Canva", "Krita", "ibis Paint", "Clip Studio Paint"]],
+  ["Making", ["Photography", "Visual arts", "Physical prototyping"]],
+  ["Building", ["GitHub", "VS Code", "Firebase", "Cloudflare", "Claude Code", "Claude"]],
+  ["People", ["Presentation skills", "People skills"]]
+];
 function category(cat) {
   const C = CATS[cat]; chrome(cat);
   if (cat === "ai") return aiInline();
@@ -442,6 +448,8 @@ function category(cat) {
     ${C.tabs.map((tb, i) => `<div class="tabp" role="${tabs ? "tabpanel" : "region"}" id="p-${slug(tb.name)}" ${tabs ? `aria-labelledby="t-${slug(tb.name)}"` : `aria-label="${esc(tb.name)}"`} ${i && tabs ? "hidden" : ""}>
       ${!tabs && C.tabs.length > 1 ? `<h2 class="tab-h">${esc(tb.name)}</h2>` : ""}${tb.groups.map(g => `<section class="grp"><h2 class="grp-h"><span class="mk"></span>${esc(g.name)}</h2><div class="cards">
         ${g.items.map(it => card({ ...it, group: g.name }, C)).join("")}</div></section>`).join("")}</div>`).join("")}
+    ${cat === "projects" ? `<section class="sk" aria-labelledby="sk-h"><h2 class="tab-h" id="sk-h">Skills</h2>${SKILLS.map(([g, l]) =>
+      `<div class="sk-g"><p class="k">${g}</p><ul>${l.map(s => `<li class="chip">${s}</li>`).join("")}</ul></div>`).join("")}</section>` : ""}
   </div>`;
   if (tabs) {
     const bt = $$("[role=tab]", main), show = i => { bt.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1;

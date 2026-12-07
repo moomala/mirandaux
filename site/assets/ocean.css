@@ -68,6 +68,10 @@ main,.foot{position:relative;z-index:1}
 .tabp:first-child .tab-h{margin-top:28px}
 .wk .w,.wk .ch{display:inline-block}.wk .w{white-space:nowrap}
 .cat-projects .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sk{display:grid;gap:18px;margin:clamp(48px,7vw,88px) 0 24px}.sk .tab-h{margin:0}
+.sk-g{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:baseline}.sk-g .k{margin:0;color:var(--dim)}
+.sk ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.sk .chip{cursor:default}
+@media (max-width:560px){.sk-g{grid-template-columns:1fr;gap:8px}}
 /* the drawing is a short band, quiet until hover: the words lead */
 .cat-projects .card .pl{aspect-ratio:auto;height:96px}.cat-projects .card .pl canvas{opacity:.45;transition:opacity .3s}.cat-projects .card:hover .pl canvas{opacity:1}
 .cat-projects .card .b{padding:18px 20px 20px;gap:8px}.cat-projects .card p{font-size:15px;color:var(--dim)}
