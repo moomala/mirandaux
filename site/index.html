@@ -12,7 +12,7 @@
 /* CONCEPT: scrolling is a dive. The page starts in sunlit water and gets darker the further down you go, through the
    real ocean zones (sunlight, twilight, midnight) to the seabed in the footer, where the star logo lives as a starfish.
    The hero IS the tank: open water with fish that follow you, scatter when you tap, and come up when you feed them.
-   "How I dove into UX" is a dive log: mood plotted as depth. One typeface (Bricolage Grotesque); colours in OKLCH;
+   "A Journey Through Tides to UX" is a dive log: mood plotted as depth. One typeface (Bricolage Grotesque); colours in OKLCH;
    in the deep, depth comes from lighter translucent surfaces, not shadows. */
 :root{--gut:calc(var(--pad) + 24px)}   /* room for the depth gauge on the right */
 .wrap{padding-right:var(--gut)}
@@ -135,7 +135,7 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 .facts p{color:var(--dim)}
 .ab-r h3{font-size:15px;font-weight:600;color:var(--dim);margin:6px 0 10px 4px}
 
-/* ---------- dive log: "How I dove into UX", mood plotted as depth ---------- */
+/* ---------- dive log: "A Journey Through Tides to UX", mood plotted as depth ---------- */
 .log{border:1px solid var(--line);border-radius:26px;background:var(--surface);padding:8px}
 .chart{position:relative;border-radius:18px;background:var(--plate)}   /* 26 outer - 8 padding = 18 inner */
 .chart canvas{display:block;width:100%;height:clamp(260px,26vw,340px);border-radius:inherit;cursor:pointer}
@@ -247,7 +247,7 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
   </section>
 
   <section class="sec wrap" id="path" aria-labelledby="jm-h">
-    <div class="hd"><h2 class="h2" id="jm-h">How I dove into UX</h2><p class="lede">It wasn’t a straight or easy path. Here’s my mood on the way, charted like a dive: the higher the line, the happier I was. Pick a stop to read that part of the story.</p></div>
+    <div class="hd"><h2 class="h2" id="jm-h">A Journey Through Tides to UX</h2><p class="lede">It wasn’t a straight or easy path. Here’s my mood on the way, charted like a dive: the higher the line, the happier I was. Pick a stop to read that part of the story.</p></div>
     <div class="log">
       <div class="chart"><canvas aria-hidden="true"></canvas>
         <span class="ax" aria-hidden="true">Rock bottom</span>
@@ -437,7 +437,7 @@ $(".top").insertAdjacentHTML("afterbegin", '<canvas class="topfx" aria-hidden="t
 const topG = grid($(".topfx"), () => 0, { host: $(".top"), idle: .5, ramp: " ..,:-~=+*oO" });
 wakeCard(topG, () => 0, () => 0); { const wf = topG.fn; topG.fn = (u, v, t, o) => wf(u, v, t, o) * .3; }
 
-/* ---- dive log: How I dove into UX. Mood drawn as depth; the stops sit on the curve, the entry below tells that part ---- */
+/* ---- dive log: A Journey Through Tides to UX. Mood drawn as depth; the stops sit on the curve, the entry below tells that part ---- */
 const STORY = [
   "I grew up in Ottawa, convinced it was the most boring city in the world. I spent a lot of that time restless, looking for something that felt like mine.",
   "I found it in Canterbury’s Visual Arts program. For four years art was everything, and I fully planned on becoming a fine artist.",
