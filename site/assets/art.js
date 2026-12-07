@@ -47,7 +47,7 @@ const posters = `<section class="ar-sec" id="posters" aria-labelledby="h-posters
       <figcaption><b>Plus one</b> “It's okay not to be okay.” Two birds on barbed wire, and the 988 line along the bottom.</figcaption></figure></div>
 </section>`;
 
-/* photo walls on a 4-column grid; big (2×2) and tall (1×2) photos lead their list so every row fills: 11 → 16 cells, 22 → 28, 7 → 8 */
+/* photo walls on a 4-column grid; big (2×2) and tall (1×2) photos lead their list so every row fills: 11 → 16 cells, 22 → 28; wide (2×1) suits landscapes, travel adds to 40 */
 const photoSet = (f, list, alt, size = {}) => list.map(i => go(im(f, i), `${alt} ${i}`, `ar-ph ${size[i] ? "ar-" + size[i] : ""}`)).join("");
 const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-photo">
   <div class="ar-hd"><p class="k">03 · photography</p><h2 class="tab-h" id="h-photo">Photography</h2></div>
@@ -55,9 +55,9 @@ const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-phot
     <figure class="pg ar-ig">${go(im("whiterooms", 12), "The White Rooms band Instagram profile, its grid filled with my concert photos", "tact ar-ig-shot")}<figcaption><p class="k">featured by the band</p><p class="ar-ig-big">The White Rooms put my photos on their own Instagram.</p><p>Their profile grid, filled with shots from this set.</p></figcaption></figure>
     <div class="pg ar-wall">${photoSet("whiterooms", [6, 1, 8, 2, 3, 4, 5, 7, 9, 10, 11], "The White Rooms concert photo", { 6: "big", 1: "tall", 8: "tall" })}</div></div>
   <div class="ar-sub"><h3 class="ms-h">Kimonoir <small>brand shoot</small></h3><p>A night shoot for Kimonoir's jackets, lit by neon signs, drive-thru windows and a tiki bar.</p>
-    <div class="pg ar-wall">${photoSet("photos", rng(1, 22), "Kimonoir brand shoot photo", { 3: "big", 14: "big" })}</div></div>
+    <div class="pg ar-wall">${photoSet("photos", [1, 2, 5, 4, 3, ...rng(6, 22)], "Kimonoir brand shoot photo", { 5: "big", 14: "big" })}</div></div>
   <div class="ar-sub"><h3 class="ms-h">Travel and everyday</h3>
-    <div class="pg ar-wall">${photoSet("poo", [7, 1, 2, 3, 4, 5, 8], "Travel photo", { 7: "tall" })}</div></div>
+    <div class="pg ar-wall">${photoSet("travel", [2, 9, 3, 1, 10, 4, 11, 5, 12, 6, 13, 14, 7, 15, 8, 16, 17, 18, 19, 20, 21, 23, 22, 24, 25], "Travel photo", { 2: "big", 9: "wide", 10: "wide", 11: "wide", 12: "wide", 13: "wide", 15: "wide", 16: "wide", 18: "wide", 20: "wide", 23: "wide", 24: "wide", 25: "wide" })}</div></div>
 </section>`;
 
 const ZO = [7, 1, 2, 3, 4, 5, 6, 8];

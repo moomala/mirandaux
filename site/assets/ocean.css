@@ -116,7 +116,7 @@ main,.foot{position:relative;z-index:1}
 .ar-ig-big{font:750 clamp(24px,2.6vw,34px)/1.1 var(--disp);font-stretch:82%;letter-spacing:-.015em}
 .ar .ar-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:10px}
 .ar .ar-ph{all:unset;cursor:zoom-in;display:block;border-radius:10px;overflow:hidden;aspect-ratio:3/4}
-.ar .ar-big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}.ar .ar-tall{grid-row:span 2;aspect-ratio:auto}
+.ar .ar-big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}.ar .ar-wide{grid-column:span 2;aspect-ratio:auto}.ar .ar-tall{grid-row:span 2;aspect-ratio:auto}
 .ar-ph img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.85) brightness(.88);transition:filter .3s,transform .5s var(--out)}
 .ar-ph:hover img,.ar-ph:focus-visible img{filter:none;transform:scale(1.04)}
 .ar-ph:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
