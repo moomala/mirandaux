@@ -238,10 +238,14 @@ const SH = {
       const [x, y, w, h] = BX[k], s = k * 1.9, p = Math.min(1, Math.max(0, (tt - s) / 3.6)); if (p <= 0) continue;
       const W = w * o.a, P = 2 * (W + h), X = X0 - x * o.a, Y = v - y;
       if (X < -G || X > W + G || Y < -G || Y > h + G) continue;
-      const wy = .005 * Math.sin(X * 7 + t * .5 + k * 2), wx = .005 * Math.sin(Y * 9 + t * .45 + k);   // a slow hand-drawn waver
-      const E = [[Math.abs(Y - wy), Math.min(W, Math.max(0, X)) / P], [Math.abs(X - W - wx), (W + Math.min(h, Math.max(0, Y))) / P],
-        [Math.abs(Y - h - wy), (W + h + W - Math.min(W, Math.max(0, X))) / P], [Math.abs(X - wx), (2 * W + h + h - Math.min(h, Math.max(0, Y))) / P]];
-      for (const [d, q] of E) { if (q > p || d > G) continue;
+      const E = [[Math.abs(Y), Math.min(W, Math.max(0, X)) / P], [Math.abs(X - W), (W + Math.min(h, Math.max(0, Y))) / P],
+        [Math.abs(Y - h), (W + h + W - Math.min(W, Math.max(0, X))) / P], [Math.abs(X), (2 * W + h + h - Math.min(h, Math.max(0, Y))) / P]];
+      const q = E.reduce((m, e) => e[0] < m[0] ? e : m)[1];   // how far round the outline this point is
+      // a rounded box whose sides bow and breathe: distance to a soft-cornered rectangle, pushed by slow waves that travel round it
+      const Rr = Math.min(W, h) * .28, ax = Math.abs(X - W / 2) - (W / 2 - Rr), ay = Math.abs(Y - h / 2) - (h / 2 - Rr);
+      const sd = Math.hypot(Math.max(ax, 0), Math.max(ay, 0)) + Math.min(Math.max(ax, ay), 0) - Rr;
+      const bow = .016 * Math.sin(q * Math.PI * 6 + t * .35 + k * 1.7) + .008 * Math.sin(q * Math.PI * 14 - t * .5 + k);
+      for (const d of [Math.abs(sd + bow)]) { if (q > p || d > G) continue;
         let val = lit(d) * (.78 + .22 * Math.sin(q * 50 - t * 1.2)) * (k === 1 ? .9 : .66);   // light runs softly along the line
         const head = p < 1 ? Math.max(0, 1 - (p - q) / .06) : 0;   // the pen tip glows and leaves a warm trail
         if (head) { val = Math.max(val, lit(d * .55) * (.5 + .5 * head)); if (head > .3 && d < G * .8) warm = 1; }
@@ -251,7 +255,7 @@ const SH = {
         if (k === 2) { const x0 = x * o.a, x1 = (x + w) * o.a;   // the image placeholder: its cross draws corner to corner
           const d = Math.min(segD(X0, v, x0, y, x0 + (x1 - x0) * c, y + h * c), segD(X0, v, x0, y + h, x0 + (x1 - x0) * c, y + h - h * c));
           best = Math.max(best, lit(d * 1.4) * .5); }
-        else for (const rr of k === 1 ? [.5] : [.33, .55, .77]) { const ly = Y - h * rr - .004 * Math.sin(X * 14 + t * .8);
+        else for (const rr of k === 1 ? [.5] : [.33, .55, .77]) { const ly = Y - h * rr - .012 * Math.sin(X * 6 + t * .5 + rr * 9) - .005 * Math.sin(X * 15 - t * .7);   // copy lines roll like slow swell
           if (X < (W - 4 * r) * c * (rr === .77 ? .55 : .85)) { const val = lit(Math.abs(ly) * 1.6) * .48; if (val > best) { best = val; o.c = k === 1 ? 1 : 0; } } } }
     }
     return best * fade; },
