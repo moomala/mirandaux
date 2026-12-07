@@ -97,7 +97,9 @@ window.MP_CONTENT = {
     ["01 · Branding", "From sketchbook to logo", `<p>I started with hand-drawn logo sketches, then explored warm butter and orange palettes and iterated the mark digitally into a slice of bread holding a B and a fork.</p>`],
     ["02 · Research", "Understanding the space", `<p>We documented the site, mapped user needs and pain points in research tables, and set a project timeline and task split.</p>`]
   ])}
-  ${doc("Deliverable 1: Gym Café Redesign", "butterco", "d1", rng(1, 28), "", { 1: "Our team", 4: "Branding", 16: "Office layout", 19: "Location", 20: "Competitive analysis", 27: "Project plan" })}
+  <h3 class="ms-h">Brand board</h3>
+  <div class="pg bb" role="group" aria-label="BUTTER Co. brand board">${[["04", "Logo sketches in my sketchbook", "Sketchbook"], ["05-t", "First palette: four oranges from CC5803 to FFB627", "Palette, round 1"], ["06-t", "Second palette: butter yellow with black and orange", "Palette, round 2"], ["07-t", "Four bread-slice B marks with a palette strip", "First marks"], ["09-t", "B marks with a fork and spoon cut through them", "B and fork studies"], ["10-t", "The two finalist palettes, starred by the team", "Team finalists"], ["11-t", "Final bread-slice B co. mark with a crust outline", "Final mark"], ["12-t", "Final mark variant with a butter pat", "Butter pat variant"], ["13-t", "Final mark variant without the crust", "Crustless variant"], ["14-t", "Orange B with a fork and spoon, the simplified mark", "Simplified mark"]].map(([n, alt, cap]) => fig(src("butterco", "d1", n), alt, cap)).join("")}</div>
+  ${doc("Deliverable 1: Gym Café Redesign", "butterco", "d1", [1, 2, 3, ...rng(15, 28)], "The logo and palette pages are on the brand board above.", { 1: "Our team", 15: "Brand sheet", 16: "Office layout", 19: "Location", 20: "Competitive analysis", 27: "Project plan" })}
 </div>`,
 "Interview guide": `<div class="ms">
   <p class="ms-lead">The semi-structured interview guide we used to learn how students get food on campus, what stops them eating healthy, and what they'd want from a new café.</p>
@@ -112,7 +114,7 @@ window.MP_CONTENT = {
     ["03 · High-fidelity", "Service plan, menus, billboard", `<p>The sketches became a digital service flow chart and floor plan, then the drink and food menus, a billboard (shown in situ) and a commercial concept.</p>`],
     ["04 · Testing", "Usability testing plan", `<p>The report closes with our usability testing plan: its objectives and method.</p>`]
   ])}
-  ${doc("Final UX Strategy Report: Sprout Cafe", "butterco", "final", [1, 2, 3, 4, ...rng(7, 16), ...rng(20, 38)], "The participant tables are left out to protect the people we interviewed.", { 1: "Cover", 2: "Summary", 3: "Research", 7: "Findings", 8: "Prototypes", 10: "Menus", 11: "Billboard", 13: "Appendix" })}
+  ${doc("Final UX Strategy Report: Sprout Cafe", "butterco", "final", [1, 2, 3, 4, ...rng(7, 12), ...rng(14, 16), ...rng(20, 38)], "The participant tables are left out to protect the people we interviewed.", { 1: "Cover", 2: "Summary", 3: "Research", 7: "Findings", 8: "Prototypes", 10: "Menus", 11: "Billboard", 14: "Appendix" })}
 </div>`
 },
 

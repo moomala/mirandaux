@@ -217,6 +217,11 @@ main,.foot{position:relative;z-index:1}
 .ms-small{max-width:420px}
 .ms-tall{max-width:520px}
 .ms-fig>button,.lb-go{all:unset;cursor:zoom-in;display:block}
+/* brand board: every logo and palette page as one even tile, so no page is a lone giant icon */
+.ms .bb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.bb .ms-fig img{aspect-ratio:1;object-fit:contain;background:#fff;padding:10%;box-sizing:border-box}
+.bb .ms-fig:first-child img{object-fit:cover;padding:0}
+@media (max-width:760px){.ms .bb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lb-go:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:12px}
 /* meta row: course, team, role */
 .pm{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding:12px 0;border-block:1px solid var(--line)}
