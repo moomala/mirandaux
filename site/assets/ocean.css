@@ -91,6 +91,9 @@ main,.foot{position:relative;z-index:1}
 .ar-hd .k{margin:0;opacity:.75}
 /* collapsible art sections: the whole header toggles; a labelled pill on the right says what a click does */
 .ar-fold{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}.ar-sub.ar-fold{gap:12px}
+/* a <details> wraps everything after its summary in one box, so grid gap stops there: space the contents with margins */
+.ar-fold>summary~*+*{margin-top:26px}.ar-sub.ar-fold>summary~*+*{margin-top:12px}
+.ar-fold>.ar-sub.ar-fold+.ar-sub.ar-fold{margin-top:clamp(40px,6vw,64px)}
 .ar-fold>summary{list-style:none;cursor:pointer;position:relative;padding-right:150px;border-radius:12px;max-width:none}
 .ar-fold>summary::-webkit-details-marker{display:none}
 .ar-fold>summary .k,.ar-fold>summary .lede{display:block}.ar-fold>summary .lede{max-width:70ch}
