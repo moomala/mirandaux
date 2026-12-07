@@ -476,6 +476,9 @@ const SKILLS = [
   ["Building", ["GitHub", "VS Code", "Firebase", "Cloudflare", "Claude Code", "Claude"]],
   ["People", ["Presentation skills", "People skills"]]
 ];
+/* skills sit in a tinted box beside the last cards on Projects, filling the row */
+const skillsBox = () => `<aside class="sk" aria-labelledby="sk-h"><p class="k">what I work with</p><h3 id="sk-h">Skills</h3>${SKILLS.map(([g, l]) =>
+  `<div class="sk-g"><p class="k">${g}</p><ul>${l.map(s => `<li class="chip">${s}</li>`).join("")}</ul></div>`).join("")}</aside>`;
 function category(cat) {
   const C = CATS[cat]; chrome(cat);
   if (cat === "ai") return aiInline();
@@ -492,10 +495,8 @@ function category(cat) {
     ${tabs ? `<div class="tabs" role="tablist" aria-label="${esc(C.title)} sections">${C.tabs.map((tb, i) =>
       `<button class="chip" role="tab" id="t-${slug(tb.name)}" aria-controls="p-${slug(tb.name)}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${esc(tb.name)}</button>`).join("")}</div>` : ""}
     ${C.tabs.map((tb, i) => `<div class="tabp" role="${tabs ? "tabpanel" : "region"}" id="p-${slug(tb.name)}" ${tabs ? `aria-labelledby="t-${slug(tb.name)}"` : `aria-label="${esc(tb.name)}"`} ${i && tabs ? "hidden" : ""}>
-      ${!tabs && C.tabs.length > 1 ? `<h2 class="tab-h">${esc(tb.name)}</h2>` : ""}${tb.groups.map(g => `<section class="grp"><h2 class="grp-h"><span class="mk"></span>${esc(g.name)}</h2><div class="cards">
-        ${g.items.map(it => card({ ...it, group: g.name }, C)).join("")}</div></section>`).join("")}</div>`).join("")}
-    ${cat === "projects" ? `<section class="sk" aria-labelledby="sk-h"><h2 class="tab-h" id="sk-h">Skills</h2>${SKILLS.map(([g, l]) =>
-      `<div class="sk-g"><p class="k">${g}</p><ul>${l.map(s => `<li class="chip">${s}</li>`).join("")}</ul></div>`).join("")}</section>` : ""}
+      ${!tabs && C.tabs.length > 1 ? `<h2 class="tab-h">${esc(tb.name)}</h2>` : ""}${tb.groups.map((g, gi) => `<section class="grp"><h2 class="grp-h"><span class="mk"></span>${esc(g.name)}</h2><div class="cards">
+        ${g.items.map(it => card({ ...it, group: g.name }, C)).join("")}${cat === "projects" && i === C.tabs.length - 1 && gi === tb.groups.length - 1 ? skillsBox() : ""}</div></section>`).join("")}</div>`).join("")}
   </div>`;
   if (tabs) {
     const bt = $$("[role=tab]", main), show = i => { bt.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1;
