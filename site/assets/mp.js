@@ -461,6 +461,8 @@ function artInline(C) {
   <div class="wrap ar">${window.MP_ART}</div>`;
   plates(); tact(main); lightbox();
   $$(".cat-h, .ar .tab-h", main).forEach(h => wake(h));
+  // section chips open a collapsed section before jumping to it
+  $$(".ar-nav a", main).forEach(a => a.addEventListener("click", () => { const f = $(a.hash + " > .ar-fold", main); if (f) f.open = true; }));
   // the works index: choosing a row opens every page of that work in the reader beside it
   const pv = $(".ar-pv", main); if (!pv) return;
   initPV(pv);
