@@ -227,28 +227,34 @@ const SH = {
           if (segD(X, v, x0, y + h, x1, y) < o.cv * .5) { o.gl = dirGl(x1 - x0, -h); return .28; } }
         if (k !== 1 && [.4, .65].some(r => Math.abs(v - y - h * r) < o.cv * .5) && u < x + w * (.55 + .3 * H(k))) { o.gl = "~"; return .3; } } }
     return 0; },
-  /* Projects banner: a page wireframe that designs itself. A pen traces each block's outline in turn (thick, glowing at the tip),
-     then its content fills in (lines of copy, the crossed image box); the finished page holds, fades, and starts over */
+  /* Projects banner: a page wireframe that sketches itself in light, slowly. A soft pen traces each block, the lines waver
+     like they're drawn underwater and glow at the edges, then copy lines and the image cross drift in; it holds, dims, and starts over */
   wirebuild(u, v, t, o) {
-    const T = 11, tt = t % T, fade = tt > T - 1.4 ? (T - tt) / 1.4 : 1, BX = [[.03, .05, .94, .9], ...WB];
-    const tx = o.cu * o.a * .95, ty = o.cv * .95, X0 = u * o.a;   // stroke half-thickness: about two cells
+    const T = 32, tt = t % T, fade = tt > T - 4 ? (T - tt) / 4 : 1, BX = [[.03, .05, .94, .9], ...WB];
+    const X0 = u * o.a, r = o.cv * .6, G = o.cv * 2.8;   // core half-width and glow reach, in v units
+    const lit = d => d < r ? 1 : d < G ? .32 * (1 - (d - r) / (G - r)) ** 2 : 0;
+    let best = 0, warm = 0;
     for (let k = 0; k < BX.length; k++) {
-      const [x, y, w, h] = BX[k], s = k * .6, p = Math.min(1, Math.max(0, (tt - s) / 1.1)); if (p <= 0) continue;
+      const [x, y, w, h] = BX[k], s = k * 1.9, p = Math.min(1, Math.max(0, (tt - s) / 3.6)); if (p <= 0) continue;
       const W = w * o.a, P = 2 * (W + h), X = X0 - x * o.a, Y = v - y;
-      let q = -1, gl = "";
-      if (Math.abs(Y) < ty && X > -tx && X < W + tx) { q = Math.max(0, X) / P; gl = "="; }
-      else if (Math.abs(X - W) < tx && Y > 0 && Y < h) { q = (W + Y) / P; gl = "|"; }
-      else if (Math.abs(Y - h) < ty && X > -tx && X < W + tx) { q = (W + h + W - Math.min(W, X)) / P; gl = "="; }
-      else if (Math.abs(X) < tx && Y > 0 && Y < h) { q = (2 * W + h + h - Y) / P; gl = "|"; }
-      if (q >= 0 && q <= p) { const head = p < 1 && p - q < .035; o.gl = head ? "@" : gl; o.c = head || k === 1 ? 1 : 0; return (head ? 1 : k === 1 ? .85 : .62) * fade; }
-      if (k && p >= 1 && X > tx && X < W - tx && Y > ty && Y < h - ty) {
-        const c = Math.min(1, Math.max(0, (tt - s - 1.1) / 1.3));   // then its content arrives
+      if (X < -G || X > W + G || Y < -G || Y > h + G) continue;
+      const wy = .005 * Math.sin(X * 7 + t * .5 + k * 2), wx = .005 * Math.sin(Y * 9 + t * .45 + k);   // a slow hand-drawn waver
+      const E = [[Math.abs(Y - wy), Math.min(W, Math.max(0, X)) / P], [Math.abs(X - W - wx), (W + Math.min(h, Math.max(0, Y))) / P],
+        [Math.abs(Y - h - wy), (W + h + W - Math.min(W, Math.max(0, X))) / P], [Math.abs(X - wx), (2 * W + h + h - Math.min(h, Math.max(0, Y))) / P]];
+      for (const [d, q] of E) { if (q > p || d > G) continue;
+        let val = lit(d) * (.78 + .22 * Math.sin(q * 50 - t * 1.2)) * (k === 1 ? .9 : .66);   // light runs softly along the line
+        const head = p < 1 ? Math.max(0, 1 - (p - q) / .06) : 0;   // the pen tip glows and leaves a warm trail
+        if (head) { val = Math.max(val, lit(d * .55) * (.5 + .5 * head)); if (head > .3 && d < G * .8) warm = 1; }
+        if (val > best) { best = val; o.c = warm || k === 1 ? 1 : 0; } }
+      if (k && p >= 1 && X > r * 2 && X < W - r * 2 && Y > r * 2 && Y < h - r * 2) {
+        const c = Math.min(1, Math.max(0, (tt - s - 3.6) / 3));   // then its content drifts in
         if (k === 2) { const x0 = x * o.a, x1 = (x + w) * o.a;   // the image placeholder: its cross draws corner to corner
-          if (segD(X0, v, x0, y, x0 + (x1 - x0) * c, y + h * c) < o.cv * .7) { o.gl = dirGl(x1 - x0, h); return .5 * fade; }
-          if (segD(X0, v, x0, y + h, x0 + (x1 - x0) * c, y + h - h * c) < o.cv * .7) { o.gl = dirGl(x1 - x0, -h); return .5 * fade; } }
-        else for (const r of k === 1 ? [.5] : [.33, .55, .77]) if (Math.abs(Y - h * r) < o.cv * .55 && X < (W - 2 * tx) * c * (r === .77 ? .55 : .85)) { o.gl = "~"; o.c = k === 1 ? 1 : 0; return .48 * fade; } }
+          const d = Math.min(segD(X0, v, x0, y, x0 + (x1 - x0) * c, y + h * c), segD(X0, v, x0, y + h, x0 + (x1 - x0) * c, y + h - h * c));
+          best = Math.max(best, lit(d * 1.4) * .5); }
+        else for (const rr of k === 1 ? [.5] : [.33, .55, .77]) { const ly = Y - h * rr - .004 * Math.sin(X * 14 + t * .8);
+          if (X < (W - 4 * r) * c * (rr === .77 ? .55 : .85)) { const val = lit(Math.abs(ly) * 1.6) * .48; if (val > best) { best = val; o.c = k === 1 ? 1 : 0; } } } }
     }
-    return 0; },
+    return best * fade; },
   strokes(u, v, t, o) { const val = SH.brush(u, v, t, o); return val > .1 ? val * .6 : 0; }   // Art door: the brush strokes, calmer
 };
 const dirGl = (dx, dy) => "-\\|/"[Math.round((Math.atan2(dy, dx) % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4];   // line character for a direction (y down)
