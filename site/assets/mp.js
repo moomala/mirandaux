@@ -214,8 +214,26 @@ const SH = {
     if (x > sx0 && x < sx1 && v > sy0 && v < sy1) { if (x - sx0 < o.cu * o.a || sx1 - x < o.cu * o.a || v - sy0 < o.cv || sy1 - v < o.cv) { o.c = 1; return .5; } return .06 + inner(u, v, t, o) * .9; }
     return record(u, v, o, (.5 + .26 * p) / o.a, .5, .33, t * (.5 + 3 * p));
   },
-  logo(u, v, t, o) { const s = star(u, v, o, .5, .5, .4); return s < 0 ? .85 : .05 + Math.max(0, .3 - s * 2) * (.6 + .4 * Math.sin(t * 2)); }
+  logo(u, v, t, o) { const s = star(u, v, o, .5, .5, .4); return s < 0 ? .85 : .05 + Math.max(0, .3 - s * 2) * (.6 + .4 * Math.sin(t * 2)); },
+  wireframe(u, v, t, o) {   // Projects door: a sunken wireframe of a page
+    let gl = boxGl(u, v, o, .04, .06, .92, .88); if (gl) { o.gl = gl; return .32; }   // the screen
+    if (Math.abs(v - .14) < o.cv * .5 && u > .04 && u < .96) { o.gl = "-"; return .22; }
+    if (Math.abs(v - .1) < o.cv * .5 && [.07, .095, .12].some(x => Math.abs(u - x) < o.cu * .6)) { o.gl = "o"; return .4; }
+    for (let k = 0; k < WB.length; k++) { const [x, y, w, h] = WB[k];
+      gl = boxGl(u, v, o, x, y, w, h); if (gl) { o.gl = gl; return .36; }
+      if (u > x && u < x + w && v > y && v < y + h) {
+        if (k === 1) { const X = u * o.a, x0 = x * o.a, x1 = (x + w) * o.a;   // image placeholder: the classic crossed box
+          if (segD(X, v, x0, y, x1, y + h) < o.cv * .5) { o.gl = dirGl(x1 - x0, h); return .28; }
+          if (segD(X, v, x0, y + h, x1, y) < o.cv * .5) { o.gl = dirGl(x1 - x0, -h); return .28; } }
+        if (k !== 1 && [.4, .65].some(r => Math.abs(v - y - h * r) < o.cv * .5) && u < x + w * (.55 + .3 * H(k))) { o.gl = "~"; return .3; } } }
+    return 0; },
+  strokes(u, v, t, o) { const val = SH.brush(u, v, t, o); return val > .1 ? val * .6 : 0; }   // Art door: the brush strokes, calmer
 };
+const dirGl = (dx, dy) => "-\\|/"[Math.round((Math.atan2(dy, dx) % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4];   // line character for a direction (y down)
+const boxGl = (u, v, o, x, y, w, h) => { const ex = (Math.abs(u - x) < o.cu * .5 || Math.abs(u - x - w) < o.cu * .5) && v > y - o.cv * .5 && v < y + h + o.cv * .5,
+  ey = (Math.abs(v - y) < o.cv * .5 || Math.abs(v - y - h) < o.cv * .5) && u > x - o.cu * .5 && u < x + w + o.cu * .5;
+  return ex && ey ? "+" : ey ? "-" : ex ? "|" : ""; };
+const WB = [[.09, .2, .82, .1], [.09, .36, .48, .3], [.62, .36, .29, .13], [.62, .53, .29, .13], [.09, .72, .25, .17], [.375, .72, .25, .17], [.66, .72, .25, .17]];
 
 /* record(u,v,o,cx,cy,R,rot): a vinyl LP: grooves, a fixed sheen, a dust streak that shows the spin, the logo on the label */
 function record(u, v, o, cx, cy, R, rot) {
@@ -323,7 +341,7 @@ const wakeCard = (g, content, bg = (u, v, t) => rays(u, v, t) * .8) => {
     if (val) { if (L > .25) o.c = 1; return val + L * .8; }
     o.c = 0; o.gl = "";
     if (L > .1) { o.c = L > .35 ? 1 : 0; return L * .85; }   // the shimmer itself
-    return bg(u, v, t); };   // sunlight, by default
+    return bg(u, v, t, o); };   // sunlight, by default
 };
 
 function sea() {
@@ -379,6 +397,28 @@ bedC.addEventListener("pointerdown", e => { if (RM) return;
   RG.push({ x, y, t });
   if (Math.hypot(x - SFX * r.width, y - SFY * r.height) < SFS * r.height && t - SF.spin > 1.2) { SF.spin = t;
     for (let k = 0; k < 16; k++) SEA.BU.push({ x: r.left + SFX * r.width + (Math.random() - .5) * 120, y: r.top + SFY * r.height + (Math.random() - .5) * 50, v: .08 + Math.random() * .14, k: k * 1.3, t0: performance.now() }); } });
+}
+/* ---- category banners: the same scene as that category's door on the homepage, drawn big, with the seabed's caustic wake.
+   The whole banner is the cursor's playground; a tap sends a ring through the water and a burst of bubbles ---- */
+const BOX = { projects: [.5, .1, .46, .84] };   // where a scene sits, [x, y, w, h] in banner units; others fill the banner
+function heroFx(sec, cat) {
+  const c = $("canvas", sec), scene = { projects: SH.wireframe, art: SH.strokes, ai: SH.graph }[cat], bx = BOX[cat], RG = [];
+  sec.classList.add("hx");
+  const g = grid(c, () => 0, { host: sec, idle: .9, ramp: " ..,:-~=+*oO", seed: 7 });
+  const inBox = bx ? (u, v, t, o) => { const x = (u - bx[0]) / bx[2], y = (v - bx[1]) / bx[3]; if (x < 0 || x > 1 || y < 0 || y > 1) return 0;
+    const a = o.a, cu = o.cu, cv = o.cv; o.a = a * bx[2] / bx[3]; o.cu = cu / bx[2]; o.cv = cv / bx[3];   // the scene sees its own box as the whole plate
+    const val = scene(x, y, t, o); o.a = a; o.cu = cu; o.cv = cv; return val; } : scene;
+  wakeCard(g, (u, v, t, o) => {
+    let rb = 0; const px = u * o.W, py = v * o.H;
+    for (const r of RG) { const e = (t - r.t) / 1.6, dd = Math.abs(Math.hypot(px - r.x, py - r.y) - e * o.W * .5);
+      if (e < 1 && dd < 10) rb = Math.max(rb, .55 * (1 - e) * (1 - dd / 10)); }
+    const val = inBox(u, v, t, o); if (rb > .1) { o.c = 1; o.gl = ""; }
+    return val ? val * (1.5 + .5 * g.hot) + rb : rb;   // brighter than the door: it has to carry a whole banner
+  }, (u, v, t, o) => rays(u, v, t) * .7 || bubbles(u, v, t, o, 10) * .55);
+  const pre = g.pre; g.pre = (t, gg) => { pre(t, gg); while (RG.length && t - RG[0].t > 1.6) RG.shift(); };
+  sec.addEventListener("pointerdown", e => { if (RM || e.target.closest("a,button")) return;
+    const r = c.getBoundingClientRect(); RG.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: (performance.now() - g.t0) / 1000 });
+    for (let k = 0; k < 12; k++) SEA.BU.push({ x: e.clientX + (Math.random() - .5) * 60, y: e.clientY + (Math.random() - .5) * 20, v: .07 + Math.random() * .12, k: k * 1.3, t0: performance.now() }); });
 }
 /* ================= CHROME: nav and footer ================= */
 const home = () => "index.html";
@@ -437,7 +477,7 @@ function category(cat) {
   const main = $("main"); main.classList.add("cat-" + cat);
   const tabs = C.tabs.length > 1 && cat !== "projects";   // Projects lists every section in one scroll
   main.innerHTML = `
-  <section class="cat-hero"><canvas class="plate" data-shape="${C.shape}" aria-hidden="true"></canvas>
+  <section class="cat-hero"><canvas aria-hidden="true"></canvas>
     <div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ${esc(C.short.toLowerCase())}</p>
       <h1 class="cat-h">${esc(C.title)}</h1><p class="lede">${esc(C.lede)}</p>
       ${cat === "projects" ? `<p class="ph-t" style="margin-top:10px">Names of classmates, clients and participants have been blacked out in these documents for privacy.</p>`
@@ -458,16 +498,16 @@ function category(cat) {
       b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + bt.length) % bt.length; show(n); bt[n].focus(); } }; });
     const h = C.tabs.findIndex(tb => "#" + slug(tb.name) === location.hash); if (h > 0) show(h);
   }
-  plates(); tact(); wake($(".cat-h", main));
+  heroFx($(".cat-hero", main), cat); plates(); tact(); wake($(".cat-h", main));
   if (cat === "projects") $$(".cards canvas.plate", main).forEach(c => wakeCard(c._g, c._g.fn));   // the homepage doors' caustic wake
 }
 /* the Art page: no cards, every group sits right on the page (content: art.js) */
 function artInline(C) {
   const main = $("main"); main.classList.add("cat-art");
-  main.innerHTML = `<section class="cat-hero"><canvas class="plate" data-shape="${C.shape}" aria-hidden="true"></canvas>
+  main.innerHTML = `<section class="cat-hero"><canvas aria-hidden="true"></canvas>
     <div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / art</p><h1 class="cat-h">${esc(C.title)}</h1><p class="lede">${esc(C.lede)}</p></div></section>
   <div class="wrap ar">${window.MP_ART}</div>`;
-  plates(); tact(main); lightbox();
+  heroFx($(".cat-hero", main), "art"); plates(); tact(main); lightbox();
   $$(".cat-h, .ar .tab-h", main).forEach(h => wake(h));
   // section chips open a collapsed section before jumping to it
   $$(".ar-nav a", main).forEach(a => a.addEventListener("click", () => { const f = $(a.hash + " > .ar-fold", main); if (f) f.open = true; }));
@@ -764,8 +804,8 @@ function aiInline() {
     ${heroBits(HERO)}${stats}</div></section>`);
   wake($(".ai-hero .cat-h"));
   const hero = $(".ai-hero");   // the whole hero is the cursor's playground, not just the canvas under the text
-  grid($("canvas", hero), SH.graph, { host: hero, seed: 7, idle: 1, lamp: 120, cw: 9, ch: 14 });
+  heroFx(hero, "ai");
 }
 
-window.MP = { wake, bubbles, kelp, rays, wakeCard, SEA, journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
+window.MP = { wake, dirGl, bubbles, kelp, rays, wakeCard, SEA, journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
 })();

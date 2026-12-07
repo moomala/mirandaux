@@ -263,7 +263,7 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 <script src="assets/star.js"></script><script src="assets/mp.js"></script>
 <script>
 {
-const { H, vn, sm, ease, star, starLine, segD, textMask, grid, $, $$, esc, RM, countOf, STAGES, SH, bubbles, kelp, rays, wakeCard, SEA } = MP;
+const { dirGl, H, vn, sm, ease, star, starLine, segD, textMask, grid, $, $$, esc, RM, countOf, STAGES, SH, bubbles, kelp, rays, wakeCard, SEA } = MP;
 let SY = scrollY, DEP = 0;
 const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
 /* ASCII palettes, faint → strong: [water, creatures]. Sunlit blue water; bioluminescent teal creatures */
@@ -426,32 +426,10 @@ hero.addEventListener("pointerleave", () => { if (!food.length) tip.textContent 
 
 
 /* ---- the three doors get their own little tanks, each one playing with your cursor ---- */
-const dirGl = (dx, dy) => "-\\|/"[Math.round((Math.atan2(dy, dx) % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4];   // line character for a direction (y down)
-const boxGl = (u, v, o, x, y, w, h) => { const ex = (Math.abs(u - x) < o.cu * .5 || Math.abs(u - x - w) < o.cu * .5) && v > y - o.cv * .5 && v < y + h + o.cv * .5,
-  ey = (Math.abs(v - y) < o.cv * .5 || Math.abs(v - y - h) < o.cv * .5) && u > x - o.cu * .5 && u < x + w + o.cu * .5;
-  return ex && ey ? "+" : ey ? "-" : ex ? "|" : ""; };
 const [dP, dA, dI] = $$("#doors canvas.plate").map(c => c._g);
-
-// Projects: a sunken wireframe.
-const WB = [[.09, .2, .82, .1], [.09, .36, .48, .3], [.62, .36, .29, .13], [.62, .53, .29, .13], [.09, .72, .25, .17], [.375, .72, .25, .17], [.66, .72, .25, .17]];
-wakeCard(dP, (u, v, t, o) => {
-  let gl = boxGl(u, v, o, .04, .06, .92, .88); if (gl) { o.gl = gl; return .32; }   // the screen
-  if (Math.abs(v - .14) < o.cv * .5 && u > .04 && u < .96) { o.gl = "-"; return .22; }
-  if (Math.abs(v - .1) < o.cv * .5 && [.07, .095, .12].some(x => Math.abs(u - x) < o.cu * .6)) { o.gl = "o"; return .4; }
-  for (let k = 0; k < WB.length; k++) { const [x, y, w, h] = WB[k];
-    gl = boxGl(u, v, o, x, y, w, h); if (gl) { o.gl = gl; return .36; }
-    if (u > x && u < x + w && v > y && v < y + h) {
-      if (k === 1) { const X = u * o.a, x0 = x * o.a, x1 = (x + w) * o.a;   // image placeholder: the classic crossed box
-        if (segD(X, v, x0, y, x1, y + h) < o.cv * .5) { o.gl = dirGl(x1 - x0, h); return .28; }
-        if (segD(X, v, x0, y + h, x1, y) < o.cv * .5) { o.gl = dirGl(x1 - x0, -h); return .28; } }
-      if (k !== 1 && [.4, .65].some(r => Math.abs(v - y - h * r) < o.cv * .5) && u < x + w * (.55 + .3 * H(k))) { o.gl = "~"; return .3; } } }
-  return 0; });
-
-// Art: three slow brush strokes with bristle texture.
-wakeCard(dA, (u, v, t, o) => { const val = SH.brush(u, v, t, o); return val > .1 ? val * .6 : 0; });
-
-// AI Usage: a calm network of nodes.
-wakeCard(dI, SH.graph);
+wakeCard(dP, SH.wireframe);   // Projects: a sunken wireframe (shared with the Projects banner)
+wakeCard(dA, SH.strokes);     // Art: three slow brush strokes with bristle texture
+wakeCard(dI, SH.graph);       // AI Usage: a calm network of nodes
 
 
 /* the header gets the same wake, much fainter: a ripple of light behind the name and nav as you pass over them */
