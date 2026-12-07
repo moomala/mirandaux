@@ -7,11 +7,7 @@ const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;",
 const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const src = (dir, prefix, n) => `${W}${dir}/${prefix}-${String(n).padStart(2, "0")}.webp`;
 /* a paged document: swipe or use Back/Next, click a page to open it full size */
-const doc = (title, dir, prefix, pages, note = "") => `<div class="pv" role="group" aria-label="${esc(title)}">
-  <div class="pv-top"><p class="pv-t">${esc(title)}</p><span class="pv-n" aria-live="polite">1 / ${pages.length}</span>
-    <div class="pv-nav"><button class="pill" type="button" data-d="-1" aria-label="Previous page">Back</button><button class="pill" type="button" data-d="1" aria-label="Next page">Next</button></div></div>
-  <div class="pv-track" tabindex="0">${pages.map((n, i) => `<button class="pv-p lb-go" type="button" data-src="${src(dir, prefix, n)}" aria-label="Open ${esc(title)} page ${i + 1} full size"><img src="${src(dir, prefix, n)}" alt="${esc(title)}, page ${i + 1}" loading="lazy" decoding="async"></button>`).join("")}</div>
-  ${note ? `<p class="pv-note">${note}</p>` : ""}</div>`;
+const doc = (title, dir, prefix, pages, note = "") => `<div class="pv" role="group" aria-label="${esc(title)}" data-t="${esc(title)}" data-pages="${pages.map(n => src(dir, prefix, n)).join(" ")}">${note ? `<p class="pv-note">${note}</p>` : ""}</div>`;
 /* a grid of images (cards, photos); each opens full size */
 const grid = (title, items, cls = "") => `<div class="pg ${cls}" role="group" aria-label="${esc(title)}">${items.map(([s, alt]) =>
   `<button class="pg-i lb-go" type="button" data-src="${s}" aria-label="Open ${esc(alt)} full size"><img src="${s}" alt="${esc(alt)}" loading="lazy" decoding="async"></button>`).join("")}</div>`;

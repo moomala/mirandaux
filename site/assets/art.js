@@ -5,7 +5,6 @@ const A = "assets/work/art/", esc = s => String(s).replace(/[&<>"]/g, m => ({ "&
 const im = (f, n) => `${A}${f}-${String(n).padStart(2, "0")}.webp`;
 const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const go = (s, alt, cls = "", inner = "") => `<button class="lb-go ${cls}" type="button" data-src="${s}" aria-label="Open ${esc(alt)} full size">${inner || `<img src="${s}" alt="${esc(alt)}" loading="lazy" decoding="async">`}</button>`;
-const hid = (srcs, alt) => srcs.map((s, i) => `<button class="lb-go" type="button" data-src="${s}" hidden aria-label="${esc(alt)} ${i + 2}"><img alt="${esc(alt)}, page ${i + 2}"></button>`).join("");
 
 /* the 2025 visual arts portfolio: [title, kind, year, pages] */
 const WORKS = [
@@ -30,13 +29,13 @@ const pf = n => im("pf", n);
 
 const portfolio = `<section class="ar-sec" id="portfolio" aria-labelledby="h-portfolio">
   <div class="ar-hd"><p class="k">01 · the main event</p><h2 class="tab-h" id="h-portfolio">Visual arts portfolio, 2025</h2>
-    <p class="lede">Four years in Canterbury High School's Visual Arts program, in sixteen works. Most of them come back to the same thing: tying my love of music into my art. Hover a work to see it, click to look through its pages.</p></div>
+    <p class="lede">Four years in Canterbury High School's Visual Arts program, in sixteen works. Most of them come back to the same thing: tying my love of music into my art. Pick a work to read every page of it, write-ups included.</p></div>
   <div class="ar-works">
-    <ol class="ar-list">${WORKS.map(([t, m, y, p], i) => `<li class="pg">${go(pf(p[0]), t.replace(/[“”]/g, ""), "ar-row", `<span class="ar-n">${String(i + 1).padStart(2, "0")}</span><span class="ar-t">${t}<small>${m}</small></span><span class="ar-y">${y}</span>`)}${hid(p.slice(1).map(pf), t.replace(/[“”]/g, ""))}</li>`).join("")}</ol>
-    <div class="ar-pv" aria-hidden="true"><img src="${pf(WORKS[0][3][0])}" alt=""><p class="ar-pv-c">${WORKS[0][0]}</p></div>
+    <ol class="ar-list">${WORKS.map(([t, m, y, p], i) => `<li><button class="ar-row" type="button" data-t="${esc(t.replace(/[“”]/g, ""))}" data-pages="${p.map(pf).join(" ")}"><span class="ar-n">${String(i + 1).padStart(2, "0")}</span><span class="ar-t">${t}<small>${m}${p.length > 1 ? ` · ${p.length} pages` : ""}</small></span><span class="ar-y">${y}</span></button></li>`).join("")}
+      <li><button class="ar-row" type="button" data-t="Visual arts portfolio, 2025" data-pages="${rng(1, 29).map(pf).join(" ")}"><span class="ar-n">★</span><span class="ar-t">The whole portfolio<small>All 29 pages, start to finish</small></span><span class="ar-y">2025</span></button></li></ol>
+    <div class="pv ar-pv" role="group" aria-label="Portfolio reader" data-t="${esc(WORKS[0][0].replace(/[“”]/g, ""))}" data-pages="${WORKS[0][3].map(pf).join(" ")}"></div>
   </div>
-  <div class="pg ar-all">${go(pf(1), "Visual arts portfolio, page 1", "pill ar-flip", "Flip through all 29 pages")}${hid(rng(2, 29).map(pf), "Visual arts portfolio")}</div>
-  <blockquote class="ms-quote ar-q">“I wasn't really sure who I wanted to be as an artist until I found ways to tie my passion for music into my love for art.” <cite>From my farewell bio</cite></blockquote>
+  <blockquote class="ms-quote ar-q">“I was torn between naming it something to help others interpret my concept, versus naming something truly meaningful to myself.” <cite>On naming “Knight of Cydonia”</cite></blockquote>
 </section>`;
 
 const POST = [["posters", 1, "Sloth poster: Speed doesn't matter, any progress is good progress, with a crisis line"], ["posters", 2, "Tortoise poster: Speed doesn't matter, any progress is good progress, with the student wellness centre"], ["posters", 3, "Slug poster: Speed doesn't matter, any progress is good progress, with a free counselling app"]];
@@ -48,7 +47,7 @@ const posters = `<section class="ar-sec" id="posters" aria-labelledby="h-posters
     <p><b>Plus one:</b> “It's okay not to be okay.” Two birds on barbed wire, and the 988 line along the bottom.</p></div>
 </section>`;
 
-const photoSet = (f, n, alt) => rng(1, n).map(i => go(im(f, i), `${alt} ${i}`, "ar-ph")).join("");
+const photoSet = (f, n, alt, skip = []) => rng(1, n).filter(i => !skip.includes(i)).map(i => go(im(f, i), `${alt} ${i}`, "ar-ph")).join("");
 const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-photo">
   <div class="ar-hd"><p class="k">03 · photography</p><h2 class="tab-h" id="h-photo">Photography</h2></div>
   <div class="ar-sub"><h3 class="ms-h">The White Rooms <small>concert</small></h3><p>Shooting the band live, under chandeliers and stage light. The band shared the photos on their own Instagram.</p>
@@ -56,7 +55,7 @@ const photos = `<section class="ar-sec" id="photography" aria-labelledby="h-phot
   <div class="ar-sub"><h3 class="ms-h">Kimonoir <small>brand shoot</small></h3><p>A night shoot for Kimonoir's jackets, lit by neon signs, drive-thru windows and a tiki bar.</p>
     <div class="pg ar-mason">${photoSet("photos", 22, "Kimonoir brand shoot photo")}</div></div>
   <div class="ar-sub"><h3 class="ms-h">Travel and everyday</h3>
-    <div class="pg ar-mason">${photoSet("poo", 8, "Travel photo")}</div></div>
+    <div class="pg ar-mason">${photoSet("poo", 8, "Travel photo", [6])}</div></div>
 </section>`;
 
 const ZO = [7, 1, 2, 3, 4, 5, 6, 8];

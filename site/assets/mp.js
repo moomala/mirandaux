@@ -461,13 +461,14 @@ function artInline(C) {
   <div class="wrap ar">${window.MP_ART}</div>`;
   plates(); tact(main); lightbox();
   $$(".cat-h, .ar .tab-h", main).forEach(h => wake(h));
-  // the works index: hovering or focusing a row swaps the preview beside it
-  const pv = $(".ar-pv img", main), cap = $(".ar-pv-c", main);
-  $$(".ar-row", main).forEach(b => { const show = () => { if (pv.getAttribute("src") === b.dataset.src) return;
-      $$(".ar-row", main).forEach(r => r.toggleAttribute("aria-current", r === b));
-      pv.classList.remove("in"); void pv.offsetWidth; pv.src = b.dataset.src; pv.classList.add("in"); cap.innerHTML = $(".ar-t", b).firstChild.textContent; };
-    b.addEventListener("pointerenter", show); b.addEventListener("focus", show); });
-  $(".ar-row", main)?.toggleAttribute("aria-current", true);
+  // the works index: choosing a row opens every page of that work in the reader beside it
+  const pv = $(".ar-pv", main); if (!pv) return;
+  initPV(pv);
+  const rows = $$(".ar-row", main);
+  rows.forEach(b => b.onclick = () => { if (b.hasAttribute("aria-current")) return;
+    rows.forEach(r => r.toggleAttribute("aria-current", r === b)); pv._set(b.dataset.pages.split(" "), b.dataset.t);
+    if (pv.getBoundingClientRect().top > innerHeight * .6) pv.scrollIntoView({ block: "nearest" }); });   // on narrow screens the reader sits below the list
+  rows[0]?.toggleAttribute("aria-current", true);
 }
 function card(it, C) {
   const n = it.parts ? it.parts.length : 0;
@@ -610,14 +611,31 @@ function initTL(root, T) {
   render();
 }
 /* paged document viewer (work.js doc()): scroll-snap track, Back/Next, arrow keys, live page count */
+/* calm reader: one page at a time, pages swap instantly (no sliding), a strip of every page to jump to, full screen on demand.
+   Built from data-pages (space-separated image paths) and data-t (title); v._set(pages, title) swaps in another document. */
 function initPV(v) {
-  const tr = $(".pv-track", v), n = $$(".pv-p", v).length, cnt = $(".pv-n", v), bt = $$(".pv-nav [data-d]", v);
-  const cur = () => Math.round(tr.scrollLeft / tr.clientWidth);
-  const render = () => { const i = Math.min(n - 1, Math.max(0, cur())); cnt.textContent = `${i + 1} / ${n}`; bt[0].disabled = i === 0; bt[1].disabled = i === n - 1; };
-  const go = i => tr.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * tr.clientWidth, behavior: RM ? "auto" : "smooth" });
-  bt.forEach(b => b.onclick = () => go(cur() + +b.dataset.d));
-  tr.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(cur() + d); } });
-  tr.addEventListener("scroll", render, { passive: true }); render();
+  const note = $(".pv-note", v)?.outerHTML || "";
+  v._set = (pages, t) => {
+    const n = pages.length; let i = 0;
+    v.innerHTML = `<div class="pv-top"><p class="pv-t">${esc(t)}</p>${n > 1 ? `<span class="pv-n" aria-live="polite"></span>
+        <div class="pv-nav"><button class="pill" type="button" data-d="-1" aria-label="Previous page">←</button><button class="pill" type="button" data-d="1" aria-label="Next page">→</button></div>` : ""}
+        <button class="pill pv-fs" type="button">Full screen</button></div>
+      <button class="pv-stage" type="button" aria-label="Open this page full screen"><img alt=""></button>
+      ${n > 1 ? `<div class="pv-th" aria-label="All pages">${pages.map((s, k) => `<button type="button" data-k="${k}" aria-label="Page ${k + 1}"><img src="${s}" alt="" loading="lazy" decoding="async"><span>${k + 1}</span></button>`).join("")}</div>` : ""}
+      <div hidden>${pages.map((s, k) => `<button class="lb-go" type="button" data-src="${s}" hidden><img alt="${esc(t)}, page ${k + 1}"></button>`).join("")}</div>${note}`;
+    const img = $(".pv-stage img", v), cnt = $(".pv-n", v), bt = $$(".pv-nav button", v), th = $$(".pv-th button", v), lb = $$(".lb-go", v);
+    const go = k => { i = Math.max(0, Math.min(n - 1, k)); img.src = pages[i]; img.alt = `${t}, page ${i + 1}`;
+      if (n > 1) { cnt.textContent = `Page ${i + 1} of ${n}`; bt[0].disabled = !i; bt[1].disabled = i === n - 1;
+        th.forEach((b, j) => b.toggleAttribute("aria-current", j === i)); const c = th[i], s = c.parentElement;   // keep the current thumb in view, without moving the page
+        if (c.offsetLeft < s.scrollLeft || c.offsetLeft + c.offsetWidth > s.scrollLeft + s.clientWidth) s.scrollLeft = c.offsetLeft - s.clientWidth / 2 + c.offsetWidth / 2;
+        if (pages[i + 1]) new Image().src = pages[i + 1]; } };
+    bt.forEach(b => b.onclick = () => go(i + +b.dataset.d));
+    th.forEach(b => b.onclick = () => go(+b.dataset.k));
+    $(".pv-stage", v).onclick = $(".pv-fs", v).onclick = () => lb[i].click();
+    v.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && n > 1 && !e.target.closest(".lb")) { e.preventDefault(); go(i + d); } };
+    lightbox(); go(0);
+  };
+  v._set(v.dataset.pages.split(" "), v.dataset.t || "");
 }
 /* one shared full-size viewer for every .lb-go button; Back/Next and arrow keys step through the same document or grid */
 function lightbox() {
