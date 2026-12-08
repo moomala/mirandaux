@@ -7,17 +7,20 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
 <!-- absolute paths: Cloudflare serves this page at any missing URL, however deep -->
-<link rel="stylesheet" href="/assets/logo.css"><link rel="stylesheet" href="/assets/mp.css"><link rel="stylesheet" href="/assets/ocean.css">
+<link rel="stylesheet" href="/assets/tailwind.css"><link rel="stylesheet" href="/assets/logo.css"><link rel="stylesheet" href="/assets/mp.css"><link rel="stylesheet" href="/assets/ocean.css">
 <style>
   body{min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;text-align:center}
   h1{font:750 clamp(88px,20vw,180px)/1 var(--disp);font-stretch:82%;letter-spacing:-.03em;color:var(--accent)}
   .lede{margin-bottom:12px}
   .btn{justify-self:center}
+  main{display:contents}
 </style>
 </head>
 <body>
-  <h1>404</h1>
-  <p class="lede">This page doesn't exist.</p>
-  <a class="btn solid" href="/">Back to the home page</a>
+  <main>
+    <h1>404</h1>
+    <p class="lede">This page doesn't exist.</p>
+    <a class="btn solid" href="/">Back to the home page</a>
+  </main>
 </body>
 </html>

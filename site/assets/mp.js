@@ -532,8 +532,8 @@ const SKILLS = [
   ["People", ["Presentation skills", "People skills"]]
 ];
 /* skills sit in a tinted box beside the last cards on Projects, filling the row */
-const skillsBox = () => `<aside class="sk" aria-labelledby="sk-h"><p class="k">what I work with</p><h3 id="sk-h">Skills</h3>${SKILLS.map(([g, l]) =>
-  `<div class="sk-g"><p class="k">${g}</p><ul>${l.map(s => `<li class="chip">${s}</li>`).join("")}</ul></div>`).join("")}</aside>`;
+const skillsBox = () => `<section class="sk" aria-labelledby="sk-h"><p class="k">what I work with</p><h3 id="sk-h">Skills</h3>${SKILLS.map(([g, l]) =>
+  `<div class="sk-g"><p class="k">${g}</p><ul>${l.map(s => `<li class="chip">${s}</li>`).join("")}</ul></div>`).join("")}</section>`;
 function category(cat) {
   const C = CATS[cat]; chrome(cat);
   if (cat === "ai") return aiInline();

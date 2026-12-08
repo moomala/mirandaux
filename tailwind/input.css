@@ -1,0 +1,6 @@
+/* Tailwind v4 without preflight or base styles, so existing page styles are untouched.
+   Theme variables are referenced only, not emitted to :root. */
+@import "tailwindcss/theme.css" layer(theme) theme(reference);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../site";
+@source not "../site/assets/edge-prof";

@@ -1,3 +1,4 @@
 site/assets/edge-prof/
 node_modules/
 .env*
+site/assets/tailwind.css
