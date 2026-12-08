@@ -74,9 +74,6 @@
 .gauge .m{position:absolute;right:1px;top:calc(100% + 14px);writing-mode:vertical-rl;font:500 12px/1 var(--mono);color:var(--dim);white-space:nowrap}
 .gauge .m b{color:var(--accent);font-weight:500;font-variant-numeric:tabular-nums}
 
-/* header wake sits under the name and nav */
-.top{isolation:isolate}.topfx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-
 /* ---------- process: a rail that fills as you scroll ---------- */
 .how{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:start}
 .how-h{grid-column:1/-1}.how-h .lede{margin-top:16px;max-width:52ch}
@@ -326,7 +323,8 @@ const JF = [[.78, .34, 0, 1], [.62, .62, 2.2, 1], [.08, .1, 1.1, .5], [.33, .07,
 const jelly = (u, v, t, o) => { for (const [hx, hy, ph, s0] of JF) { const s = s0 * JS;   // JS: shrunk on touch screens, like the fish
     const c = ((t + ph) / 2.8) % 1, sq = c < .25 ? Math.sin(c / .25 * Math.PI / 2) : Math.cos((c - .25) / .75 * Math.PI / 2) ** 2,   // squeeze fast, relax slowly
       lift = c < .3 ? ease(c / .3) : 1 - (c - .3) / .7;   // each pulse jets it up a little, then it sinks back
-    const jx = (hx + .06 * Math.sin(t * .07 + ph) + .015 * Math.sin(t * .19 + ph * 2)) * o.a, jy = hy + .06 * Math.sin(t * .09 + ph) - .03 * lift,
+    // each wanders its own loop around its home (two slow sines that never quite repeat), and every pulse jets it up
+    const jx = (hx + .15 * Math.sin(t * .11 + ph) + .05 * Math.sin(t * .29 + ph * 2)) * o.a, jy = Math.max(.08, hy + .1 * Math.sin(t * .15 + ph * 1.3) + .03 * Math.sin(t * .41 + ph)) - .05 * lift,
       r = .085 * s * (1 - .14 * sq), rh = r * .75 * (1 + .25 * sq), x = u * o.a - jx, y = v - jy, tl = .2 * s;
     if (Math.abs(x) > .1 * s || y < -rh || y > tl) continue;
     if (y < 0 && (x / r) ** 2 + (y / rh) ** 2 < 1) return ((x / r) ** 2 + (y / rh) ** 2 > .6 ? .85 : .45) * (.55 + .45 * s0);   // small ones sit further back, dimmer
@@ -454,10 +452,6 @@ wakeCard(dI, SH.graph);       // AI Usage: a calm network of nodes
     if (l > .78) o.c = 1; return val > .08 ? val : 0; }, () => 0);
   Object.assign(pg, { cw: 3.6, ch: 5.4, fps: 30 }); pg.size(); }
 
-/* the header gets the same wake, much fainter: a ripple of light behind the name and nav as you pass over them */
-$(".top").insertAdjacentHTML("afterbegin", '<canvas class="topfx" aria-hidden="true"></canvas>');
-const topG = grid($(".topfx"), () => 0, { host: $(".top"), idle: .5, ramp: " ..,:-~=+*oO" });
-wakeCard(topG, () => 0, () => 0); { const wf = topG.fn; topG.fn = (u, v, t, o) => wf(u, v, t, o) * .3; }
 
 /* ---- dive log: A Journey Through Tides to UX. Mood drawn as depth; the stops sit on the curve, the entry below tells that part ---- */
 const STORY = [
