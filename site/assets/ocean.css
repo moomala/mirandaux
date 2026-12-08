@@ -85,8 +85,8 @@ main,.foot{position:relative;z-index:1}
 /* the drawing is a short band, quiet until hover: the words lead */
 .cat-projects .card .pl{aspect-ratio:auto;height:120px;overflow:hidden}
 /* a fragment of the project's own work fills the top, sunk into the water; the ASCII shimmer plays over it and it surfaces on hover */
-.card .pl-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.6) brightness(.42);transform:scale(1.04);transition:filter .35s,transform .6s var(--out)}
-.card:hover .pl-img,.card:focus-visible .pl-img{filter:none;transform:none}
+.card .pl-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.6) brightness(.42);transform:scale(calc(var(--z,1) * 1.04));transition:filter .35s,transform .6s var(--out)}
+.card:hover .pl-img,.card:focus-visible .pl-img{filter:none;transform:scale(var(--z,1))}   /* --z: crops past white margins baked into an image */
 .card .pl-img+canvas{mix-blend-mode:screen}.cat-projects .card .pl canvas{opacity:.45;transition:opacity .3s}.cat-projects .card:hover .pl canvas{opacity:1}
 .cat-projects .card .b{padding:18px 20px 20px;gap:8px}.cat-projects .card p{font-size:15px;color:var(--dim)}
 @media (max-width:900px){.cat-projects .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}

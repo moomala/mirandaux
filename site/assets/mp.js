@@ -19,14 +19,14 @@ const CATS = {
     lede: "How I think: research, flows, prototypes, and the reasons behind every decision.",
     tabs: [
       { name: "UX", groups: [{ name: "Case studies", items: [
-        { id: "design-thinking", img: "design-thinking/dt1-01", pos: "82% 62%", t: "Design Thinking", sub: "Laurier onboarding · client project", summary: "Research, ideation and a tested prototype to make student onboarding less overwhelming.", parts: [["Design Thinking Deliverable 1", "html"], ["Design Thinking Deliverable 2", "html"], ["Design Thinking Deliverable 3", "html"]] },
-        { id: "service-blueprint", img: "service-blueprint/sb-09", pos: "center 45%", t: "Service Blueprint", sub: "Service design · independent", summary: "Mapping a tattoo and piercing studio from first browse to long-term healing.", parts: [["The blueprint", "html"]] },
+        { id: "design-thinking", img: "design-thinking/dt1-01", pos: "82% 48%", t: "Design Thinking", sub: "Laurier onboarding · client project", summary: "Research, ideation and a tested prototype to make student onboarding less overwhelming.", parts: [["Design Thinking Deliverable 1", "html"], ["Design Thinking Deliverable 2", "html"], ["Design Thinking Deliverable 3", "html"]] },
+        { id: "service-blueprint", img: "service-blueprint/sb-21", pos: "center 30%", t: "Service Blueprint", sub: "Service design · independent", summary: "Mapping a tattoo and piercing studio from first browse to long-term healing.", parts: [["The blueprint", "html"]] },
         { id: "butterco", img: "butterco/billboard", pos: "center 55%", t: "ButterCo", sub: "UX strategy · restaurant concepts", summary: "A gym café redesign and Sprout Cafe, a healthy café for students.", parts: [["Project 1: Gym Café Redesign", "html"], ["Interview guide", "html"], ["Project 2: Sprout Cafe", "html"]] },
         { id: "makerlab-1", img: "makerlab/ml1-sketches", pos: "center 40%", t: "MakerLab 1", sub: "Maker lab · compostable grocery box", summary: "An accessible grocery box that rolls, opens easily and composts.", parts: [["Brief", "html"], ["Write-up", "html"], ["Reflection", "html"], ["Presentation", "html"]] },
-        { id: "makerlab-2", img: "makerlab/ml2-sketch", pos: "center 45%", t: "MakerLab 2", sub: "Maker lab · planter and bee habitat", summary: "A modular, open-source windowsill planter with a hive in its base.", parts: [["Write-up", "html"], ["Presentation", "html"]] },
-        { id: "info-design", img: "info-design/id3-site-01", pos: "center 30%", t: "Info Design", sub: "Makerspace station redesign", summary: "A persona, signage and a station website for the MDC110 Makerspace UX Lab.", parts: [["User persona", "html"], ["Info Design 1", "html"], ["Info Design 2", "html"], ["Info Design 3", "html"], ["Final presentation", "html"]] }] }] },
+        { id: "makerlab-2", img: "makerlab/ml2-sketch", pos: "center 10%", t: "MakerLab 2", sub: "Maker lab · planter and bee habitat", summary: "A modular, open-source windowsill planter with a hive in its base.", parts: [["Write-up", "html"], ["Presentation", "html"]] },
+        { id: "info-design", img: "info-design/id3-parta-02-t", pos: "center 38%", zoom: 1.16, t: "Info Design", sub: "Makerspace station redesign", summary: "A persona, signage and a station website for the MDC110 Makerspace UX Lab.", parts: [["User persona", "html"], ["Info Design 1", "html"], ["Info Design 2", "html"], ["Info Design 3", "html"], ["Final presentation", "html"]] }] }] },
       { name: "Other", groups: [{ name: "Game", items: [
-        { id: "game", img: "game/photo-01", pos: "center 55%", t: "Hiraeth", sub: "Card game · forgetting", summary: "A solo card game about holding on to one memory while the rest slip away.", parts: [["About the game", "html"], ["Digital cards", "html"], ["Rulebook", "html"], ["Final photos", "html"]] }] }] }] },
+        { id: "game", img: "game/photo-04", pos: "center 45%", t: "Hiraeth", sub: "Card game · forgetting", summary: "A solo card game about holding on to one memory while the rest slip away.", parts: [["About the game", "html"], ["Digital cards", "html"], ["Rulebook", "html"], ["Final photos", "html"]] }] }] }] },
   art: { href: "art.html", title: "Art", short: "Art", shape: "brush",
     lede: "Where I started: visual arts, graphic design and photography.",
     tabs: [
@@ -594,7 +594,7 @@ function book(el) {
 }
 function card(it, C) {
   const n = it.parts ? it.parts.length : 0;
-  return `<a class="card tact" href="project.html?p=${it.id}"><div class="pl">${it.img ? `<img class="pl-img" src="assets/work/${it.img}.webp" alt="" loading="lazy" decoding="async" style="object-position:${it.pos || "center"}">` : ""}<canvas class="plate" data-shape="${C.shape}" data-seed="${seedOf(it.id)}" aria-hidden="true"></canvas>
+  return `<a class="card tact" href="project.html?p=${it.id}"><div class="pl">${it.img ? `<img class="pl-img" src="assets/work/${it.img}.webp" alt="" loading="lazy" decoding="async" style="object-position:${it.pos || "center"}${it.zoom ? `;--z:${it.zoom}` : ""}">` : ""}<canvas class="plate" data-shape="${C.shape}" data-seed="${seedOf(it.id)}" aria-hidden="true"></canvas>
     ${it.summary ? "" : `<span class="ph-badge">image placeholder</span>`}</div>
     <div class="b"><span class="k">${esc(it.sub || it.group)}${n ? ` · ${n} parts` : ""}</span><h3>${esc(it.t)}</h3>
     ${it.summary ? `<p>${esc(it.summary)}</p>` : `<p class="ph-t">One-line summary</p>`}<span class="go">Open <i>→</i></span></div></a>`;
