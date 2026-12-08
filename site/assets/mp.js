@@ -455,19 +455,19 @@ function heroFx(sec, cat) {
     for (let k = 0; k < 12; k++) SEA.BU.push({ x: e.clientX + (Math.random() - .5) * 60, y: e.clientY + (Math.random() - .5) * 20, v: .07 + Math.random() * .12, k: k * 1.3, t0: performance.now() }); });
 }
 /* ================= CHROME: nav and footer ================= */
-/* navJelly: little ASCII jellyfish for the nav bar, drawn as 6×4-cell sprites so they read in a ~6-row bar.
-   Each squeezes (narrow bell, jets up a row), relaxes and sinks back, sways its tentacles, and drifts sideways, wrapping round.
-   [home x, phase, speed]. Values over 1 because the bar's idle light halves them. */
-const NJ = [[.1, 0, 1], [.29, 2.1, .8], [.5, 4.3, 1.1], [.69, 1.4, .85], [.88, 3.2, .95]];
-const JR = [[" .--. ", "(    )", " )||( ", " ' '' "], ["  __  ", " (  ) ", " )||( ", "  ''  "]];   // relaxed, squeezed
-const navJelly = (u, v, t, o) => { const { cols, rows } = o.g;
-  for (const [hx, ph, sp] of NJ) {
-    const c = ((t + ph) / 3) % 1;   // a quick squeeze, then a long relax
-    const ci = Math.round(((hx + t * .005 * sp) % 1.1 - .05) * cols) - 3, cj = Math.round(rows / 2) - 2 - (c < .45 ? 1 : 0);
-    const dx = o.i - ci, dy = o.j - cj; if (dx < -1 || dx > 6 || dy < 0 || dy > 3) continue;
-    const ch = JR[c < .2 ? 1 : 0][dy][dx - (dy > 1 && Math.sin(t * 2.4 + ph + dy) > 0 ? 1 : 0)];   // tentacle rows sway a cell side to side
-    if (!ch || ch === " ") continue;
-    o.gl = ch; if (dy < 2) { o.c = 1; return 1.6; } return 1.1; }
+/* navJelly: the homepage's jellyfish, drawn the same way (bright-rimmed bell, dim inside, five swaying tentacles) but sized in
+   pixels to fit the ~57px bar. Each pulses (squeeze fast, relax slowly, a little jet up each time) and drifts slowly sideways,
+   wrapping round. [home x, phase, size] */
+const NJ = [[.12, 0, 1], [.35, 2.2, .8], [.57, 1.1, .9], [.79, 3.4, .75], [.97, .7, .85]];
+const navJelly = (u, v, t, o) => { const X = u * o.W, Y = v * o.H, tw = o.cu * o.W * .5;
+  for (const [hx, ph, s] of NJ) {
+    const c = ((t + ph) / 2.8) % 1, sq = c < .25 ? Math.sin(c / .25 * Math.PI / 2) : Math.cos((c - .25) / .75 * Math.PI / 2) ** 2,
+      lift = c < .3 ? ease(c / .3) : 1 - (c - .3) / .7;
+    const jx = ((hx + .01 * t * s + .03 * Math.sin(t * .3 + ph)) % 1.1 - .05) * o.W, jy = o.H * .42 + 3 * Math.sin(t * .5 + ph) - 4 * lift;
+    const r = 22 * s * (1 - .14 * sq), rh = r * .75 * (1 + .25 * sq), x = X - jx, y = Y - jy, tl = 30 * s;
+    if (Math.abs(x) > r * 1.2 || y < -rh || y > tl) continue;
+    if (y < 0) { const e = (x / r) ** 2 + (y / rh) ** 2; if (e < 1) return (e > .35 ? .85 : .45) * (.55 + .45 * s); continue; }   // a wider rim than the big ones, or a bell this small is all inside
+    for (let q = -2; q <= 2; q++) if (Math.abs(x - q * r * .38 - 3 * s * Math.sin(y * .25 / s - t * 3 + q)) < tw) return .6 * (1 - y / tl) * (.55 + .45 * s); }
   return 0; };
 const home = () => "index.html";
 function chrome(cur) {
@@ -478,17 +478,16 @@ function chrome(cur) {
   // anchored nav: solid once you leave the very top; --hh keeps anchors and sticky panels clear of it
   const bar = () => { top.classList.toggle("on", scrollY > 24); document.documentElement.style.setProperty("--hh", top.offsetHeight + "px"); };
   addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar); bar();
-  // the bar is water too: a faint wake as you pass over it, and once it's solid, small jellyfish drift through it
+  // the bar is water too: a faint wake as you pass over it, and once it's solid, jellyfish drift through it (dimmed behind the words)
   top.insertAdjacentHTML("afterbegin", '<canvas class="topfx" aria-hidden="true"></canvas>');
-  const tg = grid($(".topfx", top), () => 0, { host: top, idle: .5, ramp: " ..,:-~=+*oO" });
+  const tg = grid($(".topfx", top), () => 0, { host: top, idle: 1, ramp: " ..,:-~=+*oO" });
   wakeCard(tg, () => 0, () => 0); tg.fps = 30;
-  let J = 0, TX = []; const wf = tg.fn, wp = tg.pre, words = [...$$("a", top)];
-  // a jelly passing behind the name or a link fades back, so the words stay easy to read
-  const jl = (u, v, t, o) => { const j = navJelly(u, v, t, o); if (!j) return 0; const x = u * o.W; return j * J * (TX.some(([a, b]) => x > a && x < b) ? .35 : 1); };
+  let J = 0, TX = []; const wf = tg.fn, wp = tg.pre, words = $$("a", top);
+  const jl = (u, v, t, o) => { const j = navJelly(u, v, t, o); if (!j) return 0; const x = u * o.W; return j * J * .6 * (TX.some(([a, b]) => x > a && x < b) ? .35 : 1); };
   tg.fn = (u, v, t, o) => J > .05 && jl(u, v, t, o) || wf(u, v, t, o) * .3;
   tg.pre = (t, g) => { wp(t, g); J += ((top.classList.contains("on") ? 1 : 0) - J) * .08;
     const l = top.getBoundingClientRect().left; TX = words.map(a => { const r = a.getBoundingClientRect(); return [r.left - l - 4, r.right - l + 4]; }); };
-  const f = document.createElement("footer"); f.className = "foot"; f.id = "contact";
+  const f =document.createElement("footer"); f.className = "foot"; f.id = "contact";
   f.innerHTML = `<div><p class="eyebrow"><span class="mk"></span> contact</p>
       <p class="say">Say hi. <a href="mailto:miranda.priatel@gmail.com">Contact me</a></p>
       <nav class="fnav" aria-label="Keep exploring"><span>Keep exploring</span>${ORDER.map(c => `<a class="pill" href="${CATS[c].href}"${c === cur ? ' aria-current="page"' : ""}>${CATS[c].title} <i aria-hidden="true">→</i></a>`).join("")}</nav></div>

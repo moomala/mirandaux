@@ -18,8 +18,7 @@ body,.btn,.top nav a,.door .go,.card .go,.chip,.tl h4{font-family:var(--disp)}
 html{scroll-padding-top:calc(var(--hh,72px) + 12px)}
 .top{position:fixed;isolation:isolate;transition:background-color .3s,box-shadow .3s,border-color .3s;border-bottom:1px solid transparent}
 .topfx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-/* the same water as the very top of the page: the surface colour with its sunlight */
-.top.on{background:radial-gradient(90% 46rem at 72% -8rem in oklch,oklch(.62 .09 200 / .5),transparent 70%) no-repeat,var(--top);border-bottom-color:var(--line);box-shadow:0 10px 30px -14px #000;padding-top:10px;padding-bottom:10px}
+.top.on{background:oklch(.3 .06 212);border-bottom-color:var(--line);box-shadow:0 10px 30px -14px #000;padding-top:10px;padding-bottom:10px}
 .top .brand .mk{transition:transform .6s var(--spring),font-size .3s}.top.on .brand .mk{font-size:24px}
 /* phones: once scrolled, the star alone stands for home so the bar is one short row */
 @media (max-width:600px){.top.on{flex-wrap:nowrap;gap:6px}.top.on .brand>span:not(.mk){display:none}.top.on nav{flex-wrap:nowrap;gap:0}.top.on nav a{padding:9px 8px}}
