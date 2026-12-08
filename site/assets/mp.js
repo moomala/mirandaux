@@ -251,16 +251,16 @@ const SH = {
         let val = lit(d) * (.78 + .22 * Math.sin(q * 50 - t * 1.2)) * (k === 1 ? .9 : .66);   // light runs softly along the line
         const head = p < 1 ? Math.max(0, 1 - (p - q) / .06) : 0;   // the pen tip glows and leaves a warm trail
         if (head) { val = Math.max(val, lit(d * .55) * (.5 + .5 * head)); if (head > .3 && d < G * .8) warm = 1; }
-        if (val > best) { best = val; o.c = 0; } }
+        if (val > best) { best = val; o.c = k === 1 ? 1 : 0; } }
       if (k && X > r * 2 && X < W - r * 2 && Y > r * 2 && Y < h - r * 2) {
         const c = p;   // its content goes and comes with it
         if (k === 2) { const x0 = x * o.a, x1 = (x + w) * o.a;   // the image placeholder: its cross draws corner to corner
           const d = Math.min(segD(X0, v, x0, y, x0 + (x1 - x0) * c, y + h * c), segD(X0, v, x0, y + h, x0 + (x1 - x0) * c, y + h - h * c));
-          best = Math.max(best, lit(d * 1.4) * .5); }
+          const val = lit(d * 1.4) * .5; if (val > best) { best = val; o.c = 1; } }
         else for (const rr of k === 1 ? [.5] : [.33, .55, .77]) { const ly = Y - h * rr - .012 * Math.sin(X * 6 + t * .5 + rr * 9) - .005 * Math.sin(X * 15 - t * .7);   // copy lines roll like slow swell
-          if (X < (W - 4 * r) * c * (rr === .77 ? .55 : .85)) { const val = lit(Math.abs(ly) * 1.6) * .48; if (val > best) { best = val; o.c = 0; } } } }
+          if (X < (W - 4 * r) * c * (rr === .77 ? .55 : .85)) { const val = lit(Math.abs(ly) * 1.6) * .48; if (val > best) { best = val; o.c = 1; } } } }
     }
-    o.c = 0; return Math.min(.8, best * fade); },   // all teal, never the near-white top of the ramp
+    return Math.min(o.c ? .68 : .8, best * fade); },   // outlines teal, contents sea-glow green; both stop short of the near-white top
   strokes(u, v, t, o) { const val = SH.brush(u, v, t, o); return val > .1 ? val * .6 : 0; }   // Art door: the brush strokes, calmer
 };
 const dirGl = (dx, dy) => "-\\|/"[Math.round((Math.atan2(dy, dx) % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4];   // line character for a direction (y down)
