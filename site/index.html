@@ -166,7 +166,7 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 @media (max-width:820px){.about,.how,.hd{grid-template-columns:1fr}
   /* no room beside the steps: the scene rides pinned above them instead, swapping as each step reaches the reading line */
   /* a full-width band in the page's own colour at this depth (--band, set on scroll), so the steps slide fully out of sight under it and fade at its edge */
-  .how-l{position:sticky;top:0;z-index:3;align-self:start;margin:0 calc(-1 * var(--gut)) 0 calc(-1 * var(--pad));padding:14px var(--gut) 16px var(--pad);background:var(--band,var(--mid))}
+  .how-l{position:sticky;top:var(--hh,0px);z-index:3;align-self:start;margin:0 calc(-1 * var(--gut)) 0 calc(-1 * var(--pad));padding:14px var(--gut) 16px var(--pad);background:var(--band,var(--mid))}
   .how-l::after{content:"";position:absolute;left:0;right:0;top:100%;height:36px;background:linear-gradient(var(--band,var(--mid)),transparent);pointer-events:none}
   .scene{background:var(--deep)}.scene canvas{height:150px}
   .hin{grid-template-columns:1fr;padding-top:150px}.tankbar{grid-column:1;justify-self:stretch;justify-content:space-between;margin-top:min(34vw,150px)}.tankbar .tip{white-space:normal}

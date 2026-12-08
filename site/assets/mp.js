@@ -461,6 +461,9 @@ function chrome(cur) {
   top.innerHTML = `<a class="brand" href="${home()}" aria-label="Miranda Priatel, home"><span class="mk"></span><span>miranda priatel</span></a>
     <nav aria-label="Main">${ORDER.map(c => `<a href="${CATS[c].href}"${c === cur ? ' aria-current="page"' : ""}>${CATS[c].title}</a>`).join("")}<a href="#contact">Contact</a></nav>`;
   document.body.prepend(top);
+  // anchored nav: solid once you leave the very top; --hh keeps anchors and sticky panels clear of it
+  const bar = () => { top.classList.toggle("on", scrollY > 24); document.documentElement.style.setProperty("--hh", top.offsetHeight + "px"); };
+  addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar); bar();
   const f = document.createElement("footer"); f.className = "foot"; f.id = "contact";
   f.innerHTML = `<div><p class="eyebrow"><span class="mk"></span> contact</p>
       <p class="say">Say hi. <a href="mailto:miranda.priatel@gmail.com">Contact me</a></p>

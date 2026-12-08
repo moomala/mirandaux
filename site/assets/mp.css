@@ -126,7 +126,7 @@ html.ready .rise.d1{transition-delay:.15s}html.ready .rise.d2{transition-delay:.
 .ph canvas{position:absolute;inset:0}
 .ph span{position:absolute;left:12px;bottom:12px;font:500 12px/1 var(--disp);color:var(--dim);background:rgba(12,9,7,.85);padding:7px 9px;border-radius:999px}
 .p-body{display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px;padding-top:56px;padding-bottom:80px}
-.toc{position:sticky;top:24px;align-self:start;display:grid;grid-template-columns:2px 1fr;gap:6px 14px}
+.toc{position:sticky;top:calc(var(--hh,72px) + 16px);align-self:start;display:grid;grid-template-columns:2px 1fr;gap:6px 14px}
 .toc .k{grid-column:1/-1}
 .toc ol{grid-column:2;grid-row:2;list-style:none;display:grid;gap:2px}
 .toc a{display:block;font-size:14px;color:var(--dim);padding:6px 0;transition:color .2s,transform .3s var(--spring)}

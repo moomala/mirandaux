@@ -13,6 +13,14 @@ html{background:var(--abyss);scroll-behavior:smooth;color-scheme:dark}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body,.btn,.top nav a,.door .go,.card .go,.chip,.tl h4{font-family:var(--disp)}
 .brand{font:700 17px/1 var(--disp);letter-spacing:-.01em}
+/* the nav is anchored: clear over the top of each page, then a solid bar once you scroll, so the other sections are always one tap away.
+   --hh is its live height (set in mp.js chrome()); anchors and sticky panels sit below it */
+html{scroll-padding-top:calc(var(--hh,72px) + 12px)}
+.top{position:fixed;transition:background-color .3s,box-shadow .3s,border-color .3s;border-bottom:1px solid transparent}
+.top.on{background:oklch(.3 .06 212);border-bottom-color:var(--line);box-shadow:0 10px 30px -14px #000;padding-top:10px;padding-bottom:10px}
+.top .brand .mk{transition:transform .6s var(--spring),font-size .3s}.top.on .brand .mk{font-size:24px}
+/* phones: once scrolled, the star alone stands for home so the bar is one short row */
+@media (max-width:600px){.top.on{flex-wrap:nowrap;gap:6px}.top.on .brand>span:not(.mk){display:none}.top.on nav{flex-wrap:nowrap;gap:0}.top.on nav a{padding:9px 8px}}
 /* the descent: one gradient over the whole document, sunlight from the surface at the very top */
 body{font-size:17px;background:
   radial-gradient(90% 46rem at 72% -8rem in oklch,oklch(.62 .09 200 / .5),transparent 70%) no-repeat,
@@ -104,7 +112,7 @@ main,.foot{position:relative;z-index:1}
 .lb-go[hidden]{display:none}
 .ar{display:grid;gap:clamp(64px,9vw,120px);padding-bottom:40px}
 .ar-nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin-bottom:-40px}
-.ar-sec{display:grid;gap:26px;scroll-margin-top:140px}
+.ar-sec{display:grid;gap:26px;scroll-margin-top:12px}
 .ar-hd{display:grid;gap:10px;max-width:70ch}.ar-hd .tab-h{margin:0}
 .ar-hd .k{margin:0;opacity:.75}
 /* collapsible art sections: the whole header toggles; a labelled pill on the right says what a click does */
@@ -132,7 +140,7 @@ main,.foot{position:relative;z-index:1}
 .ar .ar-row{scroll-margin-top:16px}.ar-list .ar-pv{margin:4px 0 14px}
 .ar-n,.ar-y{font-variant-numeric:tabular-nums;opacity:.7;font-size:.9em}
 .ar-t{font:700 19px/1.2 var(--disp);display:grid;gap:3px}.ar-t small{font:400 14px/1.35 var(--disp);color:var(--dim)}
-.ar-pv{position:sticky;top:90px;margin-top:0}
+.ar-pv{position:sticky;top:calc(var(--hh,72px) + 16px);margin-top:0}
 .ar-q{max-width:60ch}.ar-q cite{display:block;margin-top:8px;font-style:normal;font-size:.85em;opacity:.7}
 /* posters: a slightly crooked row, tilting toward the cursor */
 .ar .ar-posters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:clamp(14px,2.5vw,34px);padding:10px 0}
@@ -177,8 +185,8 @@ main,.foot{position:relative;z-index:1}
 .ar-ph:hover img,.ar-ph:focus-visible img{filter:none;transform:scale(1.04)}
 .ar-ph:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* zine: why it looks the way it does, then a flip book (mp.js book()), then every page in a strip */
-.ar-intent{max-width:70ch;padding:16px 20px;border-left:3px solid var(--glow);border-radius:0 14px 14px 0;background:var(--tint)}
-.ar-intent p{margin:0}.ar-intent .k{color:var(--glow);margin-bottom:6px;font-size:.85em;letter-spacing:.04em}
+.ar-intent{max-width:70ch;padding:16px 20px;border-left:3px solid var(--accent);border-radius:0 14px 14px 0;background:var(--tint)}
+.ar-intent p{margin:0}.ar-intent .k{color:var(--accent);margin-bottom:6px;font-size:.85em;letter-spacing:.04em}
 .ar-book{width:min(860px,100%);margin:6px auto 0;display:grid;gap:14px;outline:none}
 .ar-book:focus-visible .bk-spread{outline:2px solid var(--accent);outline-offset:8px}
 .bk-spread{position:relative;display:grid;grid-template-columns:1fr 1fr;perspective:2400px;filter:drop-shadow(0 30px 40px rgb(0 0 0 / .55))}
