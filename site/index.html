@@ -130,7 +130,7 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 .facts{list-style:none;border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:8px}
 .facts li{position:relative;padding:16px 136px 18px 16px;border-radius:14px;transition:background-color .2s}
 .facts .toy{position:absolute;right:12px;top:12px;width:112px;height:calc(100% - 24px)}
-@media (max-width:520px){.facts li{padding-right:16px}.facts .toy{display:none}}   /* too tight beside the text; and phones have no hover */
+@media (max-width:600px){.facts li{padding-right:16px}.facts .toy{position:static;display:block;width:100%;height:84px;margin-top:10px}}   /* too tight beside the text: the toy plays underneath it instead */
 .facts li+li{border-top:1px solid var(--line)}
 .facts li:hover{background:var(--hover)}
 .facts b{display:block;font:750 23px/1.1 var(--disp);font-stretch:85%;margin-bottom:4px}
@@ -165,7 +165,10 @@ border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(-
 @media (max-width:900px){.gauge{right:6px;pointer-events:none}.gauge a span{display:none}}
 @media (max-width:820px){.about,.how,.hd{grid-template-columns:1fr}
   /* no room beside the steps: the scene rides pinned above them instead, swapping as each step reaches the reading line */
-  .how-l{position:sticky;top:12px;z-index:2;align-self:start}.scene{background:var(--deep);box-shadow:0 14px 30px -12px #000}.scene canvas{height:150px}
+  /* a full-width band in the page's own colour at this depth (--band, set on scroll), so the steps slide fully out of sight under it and fade at its edge */
+  .how-l{position:sticky;top:0;z-index:3;align-self:start;margin:0 calc(-1 * var(--gut)) 0 calc(-1 * var(--pad));padding:14px var(--gut) 16px var(--pad);background:var(--band,var(--mid))}
+  .how-l::after{content:"";position:absolute;left:0;right:0;top:100%;height:36px;background:linear-gradient(var(--band,var(--mid)),transparent);pointer-events:none}
+  .scene{background:var(--deep)}.scene canvas{height:150px}
   .hin{grid-template-columns:1fr;padding-top:150px}.tankbar{grid-column:1;justify-self:stretch;justify-content:space-between;margin-top:min(34vw,150px)}.tankbar .tip{white-space:normal}
   .hero2>canvas.fx{-webkit-mask-image:linear-gradient(180deg,rgb(0 0 0/.22) 0,rgb(0 0 0/.3) 45%,#000 68%);mask-image:linear-gradient(180deg,rgb(0 0 0/.22) 0,rgb(0 0 0/.3) 45%,#000 68%)}}
 @media (max-width:600px){.dv{padding-right:6px}#doors.doors{grid-template-columns:1fr}.now{grid-template-columns:1fr;gap:8px}.now div{border:0;margin:0;padding:0}
@@ -605,7 +608,7 @@ grid($("canvas", scene), (u, v, t, o) => { const e = (performance.now() - scT) /
   return (e < 1 && H(o.i * 7.13 + o.j * 3.7) > e ? SC[scP] : SC[scA])(u, v, t, o); },
   { host: scene, cw: 7, ch: 11, idle: 1, hot: 1, lamp: 0, fps: 30, ramp: " ..,:-~=+*oO", pre: stepScenes });
 /* the scene sits beside the step it shows, drifting a little with the scroll, and eases between steps so it glides rather than jumps */
-const howL = $(".how-l"); let scY = 0, scGo = 0, scRaf = 0;
+const howL = $(".how-l"), BAND = matchMedia("(max-width:820px)"); let scY = 0, scGo = 0, scRaf = 0;   // BAND: the scene is the pinned band, not the drifting side panel
 const glide = () => { scY += (scGo - scY) * (RM ? 1 : .14); scene.style.transform = `translateY(${scY.toFixed(1)}px)`;
   scRaf = Math.abs(scGo - scY) > .3 ? requestAnimationFrame(glide) : 0; };
 const placeScene = line => { const d = DV[scA], c = d.offsetTop + d.offsetHeight / 2, h = scene.offsetHeight;
@@ -622,10 +625,11 @@ if (FINE) DV.forEach((el, i) => { el.addEventListener("pointerenter", () => { ho
 
 /* ---- hobby toys: each fact gets a small ASCII toy that wakes up when you hover its row ---- */
 const TOY = $$(".facts li").map(li => { li.insertAdjacentHTML("beforeend", '<canvas class="toy" aria-hidden="true"></canvas>');
-  return grid($(".toy", li), () => 0, { host: li, cw: 6, ch: 9, lamp: 0, idle: .55, fps: 60, ramp: " ..,:-~=+*oO" }); });
+  return grid($(".toy", li), () => 0, { host: li, cw: 6, ch: 9, lamp: 0, idle: .55, hot: FINE ? 0 : 1, fps: 60, ramp: " ..,:-~=+*oO" }); });   // touch: no hover to wake them, so they're always awake and play on their own
 // Guitar: six strings. Move across them to strum; each one rings, then settles.
-const STR = Array(6).fill(0); let strT = 0, lastY = null;
+const STR = Array(6).fill(0); let strT = 0, lastY = null, strK = -1;
 TOY[0].pre = (t, g) => { const dt = Math.min(.05, t - strT); strT = t; const R = g.rows, y = g.ly / g.ch;
+  if (!FINE) { const k = Math.floor(t / .09) % 40; if (k < 6 && k !== strK) STR[k] = 1; strK = k; }   // touch: a strum down all six strings every 3.6 s
   if (g.lx > -1e3 && lastY !== null) for (let s = 0; s < 6; s++) { const sy = R * (.2 + .12 * s); if ((lastY - sy) * (y - sy) < 0) STR[s] = 1; }   // crossed a string: pluck it
   lastY = g.lx > -1e3 ? y : null; for (let s = 0; s < 6; s++) STR[s] *= Math.exp(-dt * 1.2); };
 TOY[0].fn = (u, v, t, o) => { const R = o.g.rows;
@@ -642,7 +646,7 @@ TOY[1].fn = (u, v, t, o) => { const C = o.g.cols, R = o.g.rows, p = o.g.hot;
   return 0; };
 // Gaming: 100% completion. Hover fills the bar and runs the hours up to 3,000; it drains when you leave.
 let gpv = 0, gT = 0;
-TOY[2].pre = (t, g) => { const dt = Math.min(.05, t - gT); gT = t; gpv += ((g.lx > -1e3 ? 1 : 0) - gpv) * (1 - Math.exp(-dt * 2.4)); };
+TOY[2].pre = (t, g) => { const dt = Math.min(.05, t - gT); gT = t; gpv += ((FINE ? g.lx > -1e3 : t % 9 < 6) - gpv) * (1 - Math.exp(-dt * 2.4)); };
 TOY[2].fn = (u, v, t, o) => { const gp = gpv > .99 ? 1 : gpv, C = o.g.cols, R = o.g.rows, n = C - 4, f = Math.round(gp * n), pc = Math.round(gp * 100) + "%", hrs = Math.round(gp * 3000).toLocaleString() + " h";
   if (T(o, (C - pc.length) / 2, R * .22, pc)) { if (gp > .98) o.c = 1; return .9; }
   if (T(o, 1, R * .45, "[" + "#".repeat(f) + ".".repeat(n - f) + "]")) { if (o.gl === "#") o.c = 1; return o.gl === "." ? .3 : .8; }
@@ -694,7 +698,11 @@ function onScroll() {
   const r = dive.getBoundingClientRect(), line = vh * .55;
   dive.style.setProperty("--p", Math.min(1, Math.max(0, (line - r.top - 24) / (r.height - 48))).toFixed(4));
   DV.forEach(el => el.classList.toggle("on", el.getBoundingClientRect().top + 30 < line));
-  setScene(hov >= 0 ? hov : readStep(line)); if (scene.offsetParent) placeScene(line);
+  setScene(hov >= 0 ? hov : readStep(line));
+  if (!BAND.matches) placeScene(line);
+  else { scene.style.transform = ""; const f = Math.min(1, (howL.getBoundingClientRect().top + y + howL.offsetHeight / 2) / document.body.offsetHeight),   // the body gradient's colour where the band sits: top 0, mid 26%, deep 60%, abyss 100%
+    [a, b, k] = f < .26 ? ["top", "mid", f / .26] : f < .6 ? ["mid", "deep", (f - .26) / .34] : ["deep", "abyss", (f - .6) / .4];
+    howL.style.setProperty("--band", `color-mix(in oklch, var(--${a}), var(--${b}) ${(k * 100).toFixed(1)}%)`); }
   MP.kick();
 }
 addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });

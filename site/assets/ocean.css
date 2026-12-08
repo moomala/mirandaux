@@ -36,7 +36,7 @@ body{font-size:17px;background:
 .btn:active,.pill:active,.chip:active{transform:scale(.97)}
 .btn.solid{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .btn.solid:hover{background:var(--ink);border-color:var(--ink);color:var(--on-accent)}
-.pill{font:600 14px/1 var(--disp);min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:background-color .2s,border-color .2s,transform .16s var(--out)}
+.pill{display:inline-flex;align-items:center;justify-content:center;font:600 14px/1 var(--disp);min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:background-color .2s,border-color .2s,transform .16s var(--out)}
 .pill:hover{background:var(--surface-hi);border-color:var(--edge)}
 .pill:disabled{opacity:.35;pointer-events:none}
 .chip[aria-selected="true"],.chip[aria-current]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -59,6 +59,10 @@ body{font-size:17px;background:
 /* footer: heading, then links, lined up with the page */
 .foot{border-top:0}
 .foot .eyebrow{display:none}
+/* the bottom of every page links back out, so nobody has to swim all the way up to find the other sections */
+.fnav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}.fnav span{font-size:14px;color:var(--dim);margin-right:4px}
+.fnav .pill{gap:6px}.fnav .pill i{font-style:normal;color:var(--accent);transition:transform .2s var(--out)}.fnav .pill:hover i{transform:translateX(3px)}
+.fnav [aria-current]{border-color:var(--edge);color:var(--accent)}
 
 /* the sea behind every page, and the seabed under the footer */
 canvas.sea{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
@@ -79,7 +83,11 @@ main,.foot{position:relative;z-index:1}
 .sk ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.sk .chip{cursor:default}
 @media (max-width:560px){.sk-g{grid-template-columns:1fr;gap:8px}}
 /* the drawing is a short band, quiet until hover: the words lead */
-.cat-projects .card .pl{aspect-ratio:auto;height:96px}.cat-projects .card .pl canvas{opacity:.45;transition:opacity .3s}.cat-projects .card:hover .pl canvas{opacity:1}
+.cat-projects .card .pl{aspect-ratio:auto;height:120px;overflow:hidden}
+/* a fragment of the project's own work fills the top, sunk into the water; the ASCII shimmer plays over it and it surfaces on hover */
+.card .pl-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.6) brightness(.42);transform:scale(1.04);transition:filter .35s,transform .6s var(--out)}
+.card:hover .pl-img,.card:focus-visible .pl-img{filter:none;transform:none}
+.card .pl-img+canvas{mix-blend-mode:screen}.cat-projects .card .pl canvas{opacity:.45;transition:opacity .3s}.cat-projects .card:hover .pl canvas{opacity:1}
 .cat-projects .card .b{padding:18px 20px 20px;gap:8px}.cat-projects .card p{font-size:15px;color:var(--dim)}
 @media (max-width:900px){.cat-projects .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.cat-projects .cards{grid-template-columns:1fr}}
@@ -168,7 +176,9 @@ main,.foot{position:relative;z-index:1}
 .ar-ph img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.85) brightness(.88);transition:filter .3s,transform .5s var(--out)}
 .ar-ph:hover img,.ar-ph:focus-visible img{filter:none;transform:scale(1.04)}
 .ar-ph:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* zine: a flip book (mp.js book()), then every page in a strip */
+/* zine: why it looks the way it does, then a flip book (mp.js book()), then every page in a strip */
+.ar-intent{max-width:70ch;padding:16px 20px;border-left:3px solid var(--glow);border-radius:0 14px 14px 0;background:var(--tint)}
+.ar-intent p{margin:0}.ar-intent .k{color:var(--glow);margin-bottom:6px;font-size:.85em;letter-spacing:.04em}
 .ar-book{width:min(860px,100%);margin:6px auto 0;display:grid;gap:14px;outline:none}
 .ar-book:focus-visible .bk-spread{outline:2px solid var(--accent);outline-offset:8px}
 .bk-spread{position:relative;display:grid;grid-template-columns:1fr 1fr;perspective:2400px;filter:drop-shadow(0 30px 40px rgb(0 0 0 / .55))}
@@ -258,6 +268,10 @@ main,.foot{position:relative;z-index:1}
 .ps-s{position:relative;display:grid;gap:8px}
 .ps-s::before{content:"";position:absolute;left:-27px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .ps-s .ms-h{margin-top:0}
+/* a second colour so case studies aren't a wall of white: teal for labels and markers, violet for the named things in the text */
+.pm dt,.ms .ps-s>.k{color:var(--accent)}.pm dt{opacity:.85}
+.ms b,.ms strong,.ms .ps-s>.ms-h{color:var(--glow)}
+.ms-list li::marker{color:var(--accent)}
 /* document reader: one page at a time, no motion; a strip of every page below */
 .pv{display:grid;gap:12px;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
 .pv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

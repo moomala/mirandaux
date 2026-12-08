@@ -67,6 +67,7 @@ const ZO = [7, 1, 2, 3, 4, 5, 6, 8];
 const zine = `<section class="ar-sec" id="zine" aria-labelledby="h-zine">
   <details class="ar-fold"><summary class="ar-hd"><span class="k">04 · editorial</span><h2 class="tab-h" id="h-zine">How To: WLU Edition</h2>
     <span class="lede">A zine of tips for first-years, by a first-year: playing guitar in residence, surviving the first two weeks without spending a penny on food, and the best caffeine on the Brantford campus. Flip through it like the real thing, or see every page at once below.</span></summary>
+  <div class="ar-intent"><p class="k">design intent</p><p>I wanted it to feel modern and made for a Gen Z audience, so it uses the glowy visual style that was trending at the time. It was made to be printed, so the ripped paper and graph paper anchor it in the physical medium it is. The dark colours, neon and bold graphic elements keep it feeling fresh and modern.</p></div>
   <div class="ar-book" role="group" aria-label="Zine, flip through" data-pages="${ZO.map(n => im("zine", n)).join(" ")}"></div>
   <div class="pg ar-strip" tabindex="0" role="group" aria-label="Zine pages">${ZO.map((n, i) => go(im("zine", n), `Zine page ${i + 1}`, "tact ar-page")).join("")}</div>
 </details></section>`;
