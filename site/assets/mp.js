@@ -230,12 +230,14 @@ const SH = {
   /* Projects banner: a page wireframe that sketches itself in light, slowly. A soft pen traces each block, the lines waver
      like they're drawn underwater and glow at the edges, then copy lines and the image cross drift in; it holds, dims, and starts over */
   wirebuild(u, v, t, o) {
-    const T = 32, tt = t % T, fade = tt > T - 4 ? (T - tt) / 4 : 1, BX = [[.03, .05, .94, .9], ...WB];
+    const fade = 1, BX = [[.03, .05, .94, .9], ...WB];
     const X0 = u * o.a, r = o.cv * .6, G = o.cv * 2.8;   // core half-width and glow reach, in v units
     const lit = d => d < r ? 1 : d < G ? .32 * (1 - (d - r) / (G - r)) ** 2 : 0;
     let best = 0, warm = 0;
     for (let k = 0; k < BX.length; k++) {
-      const [x, y, w, h] = BX[k], s = k * 1.9, p = Math.min(1, Math.max(0, (tt - s) / 3.6)); if (p <= 0) continue;
+      // the page is there from the start; now and then one block is rubbed out along its outline, rests, and is drawn back in
+      const [x, y, w, h] = BX[k], per = 13 + 9 * H(k * 4.3 + 1), ph = ((t + per * H(k * 7.7)) / per) % 1;
+      const p = k === 0 ? 1 : ph < .14 ? 1 - ease(ph / .14) : ph < .22 ? 0 : ph < .4 ? ease((ph - .22) / .18) : 1; if (p <= 0) continue;
       const W = w * o.a, P = 2 * (W + h), X = X0 - x * o.a, Y = v - y;
       if (X < -G || X > W + G || Y < -G || Y > h + G) continue;
       const E = [[Math.abs(Y), Math.min(W, Math.max(0, X)) / P], [Math.abs(X - W), (W + Math.min(h, Math.max(0, Y))) / P],
@@ -249,16 +251,16 @@ const SH = {
         let val = lit(d) * (.78 + .22 * Math.sin(q * 50 - t * 1.2)) * (k === 1 ? .9 : .66);   // light runs softly along the line
         const head = p < 1 ? Math.max(0, 1 - (p - q) / .06) : 0;   // the pen tip glows and leaves a warm trail
         if (head) { val = Math.max(val, lit(d * .55) * (.5 + .5 * head)); if (head > .3 && d < G * .8) warm = 1; }
-        if (val > best) { best = val; o.c = warm || k === 1 ? 1 : 0; } }
-      if (k && p >= 1 && X > r * 2 && X < W - r * 2 && Y > r * 2 && Y < h - r * 2) {
-        const c = Math.min(1, Math.max(0, (tt - s - 3.6) / 3));   // then its content drifts in
+        if (val > best) { best = val; o.c = 0; } }
+      if (k && X > r * 2 && X < W - r * 2 && Y > r * 2 && Y < h - r * 2) {
+        const c = p;   // its content goes and comes with it
         if (k === 2) { const x0 = x * o.a, x1 = (x + w) * o.a;   // the image placeholder: its cross draws corner to corner
           const d = Math.min(segD(X0, v, x0, y, x0 + (x1 - x0) * c, y + h * c), segD(X0, v, x0, y + h, x0 + (x1 - x0) * c, y + h - h * c));
           best = Math.max(best, lit(d * 1.4) * .5); }
         else for (const rr of k === 1 ? [.5] : [.33, .55, .77]) { const ly = Y - h * rr - .012 * Math.sin(X * 6 + t * .5 + rr * 9) - .005 * Math.sin(X * 15 - t * .7);   // copy lines roll like slow swell
-          if (X < (W - 4 * r) * c * (rr === .77 ? .55 : .85)) { const val = lit(Math.abs(ly) * 1.6) * .48; if (val > best) { best = val; o.c = k === 1 ? 1 : 0; } } } }
+          if (X < (W - 4 * r) * c * (rr === .77 ? .55 : .85)) { const val = lit(Math.abs(ly) * 1.6) * .48; if (val > best) { best = val; o.c = 0; } } } }
     }
-    return best * fade; },
+    o.c = 0; return Math.min(.8, best * fade); },   // all teal, never the near-white top of the ramp
   strokes(u, v, t, o) { const val = SH.brush(u, v, t, o); return val > .1 ? val * .6 : 0; }   // Art door: the brush strokes, calmer
 };
 const dirGl = (dx, dy) => "-\\|/"[Math.round((Math.atan2(dy, dx) % Math.PI + Math.PI) % Math.PI / (Math.PI / 4)) % 4];   // line character for a direction (y down)
