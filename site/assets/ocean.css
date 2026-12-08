@@ -268,9 +268,9 @@ main,.foot{position:relative;z-index:1}
 .ps-s{position:relative;display:grid;gap:8px}
 .ps-s::before{content:"";position:absolute;left:-27px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .ps-s .ms-h{margin-top:0}
-/* a second colour so case studies aren't a wall of white: teal for labels and markers, violet for the named things in the text */
+/* a second colour so case studies aren't a wall of white: teal for labels and markers, white headings and names over slightly grey body text */
 .pm dt,.ms .ps-s>.k{color:var(--accent)}.pm dt{opacity:.85}
-.ms b,.ms strong,.ms .ps-s>.ms-h{color:var(--glow)}
+.ms p,.ms li{color:var(--dim)}.ms b,.ms strong,.ms .ps-s>.ms-h,.ms .pv-t{color:var(--ink)}   /* body a slight grey so headings and named things read white */
 .ms-list li::marker{color:var(--accent)}
 /* document reader: one page at a time, no motion; a strip of every page below */
 .pv{display:grid;gap:12px;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
