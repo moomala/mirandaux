@@ -12,6 +12,7 @@
 html{background:var(--abyss);scroll-behavior:smooth;color-scheme:dark}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body,.btn,.top nav a,.door .go,.card .go,.chip,.tl h4{font-family:var(--disp)}
+.top nav a{transition:none}   /* the hover pill appears the instant you touch it */
 .brand{font:700 17px/1 var(--disp);letter-spacing:-.01em}
 /* the nav is anchored: clear over the top of each page, then a solid bar once you scroll, so the other sections are always one tap away.
    --hh is its live height (set in mp.js chrome()); anchors and sticky panels sit below it */

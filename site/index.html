@@ -436,9 +436,12 @@ hero.addEventListener("pointerleave", () => { if (!food.length) tip.textContent 
 
 /* ---- the three doors get their own little tanks, each one playing with your cursor ---- */
 const [dP, dA, dI] = $$("#doors canvas.plate").map(c => c._g);
-wakeCard(dP, SH.wireframe);   // Projects: a sunken wireframe (shared with the Projects banner)
-wakeCard(dA, SH.strokes);     // Art: three slow brush strokes with bristle texture
-wakeCard(dI, SH.graph);       // AI Usage: a calm network of nodes
+// each door plays its page's banner scene, at full strength rather than dimmed until hover
+const glow = (f, k) => (u, v, t, o) => f(u, v, t, o) * k;
+wakeCard(dP, glow(SH.wirebuild, 1.35));   // Projects: the wireframe that sketches itself in light
+wakeCard(dA, glow(SH.strokes, 1.5));      // Art: three slow brush strokes with bristle texture
+wakeCard(dI, glow(SH.graph, 1.25));       // AI Usage: a calm network of nodes
+[dP, dA, dI].forEach(g => g.idle = .95);
 
 
 /* the portrait, redrawn in ASCII from the photo's own light; the photo glows faintly underneath, and your cursor sends the same wake through it */
