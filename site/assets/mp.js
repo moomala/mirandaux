@@ -493,7 +493,7 @@ function chrome(cur) {
   f.innerHTML = `<div><p class="eyebrow"><span class="mk"></span> contact</p>
       <p class="say">Say hi. <a href="mailto:miranda.priatel@gmail.com">Contact me</a></p>
       <nav class="fnav" aria-label="Keep exploring"><span>Keep exploring</span>${ORDER.map(c => `<a class="pill" href="${CATS[c].href}"${c === cur ? ' aria-current="page"' : ""}>${CATS[c].title} <i aria-hidden="true">→</i></a>`).join("")}</nav></div>
-    <div><ul><li><a class="chip" href="https://www.instagram.com/mrandapp/" target="_blank" rel="noopener">@mrandapp</a></li><li><a class="chip" href="mailto:miranda.priatel@gmail.com">miranda.priatel@gmail.com</a></li>
+    <div><ul><li><a class="chip" href="mailto:miranda.priatel@gmail.com">miranda.priatel@gmail.com</a></li><li><a class="chip" href="https://www.instagram.com/mrandapp/" target="_blank" rel="noopener">@mrandapp</a></li>
       <li><a class="chip" href="https://www.linkedin.com/in/miranda-priatel-3864193a5/" target="_blank" rel="noopener">LinkedIn</a></li><li><a class="chip" href="#" aria-disabled="true">Résumé (placeholder)</a></li></ul>
       <p class="end" style="margin-top:14px"><span class="mk"></span> crafted with purpose in Brantford, ON · © ${new Date().getFullYear()}</p></div>`;
   document.body.append(f);
