@@ -164,6 +164,11 @@ window.MP_CONTENT = {
   ])}
   ${doc("GMP2 project briefing and materials", "makerlab", "ml2-writeup", rng(1, 5))}
 </div>`,
+"Reflection": `<div class="ms">
+  <p class="ms-lead">My individual report. The planter, and especially the bee add-on, was mostly my idea: I'm a huge plant person, and I was obsessed with bees as a kid, so losing pollinators in our cities is something I really care about.</p>
+  <p>Compared with the grocery box, this one came together smoothly; most challenges were in the design itself, like swapping a heavy, breakable glass dome for recyclable plastic. At show and tell, a classmate asked what happens if someone overwaters and it leaks onto the bees. It reminded me this isn't a beginner-friendly garden, so a simpler version or an online guide would help people stick with it.</p>
+  ${doc("Individual report on GMP2", "makerlab", "ml2-reflect", rng(1, 2))}
+</div>`,
 "Presentation": `<div class="ms">
   <p class="ms-lead">The deck walks through the topic, our critical making concepts, the social issue, early brainstorming sketches, the final concept sketch, and the built prototype from the top, side and bottom.</p>
   ${doc("GMP2 show and tell", "makerlab", "ml2-pres", rng(1, 8))}
