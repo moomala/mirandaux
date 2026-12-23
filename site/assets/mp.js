@@ -36,9 +36,9 @@ const CATS = {
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "AI is a tool to me, not an excuse to get lazy and skip the work. It dramatically increases my productivity and helps me bring my ideas to life, but I shape it to fit my workflow. It doesn’t make the calls or dictate how my projects turn out.",
     tabs: [{ name: "DieFoundry", groups: [{ name: "DieFoundry", items: [
-      { id: "diefoundry", t: "DieFoundry", sub: "A dice-forging roguelike", pv: ["evo-1", "evo-5", "evo-9"], parts: [["Timeline of changes", "timeline"], ["How it feels", "html"], ["DieFoundry Currently", "html"], ["What I learned", "html"]] }] }] },
+      { id: "diefoundry", t: "DieFoundry", sub: "A dice-forging roguelike", kind: "Roguelike game · personal", summary: "A dice-forging roguelike you can play right on this page.", img: "evo-9", pos: "center 24%", parts: [["Timeline of changes", "timeline"], ["How it feels", "html"], ["DieFoundry Currently", "html"], ["What I learned", "html"]] }] }] },
       { name: "Campus Cup", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", sub: "A fantasy soccer league for my friends", pv: ["18-home"], parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", sub: "A fantasy soccer league for my friends", kind: "League website · for friends", summary: "A fantasy soccer league for my friends, with a draft, live matchdays and playoffs.", img: "34-playoffs", pos: "center 0", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}
@@ -867,7 +867,7 @@ function project() {
     <h1 class="cat-h">${esc(it.t)}</h1>${it.sub ? `<p class="lede">${esc(it.sub)}</p>` : ""}
     ${heroBits((window.MP_TIMELINES || {})[it.id] || (window.MP_HERO || {})[it.id] || {})}</section>`);
 }
-/* the AI page: no cards, one tab per project, each sitting right on the page. Called from category() after chrome(). */
+/* the AI page: one tab per project, each sitting right on the page. The tabs are the projects page's cards, which shrink to a row once one is open. Called from category() after chrome(). */
 function aiInline() {
   const its = ITEMS.filter(i => i.cat === "ai"), TL = window.MP_TIMELINES || {}, main = $("main");
   document.title = CATS.ai.title + " — Miranda Priatel";
@@ -879,10 +879,12 @@ function aiInline() {
     <div id="ai-why"><p class="lede">${esc(CATS.ai.lede)}</p>
       <p class="lede">The proof is in the projects below: ${its.reduce((n, it) => n + TL[it.id].steps.length, 0)} prompts, each with the reason behind it. I had a whole Campus Cup rebrand undone because people already knew the original look, and an effect pulled from DieFoundry because it covered the dice.</p></div>
     <p class="lede" id="ai-ask"></p>
-    <div class="tabs" role="tablist" aria-label="AI projects" aria-describedby="ai-ask">${its.map(it => `<button class="chip" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}"><b>${esc(it.t)}</b><small>${esc(it.sub)}</small><span class="ai-pv" aria-hidden="true">${it.pv.map(s => `<img src="assets/${it.id}/${s}.webp" alt="">`).join("")}</span></button>`).join("")}</div>
+    <div class="tabs" role="tablist" aria-label="AI projects" aria-describedby="ai-ask">${its.map(it => `<button class="card tact" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}"><span class="pl"><img class="pl-img" src="assets/${it.id}/${it.img}.webp" alt="" decoding="async" style="object-position:${it.pos}"><canvas class="plate" data-shape="${CATS.projects.shape}" data-seed="${seedOf(it.id)}" aria-hidden="true"></canvas></span>
+      <span class="b"><span class="k">${esc(it.kind)} · ${TL[it.id].steps.length} prompts</span><span class="ct">${esc(it.t)}</span><span class="p">${esc(it.summary)}</span><span class="go">Open <i>→</i></span></span></button>`).join("")}</div>
     ${its.map(it => `<div id="i-${it.id}"><h2 class="sub-h">${esc(it.t)}</h2>${heroBits(TL[it.id])}${stats(TL[it.id])}${TL[it.id].play ? `<a class="btn solid ai-play" href="${TL[it.id].play}">Play ${esc(it.t)}</a>` : ""}</div>`).join("")}</div></section>
     ${its.map((it, i) => `<div class="ai-p" role="tabpanel" id="p-${it.id}" aria-labelledby="t-${it.id}">${bodyHTML(it, i ? "" : it.id + "-")}</div>`).join("")}`;
   plates(); tact(); its.forEach(it => wireItem(it, $("#p-" + it.id)));
+  $$(".tabs canvas.plate", main).forEach(c => wakeCard(c._g, c._g.fn));   // the same caustic wake as the projects page cards
   const bt = $$("[role=tab]", main), why = $("#ai-why"), ask = $("#ai-ask"), tabs = $(".tabs", main);
   let cur;   // the open project; -1 is none, which is how the page starts
   const show = (i, glide) => { if (i === cur) return; cur = i;
