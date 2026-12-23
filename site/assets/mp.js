@@ -878,25 +878,23 @@ function aiInline() {
     <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
     <div id="ai-why"><p class="lede">${esc(CATS.ai.lede)}</p>
       <p class="lede">Below are two projects and all ${its.reduce((n, it) => n + TL[it.id].steps.length, 0)} prompts behind them, each one shown with the reason I wrote it. DieFoundry is a dice-forging roguelike I took from a rules chat to a game you can play in about a week. Campus Cup is a fantasy soccer league for my friends, with a draft, live matchdays and playoffs.</p></div>
-    <p class="lede" id="ai-ask"></p>
-    <div class="ai-nav"><button class="card tact ai-home" type="button"><span class="b"><span class="k">Back to the start</span><span class="ct">AI Usage home</span></span></button>
-    <div class="tabs" role="tablist" aria-label="AI projects" aria-describedby="ai-ask">${its.map(it => `<button class="card tact" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}"><span class="pl"><img class="pl-img" src="assets/${it.id}/${it.img}.webp" alt="" decoding="async" style="object-position:${it.pos}"><canvas class="plate" data-shape="${CATS.projects.shape}" data-seed="${seedOf(it.id)}" aria-hidden="true"></canvas></span>
-      <span class="b"><span class="k">${esc(it.kind)} · ${TL[it.id].steps.length} prompts</span><span class="ct">${esc(it.t)}</span><span class="p">${esc(it.summary)}</span><span class="go">Open <i>→</i></span></span></button>`).join("")}</div></div>
+    <div class="ai-nav">
+    <div class="tabs" role="tablist" aria-label="AI projects">${its.map(it => `<button class="card tact" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}"><span class="pl"><img class="pl-img" src="assets/${it.id}/${it.img}.webp" alt="" decoding="async" style="object-position:${it.pos}"><canvas class="plate" data-shape="${CATS.projects.shape}" data-seed="${seedOf(it.id)}" aria-hidden="true"></canvas></span>
+      <span class="b"><span class="k">${esc(it.kind)} · ${TL[it.id].steps.length} prompts</span><span class="ct">${esc(it.t)}</span><span class="p">${esc(it.summary)}</span><span class="go">Open <i>→</i></span></span></button>`).join("")}</div><button class="card tact ai-home" type="button"><span class="b"><span class="k">Back to the start</span><span class="ct">AI Usage home</span></span></button></div>
     ${its.map(it => `<div id="i-${it.id}"><h2 class="sub-h">${esc(it.t)}</h2>${heroBits(TL[it.id])}${stats(TL[it.id])}${TL[it.id].play ? `<a class="btn solid ai-play" href="${TL[it.id].play}">Play ${esc(it.t)}</a>` : ""}</div>`).join("")}</div></section>
     ${its.map((it, i) => `<div class="ai-p" role="tabpanel" id="p-${it.id}" aria-labelledby="t-${it.id}">${bodyHTML(it, i ? "" : it.id + "-")}</div>`).join("")}`;
   plates(); tact(); its.forEach(it => wireItem(it, $("#p-" + it.id)));
   $$(".tabs canvas.plate", main).forEach(c => wakeCard(c._g, c._g.fn));   // the same caustic wake as the projects page cards
-  const bt = $$("[role=tab]", main), why = $("#ai-why"), ask = $("#ai-ask"), tabs = $(".ai-nav", main);
+  const bt = $$("[role=tab]", main), why = $("#ai-why"), tabs = $(".ai-nav", main);
   let cur;   // the open project; -1 is none, which is how the page starts
   const show = (i, glide) => { if (i === cur) return; cur = i;
     const y = tabs.getBoundingClientRect().top; why.hidden = i >= 0; main.classList.toggle("pick", i < 0);
-    ask.hidden = i < 0; ask.textContent = i < 0 ? "" : `Select ${its[i].t} again to close it.`;
     its.forEach((it, k) => { const on = k === i; bt[k].setAttribute("aria-selected", on); bt[k].tabIndex = on || i < 0 && !k ? 0 : -1;
       ["#i-", "#p-"].forEach(p => { const e = $(p + it.id); e.hidden = !on;
         if (on && glide && !RM) e.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
     // the paragraph comes and goes, so the buttons slide to their new place instead of jumping
     const dy = y - tabs.getBoundingClientRect().top;
-    if (glide && dy && !RM) [ask, tabs].forEach(e => e.animate([{ transform: `translateY(${dy}px)` }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }));
+    if (glide && dy && !RM) [tabs].forEach(e => e.animate([{ transform: `translateY(${dy}px)` }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }));
     // hiding an iframe doesn't stop its music: swap in a fresh one, which waits (loading="lazy") until it's seen
     $$(".ai-p[hidden] iframe").forEach(f => f.replaceWith(f.cloneNode())); window.MP_STOP_AUDIO?.();
     dispatchEvent(new Event("resize")); dispatchEvent(new Event("scroll")); };   // hidden sliders and contents lists lose their place: these handlers put it back
