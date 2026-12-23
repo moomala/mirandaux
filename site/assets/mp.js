@@ -36,9 +36,9 @@ const CATS = {
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "",
     tabs: [{ name: "DieFoundry", groups: [{ name: "DieFoundry", items: [
-      { id: "diefoundry", t: "DieFoundry", parts: [["Timeline of changes", "timeline"], ["How it feels", "html"], ["DieFoundry Currently", "html"], ["What I learned", "html"]] }] }] },
+      { id: "diefoundry", t: "DieFoundry", sub: "A dice-forging roguelike", parts: [["Timeline of changes", "timeline"], ["How it feels", "html"], ["DieFoundry Currently", "html"], ["What I learned", "html"]] }] }] },
       { name: "Campus Cup", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", sub: "A fantasy soccer league for my friends", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}
@@ -724,13 +724,16 @@ function initTL(root, T) {
     view = $(".tls-view", root), dlg = $(".tls-dlg", root), img = $("img", dlg);
   const pad = i => String(i + 1).padStart(2, "0"), L = () => root.classList.contains("list");
   let cur = 0, lock = 0, justDragged = false;
+  // the track is as tall as the step you're on, so a short step leaves no hole under it
+  const fit = () => { const h = slides[cur].offsetHeight; tr.style.height = L() ? "" : h ? h + "px" : tr.style.height; };
+  const ro = new ResizeObserver(fit); slides.forEach(s => ro.observe(s));
   const render = () => { const p = +slides[cur].dataset.p, [name, dates] = T.phases[p];
     cnt.textContent = pad(cur); ph.textContent = `${name} · ${dates}`;
     ticks.forEach((t, k) => { t.classList.toggle("done", k <= cur); t.toggleAttribute("aria-current", k === cur); });
     slides.forEach((s, k) => { const off = !L() && k !== cur; s.toggleAttribute("inert", off); s.setAttribute("aria-hidden", off); });
     chips.forEach(c => { const on = +c.dataset.p === p; c.toggleAttribute("aria-current", on);
       if (on) nav.scrollTo({ left: c.offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2, behavior: RM ? "auto" : "smooth" }); });
-    btns.forEach(b => b.disabled = +b.dataset.d < 0 ? cur === 0 : cur === n - 1); };
+    btns.forEach(b => b.disabled = +b.dataset.d < 0 ? cur === 0 : cur === n - 1); fit(); };
   const go = i => { i = Math.max(0, Math.min(n - 1, i)); cur = i; render(); lock = Date.now() + 800;
     const behavior = RM ? "auto" : "smooth";
     if (L()) slides[i].scrollIntoView({ behavior, block: "start" }); else tr.scrollTo({ left: i * tr.clientWidth, behavior }); };
@@ -870,27 +873,30 @@ function aiInline() {
   document.title = CATS.ai.title + " — Miranda Priatel";
   const stats = ({ phases: P, steps }) => `<dl class="ai-stats"><div><dt>prompts</dt><dd>${steps.length}</dd></div><div><dt>phases</dt><dd>${P.length}</dd></div>
     <div><dt>built</dt><dd>${esc(P[0][1].split(" to ")[0])} to ${esc(P[P.length - 1][1].split(" to ").pop())}</dd></div></dl>`;
+  main.classList.add("ai");   // ocean.css: the page's spacing scale
   main.innerHTML = `<section class="cat-hero ai-hero"><canvas aria-hidden="true"></canvas><div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
     <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
-    <div class="tabs" role="tablist" aria-label="AI projects">${its.map(it => `<button class="chip" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}">${esc(it.t)}</button>`).join("")}</div>
+    <p class="lede" id="ai-ask">Select a project below to view more.</p>
+    <div class="tabs" role="tablist" aria-label="AI projects" aria-describedby="ai-ask">${its.map(it => `<button class="chip" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}"><b>${esc(it.t)}</b><small>${esc(it.sub)}</small></button>`).join("")}</div>
     ${its.map(it => `<div id="i-${it.id}"><h2 class="sub-h">${esc(it.t)}</h2>${heroBits(TL[it.id])}${stats(TL[it.id])}${TL[it.id].play ? `<a class="btn solid ai-play" href="${TL[it.id].play}">Play ${esc(it.t)}</a>` : ""}</div>`).join("")}</div></section>
     ${its.map((it, i) => `<div class="ai-p" role="tabpanel" id="p-${it.id}" aria-labelledby="t-${it.id}">${bodyHTML(it, i ? "" : it.id + "-")}</div>`).join("")}`;
   plates(); tact(); its.forEach(it => wireItem(it, $("#p-" + it.id)));
   const bt = $$("[role=tab]", main);
-  let cur = -1;
+  let cur;   // the open project; -1 is none, which is how the page starts
   const show = (i, glide) => { if (i === cur) return; cur = i;
-    its.forEach((it, k) => { const on = k === i; bt[k].setAttribute("aria-selected", on); bt[k].tabIndex = on ? 0 : -1;
+    its.forEach((it, k) => { const on = k === i; bt[k].setAttribute("aria-selected", on); bt[k].tabIndex = on || i < 0 && !k ? 0 : -1;
       ["#i-", "#p-"].forEach(p => { const e = $(p + it.id); e.hidden = !on;
         if (on && glide && !RM) e.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
     // hiding an iframe doesn't stop its music: swap in a fresh one, which waits (loading="lazy") until it's seen
     $$(".ai-p[hidden] iframe").forEach(f => f.replaceWith(f.cloneNode())); window.MP_STOP_AUDIO?.();
     dispatchEvent(new Event("resize")); dispatchEvent(new Event("scroll")); };   // hidden sliders and contents lists lose their place: these handlers put it back
-  const pick = (i, glide) => { show(i, glide); history.replaceState(null, "", "#" + its[i].id); };
+  // the first choice is a step Back can undo; switching between projects isn't
+  const pick = (i, glide) => { const first = cur < 0; show(i, glide); history[first ? "pushState" : "replaceState"](null, "", "#" + its[i].id); };
   bt.forEach((b, i) => { b.onclick = () => pick(i, true);
     b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + bt.length) % bt.length; pick(n); bt[n].focus(); } }; });
-  // #diefoundry and #campus-cup open a tab; a link to any part opens the tab that holds it, then goes there
+  // no hash: nothing open. #diefoundry and #campus-cup open a tab; a link to any part opens the tab that holds it, then goes there
   const route = () => { const id = decodeURIComponent(location.hash.slice(1)), el = id ? document.getElementById(id) : null;
-    const i = its.findIndex(it => it.id === id || el?.closest("#p-" + it.id)); show(Math.max(0, i));
+    const i = its.findIndex(it => it.id === id || el?.closest("#p-" + it.id)); if (i >= 0 || !id || cur === undefined) show(i);   // other links, like #contact, leave the open project alone
     if (i >= 0) el ? el.scrollIntoView() : scrollTo(0, 0); };
   addEventListener("hashchange", route); route();
   wake($(".ai-hero .cat-h"));

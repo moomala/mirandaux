@@ -66,7 +66,7 @@ window.MP_CONTENT["diefoundry"] = {
 
 "DieFoundry Currently": `<div class="df-now"><div>
     <p class="lede">The game as it is right now. Play it here, or open it in its own tab. This is the live site, so it updates whenever I publish a change.</p>
-    <div class="df-go"><a class="btn solid" href="${LIVE}" target="_blank" rel="noopener">Open in new tab</a><a class="btn" href="${LIVE}DieFoundry-extension.zip">Get the browser extension</a><a class="btn" href="https://github.com/moomala/diefoundry" target="_blank" rel="noopener">See it on GitHub</a></div>
+    <div class="df-go"><a class="btn" href="${LIVE}" target="_blank" rel="noopener">Open in new tab</a><a class="btn" href="${LIVE}DieFoundry-extension.zip">Get the browser extension</a><a class="btn" href="https://github.com/moomala/diefoundry" target="_blank" rel="noopener">See it on GitHub</a></div>
     <article class="lc"><p class="k">Extension</p><h3>Keep it beside your work</h3><p>It also runs in a side panel you can keep open next to your other tabs. Unzip the download, turn on Developer mode on your browser’s extensions page, choose Load unpacked and pick the folder.</p></article>
   </div>
   <div class="phone"><iframe src="${LIVE}" title="DieFoundry, the live game" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
