@@ -29,32 +29,12 @@ window.MP_HERO = {
 window.MP_CONTENT = {
 /* ============ CAMPUS CUP: the live site in a mini browser ============ */
 "campus-cup": {
-"What I learned": `<p class="lede">Four skills I picked up building this, one card each. The tags in the timeline mark where I first used them.</p>
+"What I learned": `<p class="lede">Four lessons, and where each one came from.</p>
 <div class="learned">
-  <article class="lc">
-    <p class="k">Firebase · step 10</p>
-    <h3>A real backend: accounts, data and rules</h3>
-    <p>I turned the prototype into something anyone could open from a link. Firebase handles email sign-in, and it holds the teams, predictions and comments.</p>
-    <p class="lc-learn"><span class="k">what I learned</span>The rules matter as much as the code. Anyone can read the league, but only the admin account can change it, and the database rules are what enforce that.</p>
-  </article>
-  <article class="lc">
-    <p class="k">The first site · step 01</p>
-    <h3>One page, built inside Claude</h3>
-    <p>The first version was a single draft board: place players on a pitch, autofill the empty spots, and see the league take shape. It ran inside a Claude artifact, so its data lived in the page.</p>
-    <p class="lc-learn"><span class="k">what I learned</span>Starting with one page let me find out whether the idea was fun before I built anything real. Every later step grew out of that board.</p>
-  </article>
-  <article class="lc">
-    <p class="k">Migrating · step 25</p>
-    <h3>Moving to a new host without breaking links</h3>
-    <p>I was running out of hosting credits, so I found another free host and moved the site there with a clean address. The old address got a redirect page.</p>
-    <p class="lc-learn"><span class="k">what I learned</span>Old links are part of the product. Anyone who saved the old address should still land on the league. Test the redirect before you retire the old address.</p>
-  </article>
-  <article class="lc">
-    <p class="k">Cloudflare · deploys</p>
-    <h3>Publishing on every push</h3>
-    <p>This portfolio deploys from GitHub to Cloudflare Pages on every push to main, and Campus Cup runs on Cloudflare too. Nothing gets uploaded by hand.</p>
-    <p class="lc-learn"><span class="k">what I learned</span>A broken deploy looks exactly like a broken site, so the deploy setup is part of the project. I keep it in the repo where I can see every change.</p>
-  </article>
+  <article class="lc"><p class="k">Firebase · step 10</p><h3>Rules matter as much as code</h3><p>Anyone can read the league, but the database rules let only the admin account change it.</p></article>
+  <article class="lc"><p class="k">The first site · step 01</p><h3>Start with one page</h3><p>A single draft board showed me the idea was fun before I built anything real.</p></article>
+  <article class="lc"><p class="k">Migrating · step 25</p><h3>Old links are part of the product</h3><p>When I moved hosts, the old address got a redirect, so saved links still reach the league.</p></article>
+  <article class="lc"><p class="k">Cloudflare · deploys</p><h3>The deploy setup is part of the project</h3><p>Every push publishes itself, and the setup lives in the repo where I can see each change.</p></article>
 </div>`,
 "Campus Cup Currently": `<div class="ms">
   <p class="ms-lead">The site as it is right now. Click around inside the window, or open it in its own tab.</p>

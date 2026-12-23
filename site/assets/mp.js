@@ -34,11 +34,11 @@ const CATS = {
         { id: "portfolio", t: "Visual arts portfolio" }, { id: "mental-health", t: "Mental health posters" }, { id: "whiterooms", t: "The White Rooms" },
         { id: "kimonoir", t: "Kimonoir" }, { id: "travel", t: "Travel" }, { id: "zine", t: "How To: WLU Edition" }, { id: "design", t: "Design and illustration" }] }] }] },
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
-    lede: "",
+    lede: "AI is a tool to me, not an excuse to get lazy and skip the work. It dramatically increases my productivity and helps me bring my ideas to life, but I shape it to fit my workflow. It doesn’t make the calls or dictate how my projects turn out.",
     tabs: [{ name: "DieFoundry", groups: [{ name: "DieFoundry", items: [
-      { id: "diefoundry", t: "DieFoundry", sub: "A dice-forging roguelike", parts: [["Timeline of changes", "timeline"], ["How it feels", "html"], ["DieFoundry Currently", "html"], ["What I learned", "html"]] }] }] },
+      { id: "diefoundry", t: "DieFoundry", sub: "A dice-forging roguelike", pv: ["evo-1", "evo-5", "evo-9"], parts: [["Timeline of changes", "timeline"], ["How it feels", "html"], ["DieFoundry Currently", "html"], ["What I learned", "html"]] }] }] },
       { name: "Campus Cup", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", sub: "A fantasy soccer league for my friends", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", sub: "A fantasy soccer league for my friends", pv: ["18-home"], parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}
@@ -876,23 +876,31 @@ function aiInline() {
   main.classList.add("ai");   // ocean.css: the page's spacing scale
   main.innerHTML = `<section class="cat-hero ai-hero"><canvas aria-hidden="true"></canvas><div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
     <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
-    <p class="lede" id="ai-ask">Select a project below to view more.</p>
-    <div class="tabs" role="tablist" aria-label="AI projects" aria-describedby="ai-ask">${its.map(it => `<button class="chip" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}"><b>${esc(it.t)}</b><small>${esc(it.sub)}</small></button>`).join("")}</div>
+    <div id="ai-why"><p class="lede">${esc(CATS.ai.lede)}</p>
+      <p class="lede">The proof is in the projects below: ${its.reduce((n, it) => n + TL[it.id].steps.length, 0)} prompts, each with the reason behind it. I had a whole Campus Cup rebrand undone because people already knew the original look, and an effect pulled from DieFoundry because it covered the dice.</p></div>
+    <p class="lede" id="ai-ask"></p>
+    <div class="tabs" role="tablist" aria-label="AI projects" aria-describedby="ai-ask">${its.map(it => `<button class="chip" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}"><b>${esc(it.t)}</b><small>${esc(it.sub)}</small><span class="ai-pv" aria-hidden="true">${it.pv.map(s => `<img src="assets/${it.id}/${s}.webp" alt="">`).join("")}</span></button>`).join("")}</div>
     ${its.map(it => `<div id="i-${it.id}"><h2 class="sub-h">${esc(it.t)}</h2>${heroBits(TL[it.id])}${stats(TL[it.id])}${TL[it.id].play ? `<a class="btn solid ai-play" href="${TL[it.id].play}">Play ${esc(it.t)}</a>` : ""}</div>`).join("")}</div></section>
     ${its.map((it, i) => `<div class="ai-p" role="tabpanel" id="p-${it.id}" aria-labelledby="t-${it.id}">${bodyHTML(it, i ? "" : it.id + "-")}</div>`).join("")}`;
   plates(); tact(); its.forEach(it => wireItem(it, $("#p-" + it.id)));
-  const bt = $$("[role=tab]", main);
+  const bt = $$("[role=tab]", main), why = $("#ai-why"), ask = $("#ai-ask"), tabs = $(".tabs", main);
   let cur;   // the open project; -1 is none, which is how the page starts
   const show = (i, glide) => { if (i === cur) return; cur = i;
+    const y = tabs.getBoundingClientRect().top; why.hidden = i >= 0; main.classList.toggle("pick", i < 0);
+    ask.textContent = i < 0 ? "Select a project below to view more." : `Select ${its[i].t} again to close it.`;
     its.forEach((it, k) => { const on = k === i; bt[k].setAttribute("aria-selected", on); bt[k].tabIndex = on || i < 0 && !k ? 0 : -1;
       ["#i-", "#p-"].forEach(p => { const e = $(p + it.id); e.hidden = !on;
         if (on && glide && !RM) e.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
+    // the paragraph comes and goes, so the buttons slide to their new place instead of jumping
+    const dy = y - tabs.getBoundingClientRect().top;
+    if (glide && dy && !RM) [ask, tabs].forEach(e => e.animate([{ transform: `translateY(${dy}px)` }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }));
     // hiding an iframe doesn't stop its music: swap in a fresh one, which waits (loading="lazy") until it's seen
     $$(".ai-p[hidden] iframe").forEach(f => f.replaceWith(f.cloneNode())); window.MP_STOP_AUDIO?.();
     dispatchEvent(new Event("resize")); dispatchEvent(new Event("scroll")); };   // hidden sliders and contents lists lose their place: these handlers put it back
   // the first choice is a step Back can undo; switching between projects isn't
   const pick = (i, glide) => { const first = cur < 0; show(i, glide); history[first ? "pushState" : "replaceState"](null, "", "#" + its[i].id); };
-  bt.forEach((b, i) => { b.onclick = () => pick(i, true);
+  const close = () => { show(-1, true); history.replaceState(null, "", location.pathname + location.search); };
+  bt.forEach((b, i) => { b.onclick = () => i === cur ? close() : pick(i, true);
     b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + bt.length) % bt.length; pick(n); bt[n].focus(); } }; });
   // no hash: nothing open. #diefoundry and #campus-cup open a tab; a link to any part opens the tab that holds it, then goes there
   const route = () => { const id = decodeURIComponent(location.hash.slice(1)), el = id ? document.getElementById(id) : null;

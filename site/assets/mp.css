@@ -287,8 +287,6 @@ a.cover:hover img{transform:scale(1.01)}
 .lc .k{color:var(--accent)}
 .lc h3{font:750 clamp(22px,2.4vw,28px)/1.12 var(--disp);font-stretch:86%;letter-spacing:-.02em;color:var(--ink)}
 .lc p:not(.k){color:var(--dim);line-height:1.6}
-.lc-learn{margin-top:4px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink)!important}
-.lc-learn .k{display:block;color:var(--dim)!important;margin-bottom:6px}
 @media (max-width:820px){.learned{grid-template-columns:1fr}}
 
 /* portrait phone screenshots in a timeline (T.tall): the figure hugs the phone, the prompt sits beside it */
