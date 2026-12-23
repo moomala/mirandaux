@@ -327,14 +327,17 @@ main,.foot{position:relative;z-index:1}
 @media (max-width:820px){.ms-two{grid-template-columns:1fr}.ms-dl div{grid-template-columns:1fr}.pv{padding:10px}}
 
 /* AI page tabs: the project tabs sit in the hero, above the intro they switch */
-/* the projects are the projects page's cards, two a row. Once one is open they shrink to a row of tabs: title and label only */
-.ai-hero .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:24px}
-.ai-hero .tabs .card{padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.ai-hero .card .pl{display:block}
-.ai-hero .tabs .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* the projects are the projects page's cards, two a row. Once one is open they shrink to a row of tabs, title and label only, after a third that goes back to the start */
+.ai-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:24px}.ai.pick .ai-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ai-nav .tabs{grid-column:2/-1;display:grid;grid-template-columns:subgrid;gap:16px;padding:0}.ai.pick .ai-nav .tabs{grid-column:1/-1}.ai.pick .ai-home{display:none}
+.ai-nav .card{padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.ai-hero .card .pl{display:block}
+.ai-nav .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#ai-ask[hidden]{display:none}.ai.pick .ai-nav{padding-top:0}   /* nothing open: no prompt line, the cards follow the intro at 24px */
 .ai.pick .ai-hero{padding-bottom:8px}   /* nothing open: the cards end the page, the same 48px above the footer as the projects page */
 .ai:not(.pick) .ai-hero .card :is(.pl,.p,.go){display:none}
-.ai:not(.pick) .ai-hero .tabs .card[aria-selected=true]{border-color:var(--accent);background:var(--tint)}
-@media (max-width:560px){.ai-hero .tabs{grid-template-columns:minmax(0,1fr)}}
+.ai:not(.pick) .ai-nav .card .b{padding:12px 16px;gap:4px}.ai:not(.pick) .ai-nav .card .ct{font-size:21px}
+.ai:not(.pick) .ai-nav .card[aria-selected=true]{border-color:var(--accent);background:var(--tint)}
+@media (max-width:560px){.ai-nav,.ai.pick .ai-nav{grid-template-columns:minmax(0,1fr)}.ai-nav .tabs{grid-column:1/-1}}
 .ai-play{margin-top:24px}
 /* DieFoundry Currently: the live game in a phone, words beside it. Tall enough for the game's own phone layout (640px and up) */
 .df-now{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
@@ -349,11 +352,11 @@ main,.foot{position:relative;z-index:1}
 .evo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;margin-top:8px}
 .evo-v{position:relative;align-self:start;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#04090b}
 .evo-v img{display:block;width:100%;height:auto;opacity:0}.evo-v img:first-child{opacity:1}.evo-v img+img{position:absolute;inset:0}
-.evo-t{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-width:0}.evo-t>div:first-child{display:grid;gap:8px}
+.evo-t{display:flex;flex-direction:column;gap:24px;min-width:0}.evo-t>div:first-child{display:grid;gap:8px}
 .evo-t h4{margin:0;font:750 clamp(26px,3vw,38px)/1.05 var(--disp);font-stretch:82%;letter-spacing:-.02em;color:var(--ink)}.evo-t .k{margin:0;color:var(--accent)}
 /* the slider runs from the middle of the first small board to the middle of the last, so the handle always sits over the build it's on */
-.evo-c{--g:8px;--in:calc((100% - 8*var(--g))/18 - 11px)}
-.evo input{-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 2*var(--in));height:44px;margin:0 0 0 var(--in);padding:0;background:none;cursor:grab;touch-action:pan-y;outline:0}.evo input:active{cursor:grabbing}
+.evo-c{display:contents;--g:8px;--in:calc((100% - 8*var(--g))/18 - 11px)}
+.evo input{-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 2*var(--in));height:44px;margin:auto 0 auto var(--in);padding:0;background:none;cursor:grab;touch-action:pan-y;outline:0}.evo input:active{cursor:grabbing}
 .evo input::-webkit-slider-runnable-track{height:6px;border:0;border-radius:3px;background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--line) 0)}
 .evo input::-moz-range-track{height:6px;border:0;border-radius:3px;background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--line) 0)}
 .evo input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--tint);transition:transform .16s var(--out),box-shadow .16s var(--out)}
@@ -393,7 +396,7 @@ main,.foot{position:relative;z-index:1}
 .ai .eyebrow{margin:0}.ai .cat-h{margin:16px 0}
 .ai :is(.lede,.ms-lead,.fl p){max-width:700px}
 #ai-why{display:grid;gap:16px;margin-bottom:24px}#ai-why[hidden]{display:none}.ai .ai-hero{padding-bottom:48px}.ai .sub-h{margin:48px 0 16px}
-.ai .ai-stats{gap:16px;margin-top:24px}.ai .ai-stats div{padding:16px 24px}
+.ai .ai-stats{gap:16px;margin-top:24px}.ai .ai-stats div{padding:17px 24px 15px;text-align:center}   /* 1px up: the numbers' line box leaves more room under the digits than over them */
 .ai .p-body{gap:48px;padding-top:48px;padding-bottom:96px}.ai .toc{gap:8px 16px}
 .ai .part{padding-bottom:48px;margin-bottom:48px}.ai .part h2{margin:8px 0 24px}
 .ai .endmark{margin:0 0 48px}.ai .next{gap:8px;padding:24px}.ai .ms{gap:24px}

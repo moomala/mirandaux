@@ -38,7 +38,7 @@ const CATS = {
     tabs: [{ name: "DieFoundry", groups: [{ name: "DieFoundry", items: [
       { id: "diefoundry", t: "DieFoundry", sub: "A dice-forging roguelike", kind: "Roguelike game · personal", summary: "A dice-forging roguelike you can play right on this page.", img: "evo-9", pos: "center 24%", parts: [["Timeline of changes", "timeline"], ["How it feels", "html"], ["DieFoundry Currently", "html"], ["What I learned", "html"]] }] }] },
       { name: "Campus Cup", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", sub: "A fantasy soccer league for my friends", kind: "League website · for friends", summary: "A fantasy soccer league for my friends, with a draft, live matchdays and playoffs.", img: "34-playoffs", pos: "center 0", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", sub: "A fantasy soccer league for my friends", kind: "League website · for friends", summary: "A fantasy soccer league for my friends, with a draft, live matchdays and playoffs.", img: "34-playoffs", pos: "center 30%", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}
@@ -877,19 +877,20 @@ function aiInline() {
   main.innerHTML = `<section class="cat-hero ai-hero"><canvas aria-hidden="true"></canvas><div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
     <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
     <div id="ai-why"><p class="lede">${esc(CATS.ai.lede)}</p>
-      <p class="lede">The proof is in the projects below: ${its.reduce((n, it) => n + TL[it.id].steps.length, 0)} prompts, each with the reason behind it. I had a whole Campus Cup rebrand undone because people already knew the original look, and an effect pulled from DieFoundry because it covered the dice.</p></div>
+      <p class="lede">Below are two projects and all ${its.reduce((n, it) => n + TL[it.id].steps.length, 0)} prompts behind them, each one shown with the reason I wrote it. DieFoundry is a dice-forging roguelike I took from a rules chat to a game you can play in about a week. Campus Cup is a fantasy soccer league for my friends, with a draft, live matchdays and playoffs.</p></div>
     <p class="lede" id="ai-ask"></p>
+    <div class="ai-nav"><button class="card tact ai-home" type="button"><span class="b"><span class="k">Back to the start</span><span class="ct">AI Usage home</span></span></button>
     <div class="tabs" role="tablist" aria-label="AI projects" aria-describedby="ai-ask">${its.map(it => `<button class="card tact" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}"><span class="pl"><img class="pl-img" src="assets/${it.id}/${it.img}.webp" alt="" decoding="async" style="object-position:${it.pos}"><canvas class="plate" data-shape="${CATS.projects.shape}" data-seed="${seedOf(it.id)}" aria-hidden="true"></canvas></span>
-      <span class="b"><span class="k">${esc(it.kind)} · ${TL[it.id].steps.length} prompts</span><span class="ct">${esc(it.t)}</span><span class="p">${esc(it.summary)}</span><span class="go">Open <i>→</i></span></span></button>`).join("")}</div>
+      <span class="b"><span class="k">${esc(it.kind)} · ${TL[it.id].steps.length} prompts</span><span class="ct">${esc(it.t)}</span><span class="p">${esc(it.summary)}</span><span class="go">Open <i>→</i></span></span></button>`).join("")}</div></div>
     ${its.map(it => `<div id="i-${it.id}"><h2 class="sub-h">${esc(it.t)}</h2>${heroBits(TL[it.id])}${stats(TL[it.id])}${TL[it.id].play ? `<a class="btn solid ai-play" href="${TL[it.id].play}">Play ${esc(it.t)}</a>` : ""}</div>`).join("")}</div></section>
     ${its.map((it, i) => `<div class="ai-p" role="tabpanel" id="p-${it.id}" aria-labelledby="t-${it.id}">${bodyHTML(it, i ? "" : it.id + "-")}</div>`).join("")}`;
   plates(); tact(); its.forEach(it => wireItem(it, $("#p-" + it.id)));
   $$(".tabs canvas.plate", main).forEach(c => wakeCard(c._g, c._g.fn));   // the same caustic wake as the projects page cards
-  const bt = $$("[role=tab]", main), why = $("#ai-why"), ask = $("#ai-ask"), tabs = $(".tabs", main);
+  const bt = $$("[role=tab]", main), why = $("#ai-why"), ask = $("#ai-ask"), tabs = $(".ai-nav", main);
   let cur;   // the open project; -1 is none, which is how the page starts
   const show = (i, glide) => { if (i === cur) return; cur = i;
     const y = tabs.getBoundingClientRect().top; why.hidden = i >= 0; main.classList.toggle("pick", i < 0);
-    ask.textContent = i < 0 ? "Select a project below to view more." : `Select ${its[i].t} again to close it.`;
+    ask.hidden = i < 0; ask.textContent = i < 0 ? "" : `Select ${its[i].t} again to close it.`;
     its.forEach((it, k) => { const on = k === i; bt[k].setAttribute("aria-selected", on); bt[k].tabIndex = on || i < 0 && !k ? 0 : -1;
       ["#i-", "#p-"].forEach(p => { const e = $(p + it.id); e.hidden = !on;
         if (on && glide && !RM) e.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
@@ -902,6 +903,7 @@ function aiInline() {
   // the first choice is a step Back can undo; switching between projects isn't
   const pick = (i, glide) => { const first = cur < 0; show(i, glide); history[first ? "pushState" : "replaceState"](null, "", "#" + its[i].id); };
   const close = () => { show(-1, true); history.replaceState(null, "", location.pathname + location.search); };
+  $(".ai-home", main).onclick = () => { const was = cur; close(); bt[was].focus(); };   // it hides itself, so focus goes to the project that was open
   bt.forEach((b, i) => { b.onclick = () => i === cur ? close() : pick(i, true);
     b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + bt.length) % bt.length; pick(n); bt[n].focus(); } }; });
   // no hash: nothing open. #diefoundry and #campus-cup open a tab; a link to any part opens the tab that holds it, then goes there
