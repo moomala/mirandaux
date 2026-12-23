@@ -14,6 +14,8 @@ const LOOKS = [
   ["Dec 15 · 7:47 pm", "The control room", "Every panel is either a glass screen or iron hardware, never both."],
   ["Dec 22", "Today", "The same rules and the same board, with nothing left that doesn’t belong."],
 ];
+/* the slider's rail, in characters like the hero's graph: a + at each of the nine builds, evenly spaced dashes between them */
+const rail = LOOKS.map((_, i) => `<i style="--i:${i / (LOOKS.length - 1)}">+</i>`).join("") + LOOKS.slice(1).map((_, i) => `<span class="evo-g" style="--i:${i / (LOOKS.length - 1)}">${"<b>-</b>".repeat(6)}</span>`).join("");
 /* every die in the game: [picture, name, what it does, landing sound]. Only iron, gold and glass land with a sound of their own; the game gives the rest brass's */
 const DICE = [
   ["brass", "Brass", "the foundry standard"], ["iron", "Iron", "can’t be knocked out", "iron"], ["gold", "Gold", "faces can reach 7", "gold"], ["glass", "Glass", "rolls high, but shatters", "glass"], ["copper", "Copper", "its knockouts spread"],
@@ -40,7 +42,7 @@ window.MP_CONTENT["diefoundry"] = {
   <p>This is the same duel in nine builds, dice for dice. Drag the slider to watch the interface find itself.</p>
   <div class="evo"><div class="evo-v">${LOOKS.map(([, n], i) => `<img src="${A}evo-${i + 1}.webp" alt="${i ? "" : "The same duel board in the look called " + n}" width="480" height="987" decoding="async">`).join("")}</div>
     <div class="evo-t"><div><p class="k">${LOOKS[0][0]}</p><h4>${LOOKS[0][1]}</h4><p class="evo-d">${LOOKS[0][2]}</p></div>
-      <div class="evo-c"><input type="range" min="1" max="${LOOKS.length}" value="1" step="any" aria-label="Build" aria-valuetext="${LOOKS[0][1]}, ${LOOKS[0][0]}">
+      <div class="evo-c"><div class="evo-k"><span class="evo-a" aria-hidden="true"><span class="evo-b">${rail}</span><span class="evo-f">${rail}</span><b class="evo-h">[o]</b></span><input type="range" min="1" max="${LOOKS.length}" value="1" step="any" aria-label="Build" aria-valuetext="${LOOKS[0][1]}, ${LOOKS[0][0]}"></div>
         <div class="evo-s" aria-hidden="true">${LOOKS.map((_, i) => `<button type="button" tabindex="-1" data-look="${i + 1}"${i ? "" : ' aria-current="true"'}><img src="${A}evo-${i + 1}.webp" alt="" width="480" height="987" decoding="async"></button>`).join("")}</div></div></div></div></section>
 
 <section class="fl"><h3 class="ms-h">Every die, by look and sound</h3>
@@ -127,7 +129,7 @@ function draw() {
   const root = evo(), r = root.querySelector("input"), n = LOOKS.length, f = Math.floor(at), mix = Math.min(1, Math.max(0, (at - f - .25) * 2)), i = Math.round(at) - 1;   // a quick blend halfway, so each build stays sharp
   root.querySelectorAll(".evo-v img").forEach((im, k) => { im.style.opacity = k === f - 1 ? 1 : k === f ? mix : 0; });
   if (!held) r.value = at;
-  r.style.setProperty("--p", (r.value - 1) / (n - 1));
+  r.parentNode.style.setProperty("--p", (r.value - 1) / (n - 1));
   if (i === shown) return; shown = i;
   const [when, name, text] = LOOKS[i];
   root.querySelector(".k").textContent = when; root.querySelector("h4").textContent = name; root.querySelector(".evo-d").textContent = text; r.setAttribute("aria-valuetext", `${name}, ${when}`);

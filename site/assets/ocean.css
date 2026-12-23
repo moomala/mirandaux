@@ -356,13 +356,26 @@ main,.foot{position:relative;z-index:1}
 .evo-t h4{margin:0;font:750 clamp(26px,3vw,38px)/1.05 var(--disp);font-stretch:82%;letter-spacing:-.02em;color:var(--ink)}.evo-t .k{margin:0;color:var(--accent)}
 /* the slider runs from the middle of the first small board to the middle of the last, so the handle always sits over the build it's on */
 .evo-c{display:contents;--g:8px;--in:calc((100% - 8*var(--g))/18 - 11px)}
-.evo input{-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 2*var(--in));height:44px;margin:auto 0 auto var(--in);padding:0;background:none;cursor:grab;touch-action:pan-y;outline:0}.evo input:active{cursor:grabbing}
-.evo input::-webkit-slider-runnable-track{height:6px;border:0;border-radius:3px;background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--line) 0)}
-.evo input::-moz-range-track{height:6px;border:0;border-radius:3px;background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--line) 0)}
-.evo input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--tint);transition:transform .16s var(--out),box-shadow .16s var(--out)}
-.evo input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--tint);transition:transform .16s var(--out),box-shadow .16s var(--out)}
-.evo input:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 0 0 9px var(--tint)}.evo input:active::-moz-range-thumb{transform:scale(1.18);box-shadow:0 0 0 9px var(--tint)}
-.evo input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}.evo input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+/* the bar is drawn in characters like the hero's graph: a dashed rail, a + at each build and an [o] node for the handle, lit up to where you are.
+   The real range input sits on top, unseen, so dragging, keys and screen readers work as before. Its thumb keeps a 22px width so a click lands where it looks */
+.evo-k{position:relative;width:calc(100% - 2*var(--in));height:44px;margin:auto 0 auto var(--in);--x:calc(11px + (100% - 22px) * var(--p,0))}
+.evo-a{position:absolute;inset:0;font:500 14px/1 var(--mono);pointer-events:none}
+/* two copies of the rail: dim past the handle, lit up to it, with a clear gap around the [o] */
+.evo-b,.evo-f{position:absolute;inset:0}.evo-b{color:var(--dim);clip-path:inset(0 0 0 calc(var(--x) + 20px))}.evo-f{color:var(--accent);clip-path:inset(0 calc(100% - var(--x) + 20px) 0 0)}
+.evo-k{container-type:inline-size}
+.evo-g{position:absolute;top:50%;left:calc(11px + (100% - 22px) * var(--i));width:calc((100% - 22px) / 8);padding:0 6px;box-sizing:border-box;display:flex;justify-content:space-evenly;transform:translateY(-50%);opacity:.5}.evo-f .evo-g{opacity:1}
+.evo-g b{font-weight:500}
+/* fewer dashes as the bar narrows, so the spacing stays about one character wide */
+@container (max-width:900px){.evo-g b:nth-child(n+6){display:none}}@container (max-width:760px){.evo-g b:nth-child(n+5){display:none}}
+@container (max-width:620px){.evo-g b:nth-child(n+4){display:none}}@container (max-width:480px){.evo-g b:nth-child(n+3){display:none}}@container (max-width:360px){.evo-g b:nth-child(n+2){display:none}}
+.evo-a i{position:absolute;top:50%;left:calc(11px + (100% - 22px) * var(--i));transform:translate(-50%,-50%);font-style:normal;opacity:.7}.evo-f i{opacity:1}
+.evo-h{position:absolute;top:50%;left:var(--x);transform:translate(-50%,-50%);font:700 17px/1 var(--mono);color:var(--accent);white-space:nowrap;padding:4px 2px;border-radius:6px;
+  text-shadow:0 0 12px color-mix(in oklch,var(--accent) 55%,transparent);transition:transform .16s var(--out),text-shadow .16s var(--out)}
+.evo-k:active .evo-h{transform:translate(-50%,-50%) scale(1.15);text-shadow:0 0 18px var(--accent)}
+@media (hover:hover) and (pointer:fine){.evo-k:hover .evo-h{text-shadow:0 0 16px var(--accent)}}
+.evo-k:has(input:focus-visible) .evo-h{outline:2px solid var(--ink);outline-offset:3px}
+.evo-k input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:grab;touch-action:pan-y}.evo-k input:active{cursor:grabbing}
+.evo-k input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:44px}.evo-k input::-moz-range-thumb{width:22px;height:44px;border:0}
 .evo-s{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--g)}
 .evo-s button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;opacity:.45;cursor:pointer;transition:opacity .16s,border-color .16s}.evo-s img{display:block;width:100%;height:auto}
 .evo-s [aria-current]{opacity:1;border-color:var(--accent)}
