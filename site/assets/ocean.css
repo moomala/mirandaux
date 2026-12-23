@@ -352,7 +352,7 @@ main,.foot{position:relative;z-index:1}
 .fl{margin-top:48px;display:grid;gap:16px}.fl p:not(.k){color:var(--dim);line-height:1.6}
 .fl .ms-h{margin:0;font:700 24px/1.2 var(--disp)}
 .evo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;margin-top:8px}
-.evo-v{position:relative;align-self:start;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#04090b}
+.evo-v{position:relative;align-self:start;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#04090b;touch-action:pan-y;cursor:grab;user-select:none}.evo-v:active{cursor:grabbing}.evo-v img{pointer-events:none}   /* the picture swipes; up and down still scroll the page */
 .evo-v img{display:block;width:100%;height:auto;opacity:0}.evo-v img:first-child{opacity:1}.evo-v img+img{position:absolute;inset:0}
 .evo-t{display:flex;flex-direction:column;gap:24px;min-width:0}.evo-t>div:first-child{display:grid;gap:8px}
 .evo-t h4{margin:0;font:750 clamp(26px,3vw,38px)/1.05 var(--disp);font-stretch:82%;letter-spacing:-.02em;color:var(--ink)}.evo-t .k{margin:0;color:var(--accent)}
@@ -404,7 +404,8 @@ main,.foot{position:relative;z-index:1}
 @media (max-width:900px){.sg{grid-template-columns:minmax(0,1fr)}}
 .df-go{display:flex;flex-wrap:wrap;gap:16px}
 @media (max-width:620px){.snd-d{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.snd-m{grid-template-columns:1fr 1fr;gap:8px}.snd-d .snd-b{padding:12px}.snd-d .snd-b .ic{top:12px;right:12px;font-size:14px}.snd-d span{display:none}
-  .evo{grid-template-columns:minmax(0,1fr);gap:24px}.evo-v{width:200px;justify-self:center}.evo-t p.evo-d{min-height:3.2em}.evo-c{--g:4px}.evo-s button{border-radius:5px}}
+  /* phones: the words on top, then the picture, with the slider and previews right under it */
+  .evo{grid-template-columns:minmax(0,1fr);gap:16px}.evo-t{display:contents}.evo-t>div:first-child{order:-1;margin-bottom:8px}.evo-v{width:200px;justify-self:center}.evo-t p.evo-d{min-height:4.8em}.evo-c{--g:4px}.evo-s button{border-radius:5px}}
 
 /* the AI page keeps to one spacing scale. 8: a label and its title. 16: a title and its text, cards in a row. 24: text and the thing it introduces.
    32: columns, and groups inside a block. 48: blocks. 96: sections (48 each side of the line). Text runs share one 700px measure. */
@@ -426,5 +427,11 @@ main,.foot{position:relative;z-index:1}
 .ai .tls-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.ai .tls-h .k{line-height:30px}.ai .tls-h h3{width:100%}
 .ai .tls-cols{gap:16px}.ai .tls-cols section{padding:24px;gap:16px}
 /* phones: small sets fit one row, links fill the column */
-@media (max-width:620px){.ai .ai-stats{gap:8px}.ai .ai-stats div{padding:13px 16px 11px}.df-go .btn{width:100%;justify-content:center}}
+@media (max-width:620px){.ai .ai-stats{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px}.ai .ai-stats div{padding:12px 14px 10px;min-width:0}.ai .ai-stats dd{font-size:19px;white-space:nowrap}   /* phones: all three stats on one line */
+  .ai .ai-hero~.ai-p>.p-body{padding-top:0}   /* the hero already ends in 48px; the page body's own 48 doubled it */
+  .df-go .btn{width:100%;justify-content:center}}
+@media (max-width:360px){.ai .ai-stats{gap:6px}.ai .ai-stats div{padding:10px 10px 8px}.ai .ai-stats dd{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.ai .tls-track{transition:none}}
+/* DieFoundry Currently on a wide screen: the game on the left; its number, title, words and links in a column beside it, all starting on one line */
+@media (min-width:1101px){.part:has(>.df-now){display:grid;grid-template-columns:380px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:48px;align-items:start}
+  .part:has(>.df-now)>:is(.k,h2),.df-now>div:first-child{grid-column:2}.part>.df-now{display:contents}.df-now>.phone{grid-column:1;grid-row:1/4}}

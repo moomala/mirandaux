@@ -141,6 +141,14 @@ const run = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) 
 const turn = i => { held = false; to = Math.max(1, Math.min(LOOKS.length, i)); run(); };
 document.addEventListener("input", e => { if (!e.target.closest(".evo")) return; held = true; to = +e.target.value; run(); });
 document.addEventListener("change", e => { if (e.target.closest(".evo")) turn(Math.round(e.target.value)); });
+/* swipe the picture: it follows the finger (one picture width per build), then settles on the nearest one. A short flick still moves one build */
+let sw = null;
+document.addEventListener("pointerdown", e => { const v = e.target.closest(".evo-v"); if (v && !e.button) sw = { x: e.clientX, y: e.clientY, at: Math.round(to), w: v.offsetWidth, on: false }; });
+document.addEventListener("pointermove", e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 8) return; sw.on = true; }   // a vertical move is a scroll, not a swipe
+  held = false; to = Math.max(1, Math.min(LOOKS.length, sw.at - dx / sw.w)); run(); });
+document.addEventListener("pointerup", e => { const s = sw; sw = null; if (!s?.on) return; let i = Math.round(to); if (i === s.at && Math.abs(e.clientX - s.x) > 30) i -= Math.sign(e.clientX - s.x); turn(i); });
+document.addEventListener("pointercancel", () => { if (sw?.on) turn(Math.round(to)); sw = null; });
 document.addEventListener("keydown", e => { if (!e.target.matches?.(".evo input")) return;   // step="any" has no keyboard steps of its own
   const i = { ArrowRight: Math.round(to) + 1, ArrowUp: Math.round(to) + 1, ArrowLeft: Math.round(to) - 1, ArrowDown: Math.round(to) - 1, Home: 1, End: LOOKS.length }[e.key];
   if (i !== undefined) { e.preventDefault(); turn(i); } });
