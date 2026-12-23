@@ -36,9 +36,9 @@ const CATS = {
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "",
     tabs: [{ name: "DieFoundry", groups: [{ name: "DieFoundry", items: [
-      { id: "diefoundry", t: "DieFoundry", parts: [["How it feels", "html"], ["Timeline of changes", "timeline"], ["DieFoundry Currently", "html"]] }] }] },
+      { id: "diefoundry", t: "DieFoundry", parts: [["Timeline of changes", "timeline"], ["How it feels", "html"], ["DieFoundry Currently", "html"], ["What I learned", "html"]] }] }] },
       { name: "Campus Cup", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", parts: [["What I learned", "html"], ["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"], ["What I learned", "html"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}
@@ -864,31 +864,6 @@ function project() {
     <h1 class="cat-h">${esc(it.t)}</h1>${it.sub ? `<p class="lede">${esc(it.sub)}</p>` : ""}
     ${heroBits((window.MP_TIMELINES || {})[it.id] || (window.MP_HERO || {})[it.id] || {})}</section>`);
 }
-/* the live game in a phone. Wide screens: it stays beside the content the whole way down. Narrow: it waits off the right edge
-   behind a Play button and slides over the page. */
-function phone(url, name) {
-  const main = $("main"), wide = matchMedia("(min-width:1100px)");
-  main.insertAdjacentHTML("beforeend", `<div class="rail"><div class="phone" role="region" aria-label="${name}, the live game">
-      <div class="phone-bar"><span>Live game</span><a class="pill" href="${url}" target="_blank" rel="noopener">Open in new tab</a><button class="pill phone-x" type="button">Close</button></div>
-      <div class="phone-scr"><img src="assets/diefoundry/poster.webp" alt=""><iframe title="${name}, the live game" referrerpolicy="no-referrer"></iframe></div></div></div>
-    <button class="btn solid phone-tab" type="button">Play ${name}</button>`);
-  const box = $(".phone", main), scr = $(".phone-scr", box), tab = $(".phone-tab", main), rest = [$(".top"), $(".foot"), tab, ...[...main.children].filter(e => !e.matches(".rail,.phone-tab"))];
-  let fr = $("iframe", box), on = false, open = false;
-  // the game is laid out for a phone at least 680px tall: on a shorter screen it shrinks whole instead of being cut off
-  const fit = () => { const w = scr.clientWidth, h = scr.clientHeight, k = Math.min(1, h / 680); if (w) fr.style.cssText = `width:${w / k}px;height:${h / k}px;transform:scale(${k})`; };
-  new ResizeObserver(fit).observe(scr);
-  const load = () => { if (fr.hasAttribute("src")) return; fr.onload = () => fr.classList.add("on"); fr.src = url; fit(); };
-  // hiding an iframe doesn't stop its music, so a phone you can't see is emptied (the game saves its run by itself)
-  const unload = () => { if (!fr.hasAttribute("src")) return; const n = fr.cloneNode(); n.removeAttribute("src"); n.classList.remove("on"); fr.replaceWith(n); fr = n; };
-  const set = o => { open = o; main.classList.toggle("phone-open", o); document.documentElement.style.overflow = o ? "hidden" : ""; rest.forEach(e => e.inert = o);
-    if (o) { box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); } else { box.setAttribute("role", "region"); box.removeAttribute("aria-modal"); } sync(); };
-  const sync = () => on && (wide.matches || open) ? load() : unload();
-  tab.onclick = () => { set(true); $(".phone-x", box).focus(); };
-  $(".phone-x", box).onclick = () => { set(false); tab.focus(); };
-  addEventListener("keydown", e => { if (e.key === "Escape" && open) { set(false); tab.focus(); } });
-  wide.addEventListener("change", () => open ? set(false) : sync());
-  return o => { on = o; main.classList.toggle("has-phone", o); sync(); };
-}
 /* the AI page: no cards, one tab per project, each sitting right on the page. Called from category() after chrome(). */
 function aiInline() {
   const its = ITEMS.filter(i => i.cat === "ai"), TL = window.MP_TIMELINES || {}, main = $("main");
@@ -898,16 +873,17 @@ function aiInline() {
   main.innerHTML = `<section class="cat-hero ai-hero"><canvas aria-hidden="true"></canvas><div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
     <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
     <div class="tabs" role="tablist" aria-label="AI projects">${its.map(it => `<button class="chip" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}">${esc(it.t)}</button>`).join("")}</div>
-    ${its.map(it => `<div id="i-${it.id}"><h2 class="sub-h">${esc(it.t)}</h2>${heroBits(TL[it.id])}${stats(TL[it.id])}</div>`).join("")}</div></section>
+    ${its.map(it => `<div id="i-${it.id}"><h2 class="sub-h">${esc(it.t)}</h2>${heroBits(TL[it.id])}${stats(TL[it.id])}${TL[it.id].play ? `<a class="btn solid ai-play" href="${TL[it.id].play}">Play ${esc(it.t)}</a>` : ""}</div>`).join("")}</div></section>
     ${its.map((it, i) => `<div class="ai-p" role="tabpanel" id="p-${it.id}" aria-labelledby="t-${it.id}">${bodyHTML(it, i ? "" : it.id + "-")}</div>`).join("")}`;
   plates(); tact(); its.forEach(it => wireItem(it, $("#p-" + it.id)));
-  const play = its.findIndex(it => TL[it.id].play), setPhone = phone(TL[its[play].id].play, its[play].t), bt = $$("[role=tab]", main);
+  const bt = $$("[role=tab]", main);
   let cur = -1;
   const show = (i, glide) => { if (i === cur) return; cur = i;
     its.forEach((it, k) => { const on = k === i; bt[k].setAttribute("aria-selected", on); bt[k].tabIndex = on ? 0 : -1;
       ["#i-", "#p-"].forEach(p => { const e = $(p + it.id); e.hidden = !on;
         if (on && glide && !RM) e.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
-    setPhone(i === play); window.MP_STOP_AUDIO?.();
+    // hiding an iframe doesn't stop its music: swap in a fresh one, which waits (loading="lazy") until it's seen
+    $$(".ai-p[hidden] iframe").forEach(f => f.replaceWith(f.cloneNode())); window.MP_STOP_AUDIO?.();
     dispatchEvent(new Event("resize")); dispatchEvent(new Event("scroll")); };   // hidden sliders and contents lists lose their place: these handlers put it back
   const pick = (i, glide) => { show(i, glide); history.replaceState(null, "", "#" + its[i].id); };
   bt.forEach((b, i) => { b.onclick = () => pick(i, true);

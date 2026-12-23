@@ -1,4 +1,4 @@
-/* DieFoundry page extras: the "How it feels" and "DieFoundry Currently" parts, the sound board and the look scrubber.
+/* DieFoundry page extras: the "How it feels", "DieFoundry Currently" and "What I learned" parts, the sound board, the music player and the look scrubber.
    Load after work.js (it adds to MP_CONTENT). Clicks are delegated, so it works wherever the parts are mounted. */
 (() => {
 const A = "assets/diefoundry/", LIVE = "https://moomala.github.io/diefoundry/";
@@ -19,6 +19,15 @@ const LOOKS = [
 const METAL = [["iron", "Iron", "low and dull"], ["brass", "Brass", "a clean clack"], ["gold", "Gold", "a little brighter"], ["glass", "Glass", "high, with a ring"]];
 const MOVES = [["pair", "Double", "two light taps"], ["triple", "Triple", "three taps, then a rise"], ["ko", "Knockout", "struck metal"], ["boss", "Boss arrives", "a low rumble"]];
 
+/* the soundtrack: [file in diefoundry/music/, name, seconds]. The game composes it live; these are recordings of it */
+const SONGS = [
+  ["Menus and maps", [["01-main-menu", "Main menu", 95], ["02-act-and-ending-screens", "Act and ending screens", 62], ["03-map-act-1", "Map, Act 1", 45], ["04-map-act-2", "Map, Act 2", 44], ["05-map-act-3", "Map, Act 3", 49], ["09-before-the-forgemaster", "Before the Forgemaster", 36]]],
+  ["Duels", [["06-duel-act-1", "Duel, Act 1", 39], ["07-duel-act-2", "Duel, Act 2", 38], ["08-duel-act-3", "Duel, Act 3", 36]]],
+  ["Bosses", [["10-boss-golem", "The Furnace Golem", 79], ["11-boss-baron", "Baron Lodestone", 80], ["12-boss-widow", "The Rust Widow", 45], ["13-boss-poly-engine", "The Polyhedral Engine", 47], ["14-boss-inverter", "The Inverter", 64], ["15-boss-assayer", "The Assayer", 42], ["16-boss-boilerheart", "Boilerheart", 53], ["17-boss-forgemaster-1", "The Forgemaster", 80], ["18-boss-forgemaster-2", "The Clockwork Forgemaster", 72], ["19-boss-forgemaster-3", "The Molten Forgemaster", 65]]],
+];
+const icon = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="pl" d="M4 2.2v11.6a.6.6 0 0 0 .9.5l9.3-5.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z"/><path class="pa" d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg>`;
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
 window.MP_CONTENT["diefoundry"] = {
 "How it feels": `<p class="lede">The rules fit in a minute, so the interface has to do the rest. I kept playing each build and asking one question: does this move feel as good as it should? These are the parts I pushed hardest on.</p>
 
@@ -31,8 +40,12 @@ window.MP_CONTENT["diefoundry"] = {
 <section class="fl"><h3 class="ms-h">Every metal has a voice</h3>
   <p>You should know what a die does before you read it, and that includes hearing it. Each sound is made in code by the game’s own synth. Tap to play them.</p>
   <div class="snd">${METAL.map(([k, n, d]) => `<button type="button" class="snd-b" data-sfx="${k}"><img src="${A}die-${k}.webp" alt=""><b>${n}</b><span>${d}</span></button>`).join("")}${MOVES.map(([k, n, d]) => `<button type="button" class="snd-b" data-sfx="${k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>
-  <p>The music climbs with you too. The duel theme gets heavier in each act.</p>
-  <div class="snd-m">${[1, 2, 3].map(a => `<button type="button" class="pill" data-track="${a}" aria-pressed="false">Play act ${a}</button>`).join("")}</div></section>
+  <h4 class="sg-h">Hear the duels heat up</h4>
+  <p>The duel theme gets heavier in each act.</p>
+  <div class="snd-m">${[1, 2, 3].map(a => `<button type="button" class="pill" data-song="0${a + 5}-duel-act-${a}" aria-pressed="false">${icon}Hear Act ${a}</button>`).join("")}</div>
+  <h4 class="sg-h">Hear the whole soundtrack</h4>
+  <p>There are ${SONGS.reduce((n, [, l]) => n + l.length, 0)} pieces. Every boss has its own theme, so you know who you’re up against before they move.</p>
+  <div class="sg">${SONGS.map(([g, l]) => `<div><p class="k">${g}</p><ul>${l.map(([f, n, s]) => `<li><button type="button" data-song="${f}" data-secs="${s}" aria-pressed="false">${icon}<b>${n}</b><time>${clock(s)}</time><i aria-hidden="true"></i></button></li>`).join("")}</ul></div>`).join("")}</div></section>
 
 <section class="fl fl-2"><div class="fl-img">${shot("feel-knockout", "A Double knockout banner as two enemy dice are thrown off the board.")}</div>
   <div><h3 class="ms-h">Every hit lands</h3>
@@ -51,13 +64,24 @@ window.MP_CONTENT["diefoundry"] = {
   <article class="lc"><p class="k">Comfort</p><h3>Turn any of it down</h3><p>There’s a volume slider, plus switches for shake, scanlines, vibration, music and sound. Reduced motion is respected, and every screen fits a small phone.</p></article>
 </div>`,
 
-"DieFoundry Currently": `<div class="ms">
-  <p class="ms-lead">The game as it is right now, live in the phone on this page. You can also open it in its own tab, or keep it in your browser’s side panel.</p>
-  <div class="df-go"><a class="btn solid" href="${LIVE}" target="_blank" rel="noopener">Open in new tab</a><a class="btn" href="${LIVE}DieFoundry-extension.zip">Get the browser extension</a><a class="btn" href="https://github.com/moomala/diefoundry" target="_blank" rel="noopener">See it on GitHub</a></div>
-  <div class="learned">
-    <article class="lc"><p class="k">Extension</p><h3>A game beside your work</h3><p>It runs in a side panel you can keep open next to your other tabs. Unzip the download, turn on Developer mode on your browser’s extensions page, choose Load unpacked and pick the folder.</p></article>
-    <article class="lc"><p class="k">Publishing</p><h3>Two words to ship</h3><p>When I say “publish it”, Claude rebuilds the site and the extension from the same file and pushes them to GitHub. The phone on this page shows the live site, so it updates itself.</p></article>
+"DieFoundry Currently": `<div class="df-now"><div>
+    <p class="lede">The game as it is right now. Play it here, or open it in its own tab. This is the live site, so it updates whenever I publish a change.</p>
+    <div class="df-go"><a class="btn solid" href="${LIVE}" target="_blank" rel="noopener">Open in new tab</a><a class="btn" href="${LIVE}DieFoundry-extension.zip">Get the browser extension</a><a class="btn" href="https://github.com/moomala/diefoundry" target="_blank" rel="noopener">See it on GitHub</a></div>
+    <article class="lc"><p class="k">Extension</p><h3>Keep it beside your work</h3><p>It also runs in a side panel you can keep open next to your other tabs. Unzip the download, turn on Developer mode on your browser’s extensions page, choose Load unpacked and pick the folder.</p></article>
   </div>
+  <div class="phone"><iframe src="${LIVE}" title="DieFoundry, the live game" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+</div>`,
+
+"What I learned": `<p class="lede">Four things I took from building this, one card each, with the step where each one clicked.</p>
+<div class="learned">
+  <article class="lc"><p class="k">Playtesting · step 35</p><h3>Test it where people will play it</h3><p>I played every build on my phone. That’s how I caught the music cutting out, the choppy animations and lives I couldn’t see in a battle.</p>
+    <p class="lc-learn"><span class="k">what I learned</span>A real phone catches what a desktop never would. Some of those fixes were technical, but where the lives belonged was a design call.</p></article>
+  <article class="lc"><p class="k">Polish · step 47</p><h3>Feedback should belong to its world</h3><p>My first doubles effect drew neon outlines over the dice and hid the pips. I took it out and let the dice heat up like metal instead.</p>
+    <p class="lc-learn"><span class="k">what I learned</span>Before adding something new, use what’s already there. The best effect looked like it had always been part of the foundry.</p></article>
+  <article class="lc"><p class="k">Extension · step 40</p><h3>The container changes the experience</h3><p>The extension began as a small popup, and popups close as soon as you click away. A side panel stays open, and a game made for a phone already fit it.</p>
+    <p class="lc-learn"><span class="k">what I learned</span>Where something lives matters as much as how it looks. Designing for a small screen first meant the game could move without a redesign.</p></article>
+  <article class="lc"><p class="k">Publishing · step 46</p><h3>Make shipping the easy part</h3><p>When I say “publish it”, Claude rebuilds the site and the extension from the same file, pushes them to GitHub and checks the live page against mine.</p>
+    <p class="lc-learn"><span class="k">what I learned</span>One source file means one change reaches both versions. I decide when it’s ready, and everything after that is automatic.</p></article>
 </div>`
 };
 
@@ -82,17 +106,24 @@ const SFX = {
   ko: () => { [523, 784, 1187, 1590].forEach((f, i) => tone(f * (1 + Math.random() * .012), { type: "triangle", d: .55 - i * .09, v: .1 })); hiss({ d: .12, v: .28, f: 3200, q: .8 }); tone(392, { at: .1, d: .18, v: .06, f2: 196 }); },
   boss: () => { tone(72, { type: "sawtooth", d: .65, v: .2, f2: 40 }); hiss({ d: .55, v: .22, f: 320, q: .7, type: "lowpass" }); },
 };
-let song = null, songB = null;
-const stop = () => { song?.pause(); if (songB) { songB.setAttribute("aria-pressed", false); songB.textContent = `Play act ${songB.dataset.track}`; } song = songB = null; };
+/* one player: pressing a song plays it, pressing it again pauses, and it picks up where it left off */
+let song = null, songId = "";
+const paint = () => document.querySelectorAll("[data-song]").forEach(b => { const on = b.dataset.song === songId;
+  b.setAttribute("aria-pressed", on && !song.paused);
+  if (b.dataset.secs) b.style.setProperty("--at", on ? Math.min(1, song.currentTime / b.dataset.secs) : 0); });
+const stop = () => { if (!song) return; song.pause(); songId = ""; paint(); };
+function hear(id) {
+  if (id === songId) return song.paused ? song.play().catch(stop) : song.pause();
+  if (!song) { song = new Audio(); song.volume = .7; song.onended = stop; song.onplay = song.onpause = song.ontimeupdate = paint; }
+  songId = id; song.src = `${A}music/${id}.mp3`; paint(); song.play().catch(e => { if (e.name !== "AbortError") stop(); });   // AbortError: another song was picked first
+}
 window.MP_STOP_AUDIO = stop;   // the AI page calls this when you leave the DieFoundry tab
 document.addEventListener("click", e => {
-  const s = e.target.closest("[data-sfx]"), m = e.target.closest("[data-track]");
+  const s = e.target.closest("[data-sfx]"), m = e.target.closest("[data-song]");
   if (s) { SFX[s.dataset.sfx](); s.getAnimations().forEach(a => a.cancel());   // the button takes the hit, like the die does
     s.animate([{ backgroundColor: "oklch(.86 .14 178 / .34)" }, {}], { duration: 420, easing: "ease-out" });
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) s.querySelector("img")?.animate([{ transform: "translateY(-7px) rotate(-7deg)" }, { transform: "translateY(1px)", offset: .35 }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" }); }
-  if (m) { const same = m === songB; stop(); if (same) return;
-    song = new Audio(`${A}duel-act${m.dataset.track}.mp3`); songB = m; song.volume = .7; song.onended = stop; song.play().catch(stop);
-    m.setAttribute("aria-pressed", true); m.textContent = `Stop act ${m.dataset.track}`; }
+  if (m) hear(m.dataset.song);
 });
 document.addEventListener("input", e => {
   const r = e.target; if (!r.closest(".evo")) return;

@@ -29,7 +29,7 @@ window.MP_HERO = {
 window.MP_CONTENT = {
 /* ============ CAMPUS CUP: the live site in a mini browser ============ */
 "campus-cup": {
-"What I learned": `<p class="lede">Four skills I picked up building this, one card each. The ones tagged in the timeline are where I first used them.</p>
+"What I learned": `<p class="lede">Four skills I picked up building this, one card each. The tags in the timeline mark where I first used them.</p>
 <div class="learned">
   <article class="lc">
     <p class="k">Firebase · step 10</p>

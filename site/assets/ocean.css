@@ -328,39 +328,17 @@ main,.foot{position:relative;z-index:1}
 
 /* AI page tabs: the project tabs sit in the hero, above the intro they switch */
 .ai-hero .tabs{padding-top:6px}
-/* the live game in a phone. --pw is its width; the content column gives up that much on the right */
-main.has-phone{--pw:clamp(290px,calc((100dvh - 150px) * .53),380px)}
-.rail,.phone-tab{display:none}
-.phone{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
-.phone-bar{display:flex;align-items:center;gap:8px;font:600 14px/1 var(--disp);color:var(--ink)}
-.phone-bar span{margin-right:auto}.phone-bar .pill{min-height:36px;padding:0 14px;font-size:13px}
-.phone-scr{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:#04090b;box-shadow:0 30px 60px -30px #000}
-.phone-scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
-.phone-scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;opacity:0;transition:opacity .3s}
-.phone-scr iframe.on{opacity:1}
-@media (min-width:1100px){
-  .has-phone .rail{display:block;position:absolute;z-index:2;inset:96px 0 24px;max-width:1440px;margin:0 auto;padding:0 var(--pad);pointer-events:none}
-  .has-phone .phone{position:sticky;top:calc(var(--hh,72px) + 12px);margin-left:auto;width:var(--pw);height:min(calc(100dvh - var(--hh,72px) - 28px),850px);pointer-events:auto}
-  .has-phone .phone-x{display:none}
-  .has-phone .ai-hero .wrap,.has-phone .p-body{padding-right:calc(var(--pad) + var(--pw) + clamp(28px,3.5vw,56px))}
-}
-/* beside the phone (and on phones) the contents list runs along the top, so the work gets the full column */
-.has-phone .p-body{grid-template-columns:minmax(0,1fr);gap:36px}
-.has-phone .toc{position:static;display:block}.has-phone .toc .bar{display:none}
-.has-phone .toc ol{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:4px}
-@media (max-width:1099px){
-  main.has-phone{z-index:2}main.phone-open{z-index:40}
-  .has-phone .rail{display:block}
-  .has-phone .phone{position:fixed;inset:0;z-index:2;height:100dvh;padding:10px 12px 12px;background:var(--abyss);transform:translateX(100%);visibility:hidden;transition:transform .28s var(--out),visibility 0s .28s}
-  .phone-open .phone{transform:none;visibility:visible;transition:transform .36s cubic-bezier(.32,.72,0,1)}
-  .phone-scr{width:100%;max-width:430px;margin:0 auto}.phone-bar{width:100%;max-width:430px;margin:0 auto}
-  .has-phone .phone-tab{display:inline-flex;align-items:center;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1;box-shadow:0 12px 30px -10px #000}
-}
-@media (prefers-reduced-motion:reduce){.has-phone .phone,.phone-open .phone{transition:none}.phone-scr iframe{transition:none}}
+.ai-play{margin-top:22px}
+/* DieFoundry Currently: the live game in a phone, words beside it. Tall enough for the game's own phone layout (640px and up) */
+.df-now{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(28px,4vw,64px);align-items:center}
+.df-now>div:first-child{display:grid;gap:22px}
+.phone{position:relative;height:clamp(660px,calc(100dvh - var(--hh,72px) - 40px),780px);overflow:hidden;border:1px solid var(--line);border-radius:26px;background:#04090b url(diefoundry/poster.webp) center/cover;box-shadow:0 30px 60px -30px #000}
+.phone iframe{display:block;width:100%;height:100%;border:0}
+@media (max-width:1100px){.df-now{grid-template-columns:minmax(0,1fr)}.phone{width:min(380px,100vw - 20px);justify-self:center}}
 
 /* DieFoundry, How it feels (diefoundry-feel.js) */
 .fl{margin-top:56px;display:grid;gap:14px}.fl p:not(.k){color:var(--dim);line-height:1.6;max-width:64ch}
-.fl .ms-h{margin:0}
+.fl .ms-h{margin:0;font:700 24px/1.2 var(--disp)}
 .fl button.lb-go{display:block;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--plate);cursor:zoom-in;transition:border-color .2s,transform .16s var(--out)}
 .fl button.lb-go:active{transform:scale(.985)}.fl button.lb-go img{display:block;width:100%;height:auto}
 .fl-2{grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:26px;align-items:center}.fl-2>div:last-child{display:grid;gap:14px}
@@ -377,7 +355,19 @@ main.has-phone{--pw:clamp(290px,calc((100dvh - 150px) * .53),380px)}
 .snd-b b{font:650 16px/1.2 var(--disp)}.snd-b span{font-size:13px;line-height:1.35;color:var(--dim)}
 .snd-b:active{transform:scale(.96)}
 @media (hover:hover) and (pointer:fine){.snd-b:hover,.fl button.lb-go:hover{border-color:var(--edge)}}
-.snd-m{display:flex;flex-wrap:wrap;gap:8px}.snd-m [aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+/* music: the act buttons and the song list drive one player, so both show what's playing */
+.ic{flex:none;width:1em;height:1em;fill:currentColor}.ic .pa,[aria-pressed=true] .ic .pl{display:none}[aria-pressed=true] .ic .pa{display:inline}
+.snd-m{display:flex;flex-wrap:wrap;gap:8px}.snd-m .pill{gap:9px;min-height:44px;padding:0 18px}
+.snd-m [aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.fl h4.sg-h{margin:18px 0 0;font:650 17px/1.3 var(--disp);color:var(--ink)}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 28px;align-items:start}
+.sg ul{list-style:none;margin:8px 0 0;padding:0}.sg .k{margin:0;font:500 13px/1.4 var(--disp);color:var(--accent)}
+.sg button{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:500 15px/1.3 var(--disp);transition:background-color .2s,color .2s}
+.sg button .ic{color:var(--accent)}.sg button b{flex:1;font-weight:500}.sg button time{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.sg button i{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform:scaleX(var(--at,0));transform-origin:0 0}
+.sg [aria-pressed=true]{background:var(--tint);color:var(--accent)}
+@media (hover:hover) and (pointer:fine){.sg button:hover{background:var(--surface-hi)}}
+@media (max-width:900px){.sg{grid-template-columns:minmax(0,1fr)}}
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:560px}.ba figure{margin:0;display:grid;gap:10px;align-content:start}
 .ba button.lb-go img{aspect-ratio:624/1152;object-fit:cover}
 .ba figcaption{font-size:14px;line-height:1.4;color:var(--dim)}.ba b{display:block;color:var(--ink)}

@@ -4,7 +4,7 @@
 window.MP_TIMELINES = window.MP_TIMELINES || {};
 window.MP_TIMELINES["diefoundry"] = {
   tall: true,   // phone screenshots: portrait figures beside the prompt
-  play: "https://moomala.github.io/diefoundry/",   // the live game, shown in the phone beside the page
+  play: "#diefoundry-currently",   // where the intro's Play button goes: the live game
   hook: "What if Knucklebones were a roguelike? Over one week I prompted my way from a rules discussion to a full game, with nine smiths, three acts, a boss for every act and a soundtrack generated in code. I playtested every build on my phone and pushed back with screenshots and short notes until each roll, hit and sound felt right. Then I took it out of the chat: it runs as a browser extension and on its own site, and “publish it” is all I type to send out a change.",
   phases: [["Concept and rules","Dec 14"],["First playable demo","Dec 14"],["Progression and smiths","Dec 14 to 15"],["Bosses, brand and polish","Dec 15"],["Roguelite systems","Dec 16"],["Scarcity and ascension","Dec 16 to 17"],["New smiths and handoff","Dec 17 to 20"],["Extension and publishing","Dec 20 to 22"]],
   steps: [
