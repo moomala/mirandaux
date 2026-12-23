@@ -36,7 +36,7 @@ const CATS = {
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "",
     tabs: [{ name: "AI Usage", groups: [{ name: "Campus Cup", items: [
-      { id: "campus-cup", t: "Campus Cup", parts: [["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"]] }] }] }] }
+      { id: "campus-cup", t: "Campus Cup", parts: [["What I learned", "html"], ["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
 const ITEMS = [];   // flat list: {cat, tab, group, ...item}
@@ -707,7 +707,7 @@ function tlHTML(T) {
     <div class="tls-ticks" aria-hidden="true">${T.steps.map((s, i) => `<button type="button" tabindex="-1" data-i="${i}" data-t="${esc(s.t)}"${i && s.p !== T.steps[i - 1].p ? ' class="ph0"' : ""}><i></i></button>`).join("")}</div>
     <nav class="tls-phases" aria-label="Jump to a phase">${T.phases.map(([name, dates], p) => `<button type="button" data-p="${p}" data-i="${starts[p]}"><span>${esc(name)}</span><small>${esc(dates)}</small></button>`).join("")}</nav>
     <ol class="tls-track" tabindex="0" aria-label="Timeline steps. Use the left and right arrow keys to move between them.">${T.steps.map((s, i) => `<li class="tls-s" data-p="${s.p}" aria-label="Step ${i + 1} of ${n}">
-      <div class="tls-h"><span class="k">${pad(i)} · ${esc(s.when)}</span><h3>${esc(s.t)}</h3></div>
+      <div class="tls-h"><span class="k">${pad(i)} · ${esc(s.when)}</span>${s.tag ? `<span class="chip tls-tag">${esc(s.tag)}</span>` : ""}<h3>${esc(s.t)}</h3></div>
       <button class="tls-fig" type="button" data-src="assets/campus-cup/${s.img}.webp" data-alt="${esc(s.alt)}" aria-label="Open this screenshot full size"><img src="assets/campus-cup/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"></button>
       <div class="tls-cols">
         <section class="tls-pr"><div class="tls-hd"><p class="k">prompt</p><button class="tls-copy" type="button">Copy</button></div><p>${esc(s.prompt)}</p></section>

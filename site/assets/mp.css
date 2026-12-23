@@ -278,3 +278,15 @@ a.cover:hover img{transform:scale(1.01)}
 @keyframes tls-in{from{opacity:0;transform:scale(.97)}}
 @media (max-width:820px){.tls-cols{grid-template-columns:1fr}.tls-ph{display:none}.cover{aspect-ratio:16/10}.tls-pr p:not(.k){font-size:15px}}
 @media (prefers-reduced-motion:reduce){.tls-track{scroll-behavior:auto}.tls-fig img,.tls-ticks i,.cover img{transition:none}.tls-dlg[open]{animation:none}}
+
+/* learned skills: cards in the What I learned part, and tags on timeline steps */
+.tls-tag{min-height:30px;padding:0 10px;font-size:12px;color:var(--accent);border-color:var(--edge);background:var(--tint);pointer-events:none;align-self:start;justify-self:start}
+.learned{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.lc{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:24px;display:grid;gap:12px;align-content:start;transition:background-color .25s var(--out),border-color .25s var(--out)}
+@media (hover:hover){.lc:hover{background:var(--surface-hi);border-color:var(--edge)}}
+.lc .k{color:var(--accent)}
+.lc h3{font:750 clamp(22px,2.4vw,28px)/1.12 var(--disp);font-stretch:86%;letter-spacing:-.02em;color:var(--ink)}
+.lc p:not(.k){color:var(--dim);line-height:1.6}
+.lc-learn{margin-top:4px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink)!important}
+.lc-learn .k{display:block;color:var(--dim)!important;margin-bottom:6px}
+@media (max-width:820px){.learned{grid-template-columns:1fr}}
