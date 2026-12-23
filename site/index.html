@@ -279,8 +279,8 @@ say.innerHTML = `Come say hi. <a href="${mail}">Contact me</a>`;
 MP.doors($("#doors"), {
   projects: "UX case studies: design thinking, a service blueprint, physical prototypes, information design, and even a card game.",
   art: "Visual arts, graphic design and photography.",
-  ai: "A comprehensive timeline showing how I brought “Campus Cup” to life in a matter of hours and continued to incentivize users to return every day for real-time matchups."
-}, c => ({ projects: countOf(c) + " projects", art: countOf(c) + " pieces", ai: "1 project, fully logged" })[c]);
+  ai: "Two builds, every prompt logged: “DieFoundry”, a dice roguelike you can play right on the page, and “Campus Cup”, a fantasy soccer league that brings people back every day."
+}, c => ({ projects: countOf(c) + " projects", art: countOf(c) + " pieces", ai: countOf(c) + " projects, fully logged" })[c]);
 $$("#doors .go").forEach((g, i) => g.innerHTML = ["See the projects", "See the art", "Read the log"][i] + '<span class="bub" aria-hidden="true"><i>o</i><i>°</i><i>o</i></span>');
 MP.plates($(".about"));
 

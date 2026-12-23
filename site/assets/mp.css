@@ -290,3 +290,12 @@ a.cover:hover img{transform:scale(1.01)}
 .lc-learn{margin-top:4px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink)!important}
 .lc-learn .k{display:block;color:var(--dim)!important;margin-bottom:6px}
 @media (max-width:820px){.learned{grid-template-columns:1fr}}
+
+/* portrait phone screenshots in a timeline (T.tall): the figure hugs the phone, the prompt sits beside it */
+.tls.tall .tls-fig{aspect-ratio:auto;height:min(62vh,540px);width:auto;max-width:100%;justify-self:center}
+.tls.tall .tls-fig img{width:auto;max-width:100%}
+.tls.tall .wide .tls-fig{height:auto;width:100%}.tls.tall .wide .tls-fig img{width:100%;height:auto;max-height:420px}
+.tls.tall .tls-cols{grid-template-columns:1fr;align-content:start}
+@media (min-width:640px){.tls.tall .tls-s:not(.wide,.noimg){grid-template-columns:auto minmax(0,1fr);column-gap:22px}
+  .tls.tall .tls-s:is(.wide,.noimg){grid-template-columns:minmax(0,1fr)}.tls.tall .tls-h{grid-column:1/-1}.tls.tall .tls-fig{align-self:start}
+  .tls.tall .tls-s:is(.wide,.noimg) .tls-cols{grid-template-columns:1.1fr 1fr}}

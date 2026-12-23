@@ -35,7 +35,9 @@ const CATS = {
         { id: "kimonoir", t: "Kimonoir" }, { id: "travel", t: "Travel" }, { id: "zine", t: "How To: WLU Edition" }, { id: "design", t: "Design and illustration" }] }] }] },
   ai: { href: "ai.html", title: "AI Usage", short: "AI", shape: "graph",
     lede: "",
-    tabs: [{ name: "AI Usage", groups: [{ name: "Campus Cup", items: [
+    tabs: [{ name: "DieFoundry", groups: [{ name: "DieFoundry", items: [
+      { id: "diefoundry", t: "DieFoundry", parts: [["How it feels", "html"], ["Timeline of changes", "timeline"], ["DieFoundry Currently", "html"]] }] }] },
+      { name: "Campus Cup", groups: [{ name: "Campus Cup", items: [
       { id: "campus-cup", t: "Campus Cup", parts: [["What I learned", "html"], ["Timeline of changes", "timeline"], ["Campus Cup Currently", "html"]] }] }] }] }
 };
 const ORDER = ["projects", "art", "ai"];
@@ -694,11 +696,11 @@ const STUDY = [["Overview", "Role · timeline · tools · team"], ["Problem", "W
 function ph(label, ratio = "16/10") { return `<div class="ph" style="aspect-ratio:${ratio}"><canvas class="plate" data-shape="noise" aria-hidden="true"></canvas><span>${esc(label)}</span></div>`; }
 /* timeline: a case-study slider. Phase chips jump between phases, Back/Next and the arrow keys move one step,
    the bar shows progress, "Show all" turns it into a plain list, and a screenshot opens full size in a dialog.
-   Data comes from assets/campus-cup.js (window.MP_TIMELINES[id]). */
-function tlHTML(T) {
+   Data comes from assets/<id>.js (window.MP_TIMELINES[id]), images from assets/<id>/. T.tall: portrait phone screenshots. */
+function tlHTML(T, id) {
   const n = T.steps.length, pad = i => String(i + 1).padStart(2, "0");
   const starts = T.phases.map((_, p) => T.steps.findIndex(s => s.p === p));
-  return `<div class="tls">
+  return `<div class="tls${T.tall ? " tall" : ""}">
     <div class="tls-top">
       <p class="tls-count"><b>01</b> / ${pad(n - 1)}</p>
       <p class="tls-ph">${esc(T.phases[0][0])} · ${esc(T.phases[0][1])}</p>
@@ -706,9 +708,9 @@ function tlHTML(T) {
     </div>
     <div class="tls-ticks" aria-hidden="true">${T.steps.map((s, i) => `<button type="button" tabindex="-1" data-i="${i}" data-t="${esc(s.t)}"${i && s.p !== T.steps[i - 1].p ? ' class="ph0"' : ""}><i></i></button>`).join("")}</div>
     <nav class="tls-phases" aria-label="Jump to a phase">${T.phases.map(([name, dates], p) => `<button type="button" data-p="${p}" data-i="${starts[p]}"><span>${esc(name)}</span><small>${esc(dates)}</small></button>`).join("")}</nav>
-    <ol class="tls-track" tabindex="0" aria-label="Timeline steps. Use the left and right arrow keys to move between them.">${T.steps.map((s, i) => `<li class="tls-s" data-p="${s.p}" aria-label="Step ${i + 1} of ${n}">
+    <ol class="tls-track" tabindex="0" aria-label="Timeline steps. Use the left and right arrow keys to move between them.">${T.steps.map((s, i) => `<li class="tls-s${s.img ? "" : " noimg"}${s.wide ? " wide" : ""}" data-p="${s.p}" aria-label="Step ${i + 1} of ${n}">
       <div class="tls-h"><span class="k">${pad(i)} · ${esc(s.when)}</span>${s.tag ? `<span class="chip tls-tag">${esc(s.tag)}</span>` : ""}<h3>${esc(s.t)}</h3></div>
-      <button class="tls-fig" type="button" data-src="assets/campus-cup/${s.img}.webp" data-alt="${esc(s.alt)}" aria-label="Open this screenshot full size"><img src="assets/campus-cup/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"></button>
+      ${s.img ? `<button class="tls-fig" type="button" data-src="assets/${id}/${s.img}.webp" data-alt="${esc(s.alt)}" aria-label="Open this screenshot full size"><img src="assets/${id}/${s.img}.webp" alt="${esc(s.alt)}" loading="lazy" decoding="async"></button>` : ""}
       <div class="tls-cols">
         <section class="tls-pr"><div class="tls-hd"><p class="k">prompt</p><button class="tls-copy" type="button">Copy</button></div><p>${esc(s.prompt)}</p></section>
         <section class="tls-why"><p class="k">rationale</p><p>${esc(s.why || "")}</p></section>
@@ -727,7 +729,7 @@ function initTL(root, T) {
     ticks.forEach((t, k) => { t.classList.toggle("done", k <= cur); t.toggleAttribute("aria-current", k === cur); });
     slides.forEach((s, k) => { const off = !L() && k !== cur; s.toggleAttribute("inert", off); s.setAttribute("aria-hidden", off); });
     chips.forEach(c => { const on = +c.dataset.p === p; c.toggleAttribute("aria-current", on);
-      if (on) nav.scrollTo({ left: c.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2, behavior: RM ? "auto" : "smooth" }); });
+      if (on) nav.scrollTo({ left: c.offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2, behavior: RM ? "auto" : "smooth" }); });
     btns.forEach(b => b.disabled = +b.dataset.d < 0 ? cur === 0 : cur === n - 1); };
   const go = i => { i = Math.max(0, Math.min(n - 1, i)); cur = i; render(); lock = Date.now() + 800;
     const behavior = RM ? "auto" : "smooth";
@@ -807,7 +809,7 @@ function lightbox() {
 function partHTML(name, kind, id) {
   const P = s => `<p class="ph-t">${esc(s)}</p>`;
   const TL = (window.MP_TIMELINES || {})[id];
-  if (kind === "timeline" && TL) return tlHTML(TL);
+  if (kind === "timeline" && TL) return tlHTML(TL, id);
   switch (kind) {
     case "study": return `<div class="meta">${["Role", "Timeline", "Tools", "Team"].map(k => `<div><span class="k">${k}</span><span class="ph-t">tbd</span></div>`).join("")}</div>
       ${STUDY.slice(1).map(([h, q]) => `<div class="step"><h4><span class="mk"></span>${h}</h4>${P(q)}${h === "Prototype" || h === "Research" ? ph(h + " image placeholder") : ""}</div>`).join("")}`;
@@ -827,50 +829,96 @@ function heroBits(HERO) {
   return hook;
 }
 /* the body of an item (contents, parts, timeline) under a given header; used by project pages and the AI page */
-function mountItem(it, head) {
+const itemHref = it => it.cat === "ai" ? `${CATS.ai.href}#${it.id}` : `project.html?p=${it.id}`;
+/* pre: prefix for the part ids, for a second item on the same page */
+function bodyHTML(it, pre = "") {
+  const pid = n => slug(n).startsWith(pre) ? slug(n) : pre + slug(n);
   const C = CATS[it.cat], parts = it.parts || [[it.t, it.kind || "gallery"]];
   const one = parts.length === 1;
   const same = ITEMS.filter(i => i.cat === it.cat), nx = same[(same.indexOf(it) + 1) % same.length];
-  $("main").innerHTML = `${head}
-  <div class="wrap p-body${one ? " solo" : ""}">
-    ${one ? "" : `<aside class="toc" aria-label="On this page"><p class="k">on this page</p><ol>${parts.map(([n]) => `<li><a href="#${slug(n)}">${esc(n)}</a></li>`).join("")}</ol><div class="bar"><i></i></div></aside>`}
-    <div>${parts.map(([n, k], i) => `<section class="part" id="${slug(n)}">${one ? "" : `<p class="k">${String(i + 1).padStart(2, "0")}</p>`}<h2>${esc(n)}</h2>${partHTML(n, k, it.id)}</section>`).join("")}
+  return `<div class="wrap p-body${one ? " solo" : ""}">
+    ${one ? "" : `<aside class="toc" aria-label="On this page"><p class="k">on this page</p><ol>${parts.map(([n]) => `<li><a href="#${pid(n)}">${esc(n)}</a></li>`).join("")}</ol><div class="bar"><i></i></div></aside>`}
+    <div>${parts.map(([n, k], i) => `<section class="part" id="${pid(n)}">${one ? "" : `<p class="k">${String(i + 1).padStart(2, "0")}</p>`}<h2>${esc(n)}</h2>${partHTML(n, k, it.id)}</section>`).join("")}
       <p class="endmark"><span class="mk"></span></p>
-      ${nx !== it ? `<a class="next tact" href="project.html?p=${nx.id}"><span class="k">next in ${esc(C.title)}</span><span class="nt">${esc(nx.t)} <i>→</i></span></a>` : ""}</div>
+      ${nx !== it ? `<a class="next tact" href="${itemHref(nx)}"><span class="k">next in ${esc(C.title)}</span><span class="nt">${esc(nx.t)} <i>→</i></span></a>` : ""}</div>
   </div>`;
-  plates(); tact();
-  $$(".tls").forEach(r => initTL(r, (window.MP_TIMELINES || {})[it.id]));
-  $$(".pv").forEach(initPV); lightbox();
-  $$(".slides").forEach(s => { let i = 0; const n = +s.dataset.n, lab = $(".sl-c .k", s), sp = $(".ph span", s);
+}
+function mountItem(it, head) { $("main").innerHTML = head + bodyHTML(it); plates(); tact(); wireItem(it, $("main")); }
+function wireItem(it, root) {
+  $$(".tls", root).forEach(r => initTL(r, (window.MP_TIMELINES || {})[it.id]));
+  $$(".pv", root).forEach(initPV); lightbox();
+  $$(".slides", root).forEach(s => { let i = 0; const n = +s.dataset.n, lab = $(".sl-c .k", s), sp = $(".ph span", s);
     $$("button", s).forEach(b => b.onclick = () => { i = (i + +b.dataset.d + n) % n; lab.textContent = `${i + 1} / ${n}`; sp.textContent = `Slide ${i + 1} of ${n} — placeholder`; }); });
-  if (one) return;
-  const links = $$(".toc a"), bar = $(".toc .bar i");
-  const spy = () => { const y = innerHeight * .35; let cur = 0; $$(".part").forEach((p, k) => { if (p.getBoundingClientRect().top < y) cur = k; });
+  const links = $$(".toc a", root), bar = $(".toc .bar i", root);
+  if (!bar) return;
+  const spy = () => { const y = innerHeight * .35; let cur = 0; $$(".part", root).forEach((p, k) => { if (p.getBoundingClientRect().top < y) cur = k; });
     links.forEach((a, k) => a.toggleAttribute("aria-current", k === cur));
-    const b = $(".p-body").getBoundingClientRect(); bar.style.transform = `scaleY(${Math.max(0, Math.min(1, (y - b.top) / b.height))})`; };
+    const b = $(".p-body", root).getBoundingClientRect(); bar.style.transform = `scaleY(${Math.max(0, Math.min(1, (y - b.top) / b.height))})`; };
   addEventListener("scroll", spy, { passive: true }); spy();
 }
 function project() {
   const id = new URLSearchParams(location.search).get("p"), it = ITEMS.find(i => i.id === id) || ITEMS[0], C = CATS[it.cat];
+  if (it.cat === "ai") return location.replace(itemHref(it));   // AI projects live in tabs on the AI page
   chrome(it.cat); document.title = it.t + " — Miranda Priatel";
   mountItem(it, `<section class="p-hero wrap"><p class="eyebrow"><a href="${home()}">home</a> / <a href="${C.href}${C.tabs.length > 1 ? "#" + slug(it.tab) : ""}">${esc(C.short.toLowerCase())}</a> / ${esc(it.id)}</p>
     <h1 class="cat-h">${esc(it.t)}</h1>${it.sub ? `<p class="lede">${esc(it.sub)}</p>` : ""}
     ${heroBits((window.MP_TIMELINES || {})[it.id] || (window.MP_HERO || {})[it.id] || {})}</section>`);
 }
-/* the AI page: no cards, the Campus Cup work sits right on the page. Called from category() after chrome(). */
+/* the live game in a phone. Wide screens: it stays beside the content the whole way down. Narrow: it waits off the right edge
+   behind a Play button and slides over the page. */
+function phone(url, name) {
+  const main = $("main"), wide = matchMedia("(min-width:1100px)");
+  main.insertAdjacentHTML("beforeend", `<div class="rail"><div class="phone" role="region" aria-label="${name}, the live game">
+      <div class="phone-bar"><span>Live game</span><a class="pill" href="${url}" target="_blank" rel="noopener">Open in new tab</a><button class="pill phone-x" type="button">Close</button></div>
+      <div class="phone-scr"><img src="assets/diefoundry/poster.webp" alt=""><iframe title="${name}, the live game" referrerpolicy="no-referrer"></iframe></div></div></div>
+    <button class="btn solid phone-tab" type="button">Play ${name}</button>`);
+  const box = $(".phone", main), scr = $(".phone-scr", box), tab = $(".phone-tab", main), rest = [$(".top"), $(".foot"), tab, ...[...main.children].filter(e => !e.matches(".rail,.phone-tab"))];
+  let fr = $("iframe", box), on = false, open = false;
+  // the game is laid out for a phone at least 680px tall: on a shorter screen it shrinks whole instead of being cut off
+  const fit = () => { const w = scr.clientWidth, h = scr.clientHeight, k = Math.min(1, h / 680); if (w) fr.style.cssText = `width:${w / k}px;height:${h / k}px;transform:scale(${k})`; };
+  new ResizeObserver(fit).observe(scr);
+  const load = () => { if (fr.hasAttribute("src")) return; fr.onload = () => fr.classList.add("on"); fr.src = url; fit(); };
+  // hiding an iframe doesn't stop its music, so a phone you can't see is emptied (the game saves its run by itself)
+  const unload = () => { if (!fr.hasAttribute("src")) return; const n = fr.cloneNode(); n.removeAttribute("src"); n.classList.remove("on"); fr.replaceWith(n); fr = n; };
+  const set = o => { open = o; main.classList.toggle("phone-open", o); document.documentElement.style.overflow = o ? "hidden" : ""; rest.forEach(e => e.inert = o);
+    if (o) { box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); } else { box.setAttribute("role", "region"); box.removeAttribute("aria-modal"); } sync(); };
+  const sync = () => on && (wide.matches || open) ? load() : unload();
+  tab.onclick = () => { set(true); $(".phone-x", box).focus(); };
+  $(".phone-x", box).onclick = () => { set(false); tab.focus(); };
+  addEventListener("keydown", e => { if (e.key === "Escape" && open) { set(false); tab.focus(); } });
+  wide.addEventListener("change", () => open ? set(false) : sync());
+  return o => { on = o; main.classList.toggle("has-phone", o); sync(); };
+}
+/* the AI page: no cards, one tab per project, each sitting right on the page. Called from category() after chrome(). */
 function aiInline() {
-  const it = ITEMS.find(i => i.cat === "ai"), HERO = (window.MP_TIMELINES || {})[it.id] || {};
+  const its = ITEMS.filter(i => i.cat === "ai"), TL = window.MP_TIMELINES || {}, main = $("main");
   document.title = CATS.ai.title + " — Miranda Priatel";
-  const P = HERO.phases || [], N = (HERO.steps || []).length;
-  const stats = N ? `<dl class="ai-stats"><div><dt>prompts</dt><dd>${N}</dd></div><div><dt>phases</dt><dd>${P.length}</dd></div>
-    <div><dt>built</dt><dd>${esc(P[0][1].split(" to ")[0])} to ${esc(P[P.length - 1][1].split(" to ").pop())}</dd></div></dl>` : "";
-  mountItem(it, `<section class="cat-hero ai-hero"><canvas aria-hidden="true"></canvas><div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
+  const stats = ({ phases: P, steps }) => `<dl class="ai-stats"><div><dt>prompts</dt><dd>${steps.length}</dd></div><div><dt>phases</dt><dd>${P.length}</dd></div>
+    <div><dt>built</dt><dd>${esc(P[0][1].split(" to ")[0])} to ${esc(P[P.length - 1][1].split(" to ").pop())}</dd></div></dl>`;
+  main.innerHTML = `<section class="cat-hero ai-hero"><canvas aria-hidden="true"></canvas><div class="wrap"><p class="eyebrow"><a href="${home()}">home</a> / ai</p>
     <h1 class="cat-h">${esc(CATS.ai.title)}</h1>
-    <h2 class="sub-h">${esc(it.t)}</h2>
-    ${heroBits(HERO)}${stats}</div></section>`);
+    <div class="tabs" role="tablist" aria-label="AI projects">${its.map(it => `<button class="chip" role="tab" id="t-${it.id}" aria-controls="i-${it.id} p-${it.id}">${esc(it.t)}</button>`).join("")}</div>
+    ${its.map(it => `<div id="i-${it.id}"><h2 class="sub-h">${esc(it.t)}</h2>${heroBits(TL[it.id])}${stats(TL[it.id])}</div>`).join("")}</div></section>
+    ${its.map((it, i) => `<div class="ai-p" role="tabpanel" id="p-${it.id}" aria-labelledby="t-${it.id}">${bodyHTML(it, i ? "" : it.id + "-")}</div>`).join("")}`;
+  plates(); tact(); its.forEach(it => wireItem(it, $("#p-" + it.id)));
+  const play = its.findIndex(it => TL[it.id].play), setPhone = phone(TL[its[play].id].play, its[play].t), bt = $$("[role=tab]", main);
+  let cur = -1;
+  const show = (i, glide) => { if (i === cur) return; cur = i;
+    its.forEach((it, k) => { const on = k === i; bt[k].setAttribute("aria-selected", on); bt[k].tabIndex = on ? 0 : -1;
+      ["#i-", "#p-"].forEach(p => { const e = $(p + it.id); e.hidden = !on;
+        if (on && glide && !RM) e.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { duration: 240, easing: "cubic-bezier(.23,1,.32,1)" }); }); });
+    setPhone(i === play); window.MP_STOP_AUDIO?.();
+    dispatchEvent(new Event("resize")); dispatchEvent(new Event("scroll")); };   // hidden sliders and contents lists lose their place: these handlers put it back
+  const pick = (i, glide) => { show(i, glide); history.replaceState(null, "", "#" + its[i].id); };
+  bt.forEach((b, i) => { b.onclick = () => pick(i, true);
+    b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + bt.length) % bt.length; pick(n); bt[n].focus(); } }; });
+  // #diefoundry and #campus-cup open a tab; a link to any part opens the tab that holds it, then goes there
+  const route = () => { const id = decodeURIComponent(location.hash.slice(1)), el = id ? document.getElementById(id) : null;
+    const i = its.findIndex(it => it.id === id || el?.closest("#p-" + it.id)); show(Math.max(0, i));
+    if (i >= 0) el ? el.scrollIntoView() : scrollTo(0, 0); };
+  addEventListener("hashchange", route); route();
   wake($(".ai-hero .cat-h"));
-  const hero = $(".ai-hero");   // the whole hero is the cursor's playground, not just the canvas under the text
-  heroFx(hero, "ai");
+  heroFx($(".ai-hero"), "ai");   // the whole hero is the cursor's playground, not just the canvas under the text
 }
 
 window.MP = { wake, dirGl, bubbles, kelp, rays, wakeCard, SEA, journey, STAGES, swarm, palette, record, RM, $, $$, esc, H, vn, sm, ease, segD, CATS, ORDER, ITEMS, countOf, grid, SH, star, starLine, textMask, intro, tact, chrome, doors, plates, category, project, kick };
